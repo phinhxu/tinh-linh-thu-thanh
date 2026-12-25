@@ -1,0 +1,59 @@
+// Model Tí Hon (id 17): tiên mầm non, nhỏ hơn hẳn nhân vật khác (cao khoảng 62% nhân vật nữ khác). Tóc xanh mầm ngang vai vểnh đuôi, đỉnh đầu mọc hai lá non, váy cánh hoa chuông, khoác vai bằng lá.
+// Khối cứng (mặt, tay, chân, ủng nụ) ở đây; tóc, váy, lá là mặt cong tô trong js/vfx-ti-hon.js cùng hai đôi cánh và bụi phép. Cả người luôn lơ lửng.
+// Khớp: "lb" "rb" cẳng tay, "lk" "rk" cẳng chân, "toc" mái tóc, "mam" hai lá non trên đầu, "cl" "cr" cánh trái phải.
+import * as THREE from 'three';
+import { NHIP17 } from './ult.js';
+import { Mat } from './mong-du.js';
+export const PIVOT17 = { body: [0, 0, 0], head: [0, 1.84, 0], la: [-.27, 1.63, 0], ra: [.27, 1.63, 0], lb: [0, -.25, 0, 'la'], rb: [0, -.25, 0, 'ra'], ll: [-.12, 1.02, 0], rl: [.12, 1.02, 0], lk: [0, -.31, 0, 'll'], rk: [0, -.31, 0, 'rl'], toc: [0, 0, 0, 'head'], mam: [0, 1.12, -.02, 'head'], cl: [-.07, 1.5, -.2], cr: [.07, 1.5, -.2] };
+const DA = '#ffe3cc', DA2 = '#f6cfb2', TOC = '#8fd650', TOC2 = '#64b840', LA = '#4fae3c', LA2 = '#2f8438', PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k;
+const thon = (w, d = .5) => t => w * (t < .12 ? .12 + t * 7.3 : t > d ? Math.max(.02, 1 - ((t - d) / (1 - d)) ** 1.7) : 1);
+
+/* ---- tóc ngang vai, bồng nhẹ, đuôi vểnh ra ngoài ---- */
+const TOCG = (() => { const M = new Mat(); let q = 0; const lon = (p, w, d = .5, det = .5, ra = V(0, .15, -1)) => M.dai(p, thon(w, d), { n: 24, m: 8, det, pha: q++ * 1.31, ra });
+  for (let i = 0; i < 9; i++) { const k = i / 4 - 1, x = Math.abs(k), e = k < 0 ? -1 : 1, c = i % 3 * .05; lon([[k * .06, 1.17, .0], [k * .4, 1.07, -.32 + x * .12], [k * .6, .62, -.58 + x * .2], [k * .62, .28, -.6 + x * .2], [k * .66, .06, -.65 + x * .18], [k * .8 + e * .03, -.09 - c, -.78 + x * .16], [k * .94 + e * .06, -.05 - c * .5, -.9 + x * .16], [k * 1.0 + e * .08, .07 + c, -.94 + x * .16]], .215); }
+  for (const e of [-1, 1]) { lon([[e * .06, 1.17, .08], [e * .38, 1.08, .08], [e * .6, .68, .06], [e * .61, .3, .06], [e * .65, .06, .06], [e * .8, -.09, .04], [e * .97, -.03, .04], [e * 1.05, .1, .04]], .19); lon([[e * .06, 1.17, -.1], [e * .38, 1.07, -.14], [e * .62, .66, -.2], [e * .63, .26, -.22], [e * .69, .03, -.25], [e * .87, -.1, -.31], [e * 1.03, -.0, -.36], [e * 1.09, .15, -.38]], .19);
+    lon([[e * .08, 1.16, .2], [e * .36, 1.04, .34], [e * .55, .66, .4], [e * .57, .32, .4], [e * .6, .12, .4], [e * .7, .0, .42], [e * .83, .05, .44]], .115, .5, .5, V(e * .4, .2, 1)); }
+  // mái lệch: một mảng lớn vắt sang phải, vài lọn ngắn bên trái
+  const R = V(.1, .5, 1); lon([[-.2, 1.14, .16], [-.06, 1.12, .44], [.18, .98, .56], [.38, .76, .55], [.52, .5, .48]], .19, .45, .4, R); lon([[-.2, 1.14, .16], [-.12, 1.1, .46], [.0, .94, .57], [.13, .76, .57]], .14, .4, .4, R); lon([[-.18, 1.14, .16], [-.28, 1.06, .44], [-.4, .86, .53], [-.52, .6, .46]], .17, .45, .4, R); lon([[-.18, 1.14, .16], [-.2, 1.08, .46], [-.24, .92, .56], [-.32, .74, .55]], .11, .4, .4, R);
+  for (const [x, z, a, b, w] of [[-.2, .02, -.42, .36, .085], [.2, -.06, .44, .32, .08], [-.05, -.24, -.2, .34, .075], [.12, .18, .3, .24, .06]]) M.dai([[x, 1.08, z], [x + a * .22, 1.08 + b * .55, z], [x + a * .6, 1.08 + b * .95, z + .02], [x + a * 1.05, 1.08 + b * .92, z + .04]], t => w * (1 - t) ** .7 + .004, { n: 12, m: 6, det: .6, pha: 40 + a * 9, ra: V(0, 0, 1) });
+  return M.geo(); })();
+/* ---- cánh hoa và lá: mặt cong bo tròn hoặc nhọn đầu. f(t, v) trả về điểm ---- */
+const manh = (M, f, pha, n = 10, m = 6) => { const o = M.n; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { M.P.push(...f(i / n, j / m * 2 - 1)); M.K.push(i / n, j / m, pha); } M.luoi(o, n, m); };
+const vong = (M, n, { r0, r1, y0, y1, goc, nhon = 0, lech = 0, cong = 1.3, hat = 0, det = .92, thu = 1, so = 0 }) => { for (let i = 0; i < n; i++) { const a0 = (i + lech) / n * 2 * PI, dai = 1 + so * (Math.sin(i * 2.4 + n) * .5 + .45 * Math.sin(a0 + .7)); manh(M, (t, v) => { const b = nhon ? Math.sin(PI * Math.min(1, .3 + t * .7)) ** .8 : Math.sqrt(Math.max(0, 1 - Math.max(0, (t - .55) / .45) ** 2.2)) * (.78 + .22 * Math.min(1, t * 2.4)), r = mix(r0, r1, t ** cong) + .035 * (1 - v * v) * Math.sin(t * PI) , a = a0 + v * goc * b; return [Math.sin(a) * r * thu, mix(y0, y1, t * dai) + hat * t ** 4 * (1 - v * v), Math.cos(a) * r * det]; }, i * 1.7 + n); } };
+const HOA = (() => { const M = new Mat(); vong(M, 6, { r0: .19, r1: .56, y0: 1.24, y1: .85, goc: .6, cong: 1.15, hat: .05, so: .3 }); return M.geo(); })();
+const LA_VAY = (() => { const M = new Mat(); vong(M, 7, { r0: .19, r1: .53, y0: 1.2, y1: .79, goc: .46, nhon: 1, lech: .5, cong: 1.2, so: .34 }); vong(M, 6, { r0: .19, r1: .36, y0: 1.27, y1: 1.05, goc: .4, nhon: 1, lech: .5, cong: .9 }); return M.geo(); })();
+const KHOAC = (() => { const M = new Mat(); vong(M, 8, { r0: .11, r1: .37, y0: 1.79, y1: 1.5, goc: .44, nhon: 1, cong: .75, det: .74 }); return M.geo(); })();
+const THAN = (() => { const M = new Mat(), L = [[1.76, .1], [1.7, .2], [1.6, .235], [1.46, .215], [1.32, .175], [1.22, .185], [1.1, .22], [1.0, .2]], o = M.n, C = new THREE.CatmullRomCurve3(L.map(([y, r]) => V(r, y, 0))); for (let i = 0; i <= 18; i++) { const p = C.getPoint(i / 18); for (let j = 0; j <= 20; j++) { const a = j / 20 * 2 * PI; M.P.push(Math.sin(a) * p.x, p.y, Math.cos(a) * p.x * .82); M.K.push(i / 18, j / 20, 0); } } M.luoi(o, 18, 20); return M.geo(); })();
+// hai lá non trên đỉnh đầu
+const MAM = (() => { const M = new Mat(); M.dai([[0, -.06, 0], [.02, .08, 0], [0, .2, .02]], () => .028, { n: 6, m: 6, det: 1, pha: 9 }); for (const [e, L, up] of [[1, .52, .34], [-1, .4, .3]]) manh(M, (t, v) => { const w = .17 * Math.sin(PI * Math.min(1, .06 + t * .94)) ** .75 * L * 2; return [e * L * t, .19 + up * Math.sin(t * 2.1) * (1 - t * .25) + .05 * Math.abs(v) * w * 6 * .4, v * w + .02]; }, e + 3, 10, 6); return M.geo(); })();
+export const TIEN = { toc: TOCG, hoa: HOA, la: LA_VAY, khoac: KHOAC, than: THAN, mam: MAM };
+export function tiHon(f) {
+  f.joint = PIVOT17; f.scale = .69; const B = (j, c, x, y, z, w, h, d, r = [0, 0, 0]) => f.p(j, 'box', c, [x, y, z], [w, h, d], r);
+  /* ---- tay chân thanh mảnh, vòng dây leo ở cổ tay, ủng nụ hoa ---- */
+  for (const [a, b, e] of [['la', 'lb', -1], ['ra', 'rb', 1]]) { B(a, DA, 0, -.12, 0, .13, .27, .13); B(b, DA, 0, -.1, 0, .115, .22, .115); B(b, LA, 0, -.16, 0, .14, .045, .14); B(b, DA, 0, -.255, .01, .125, .13, .1); B(b, DA2, -e * .07, -.235, .03, .035, .09, .04, [0, 0, -e * .5]); f.g(b, 'octa', '#ffd84a', [0, -.16, .08], [.07, .07, .03]); }
+  for (const [a, b] of [['ll', 'lk'], ['rl', 'rk']]) { B(a, LA2, 0, .0, 0, .2, .16, .22); B(a, DA, 0, -.16, 0, .155, .34, .155); B(b, DA, 0, -.07, 0, .135, .18, .135); B(b, '#eef6c4', 0, -.2, 0, .165, .18, .17); B(b, '#eef6c4', 0, -.28, .04, .16, .09, .23); B(b, '#eef6c4', 0, -.285, .15, .112, .08, .112, [0, PI / 4, 0]); B(b, LA, 0, -.326, .15, .118, .028, .118, [0, PI / 4, 0]); B(b, LA, 0, -.325, .035, .17, .03, .24); for (let i = 0; i < 4; i++) { const g = i * PI / 2 + .78; f.p(b, 'pyr', i % 2 ? LA : '#6fcb4a', [Math.sin(g) * .09, -.11, Math.cos(g) * .09], [.1, .12, .05], [Math.cos(g) * .5, 0, -Math.sin(g) * .5]); } }
+  /* ---- nơ lá nhạt ở eo, giữa là hạt sao vàng ---- */
+  for (const e of [-1, 1]) { f.p('body', 'ball2', '#d3f294', [e * .1, 1.27, .19], [.2, .13, .07], [0, e * .25, e * .3]); f.p('body', 'ball2', '#a9da62', [e * .1, 1.27, .205], [.1, .06, .07], [0, e * .25, e * .3]); f.p('body', 'pyr', '#d3f294', [e * .065, 1.14, .23], [.07, .2, .03], [-.25, 0, e * .3]); } f.g('body', 'octa', '#ffd84a', [0, 1.26, .235], [.09, .09, .05]);
+  /* ---- mặt: mắt to xanh lục, một bên mày nhướn, miệng cười lệch ---- */
+  B('body', DA2, 0, 1.79, 0, .15, .16, .15); B('head', DA, 0, .49, 0, 1.0, .86, .92);
+  for (const e of [-1, 1]) { const X = e * .235, z = .465; B('head', '#ffffff', X, .43, z, .27, .32, .02); B('head', '#1f7a43', e * .22, .415, z + .01, .205, .27, .02); B('head', '#4cc56a', e * .22, .36, z + .017, .18, .15, .02); B('head', '#c6f59a', e * .22, .315, z + .022, .12, .05, .02); B('head', '#0f3a24', e * .22, .425, z + .024, .085, .15, .02); B('head', '#ffffff', e * .22 + .05, .49, z + .032, .07, .07, .02); B('head', '#ffffff', e * .22 - .05, .345, z + .032, .035, .035, .02); f.p('head', 'octa', '#fffbd0', [e * .22 + .055, .325, z + .034], [.05, .07, .02]);
+    B('head', '#3a4a22', X, .598, z + .016, .27, .026, .022); B('head', '#3a4a22', e * .385, .6, z + .01, .07, .026, .02, [0, 0, e * .7]); B('head', '#5fa03a', X, e > 0 ? .74 : .665, z, .17, .03, .015, [0, 0, e > 0 ? .1 : .16]); B('head', '#ffb3a0', e * .36, .225, z - .002, .15, .065, .015); f.p('head', 'cone', DA, [e * .6, .42, -.02], [.17, .36, .1], [0, 0, -e * 1.25]); }
+  B('head', DA2, 0, .29, .468, .045, .032, .02); B('head', '#b4533f', .02, .15, .468, .17, .03, .02); B('head', '#b4533f', .125, .178, .468, .075, .03, .02, [0, 0, .75]); B('head', '#b4533f', -.08, .162, .468, .05, .03, .02, [0, 0, -.5]); B('head', '#ffffff', .055, .13, .466, .045, .03, .02);
+  /* ---- kẹp tóc ngôi sao nhỏ ---- */
+  for (let i = 0; i < 5; i++) { const g = i / 5 * 2 * PI; f.p('head', 'pyr', '#ffd84a', [-.47 + Math.sin(g) * .06, .74 + Math.cos(g) * .06, .56], [.065, .1, .04], [0, 0, -g]); } f.p('head', 'octa', '#fff1a0', [-.47, .74, .575], [.09, .09, .05]);
+  /* ---- chân tóc ---- */
+  f.p('head', 'ball2', TOC, [0, .92, -.06], [1.04, .52, .98]); B('head', TOC, 0, .47, -.41, .94, .92, .14); for (const e of [-1, 1]) B('head', TOC, e * .452, .86, .368, .115, .22, .2); for (const e of [-1, 1]) B('head', TOC2, e * .5, .62, -.14, .08, .56, .6); B('head', TOC, 0, .92, .4, .76, .1, .13);
+}
+
+/* ---- dáng: bay lơ lửng, hai tay dang nhẹ giữ thăng bằng, hai chân co so le; đánh thường thì nghiêng tới, đưa tay phải ra trước ---- */
+const em = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+export function dang17(J, t) {
+  const n = Math.sin(t * 2.1), m = Math.sin(t * 1.3 + 1), h = Math.sin(t * 2.1 - .7), q = J.at ?? 9, a = q < 1.1 ? em(q / .14) * (1 - em((q - .5) / .45)) : 0, day = q < 1.1 ? em((q - .17) / .07) * (1 - em((q - .26) / .25)) : 0; J.rung = a; J.sangCanh = a * .35; J.body.position.set(0, .66 + n * .09, a * .06 + day * .12); J.body.rotation.set(.06 + a * .2, m * .07 * (1 - a) - a * .28, m * .05); J.head.rotation.set(-.05 + h * .03 - a * .1, m * .1 * (1 - a) + a * .24, .08 + m * .03); J.toc.rotation.set(-h * .03 - a * .08, 0, -m * .02); J.mam.rotation.set(-h * .1 + day * .35, m * .15, -h * .1);
+  J.la.rotation.set(-.1 + a * .3, 0, -.8 - n * .09 - m * .05 - a * .2); J.lb.rotation.set(-.3, 0, -.55 - h * .12); J.ra.rotation.set(-.1 - a * 1.35 - day * .15, 0, (.8 + n * .09 - m * .05) * (1 - a)); J.rb.rotation.set(-.3 * (1 - a), 0, (.55 + h * .12) * (1 - a));
+  J.ll.rotation.set(-.5 + h * .07 + a * .3, 0, -.07); J.lk.rotation.set(.95 - h * .1, 0, 0); J.rl.rotation.set(-.2 - h * .06 + a * .3, 0, .07); J.rk.rotation.set(1.05 + h * .1, 0, 0);
+}
+// Tinh Linh Bộc Phá: bay cao lên một chút, chụm hai tay trước ngực dồn sáng, rồi đẩy mạnh ra trước
+export function ult17(J, t) {
+  const N = NHIP17; if (t > N.het) return false; const w = em(t / .3) * (1 - em((t - 1.35) / (N.het - 1.35))), day = em((t - N.phong + .07) / .09), lui = em((t - .55) / .3) * (1 - day); J.sangCanh = w; J.rung = w; J.body.position.y += .32 * w; J.body.position.z += (day * .16 - lui * .1) * w; J.body.rotation.x += (day * .22 - lui * .16) * w; J.body.rotation.y *= 1 - w; J.head.rotation.y *= 1 - w; J.head.rotation.x += (.12 * (1 - day)) * w; J.mam.rotation.x += day * .4 * w;
+  for (const [A, B, e] of [['la', 'lb', -1], ['ra', 'rb', 1]]) { const L = (k, x, y, z) => { const r = J[k].rotation; r.set(r.x + (x - r.x) * w, r.y + (y - r.y) * w, r.z + (z - r.z) * w); }; L(A, -.95 - day * .5 + lui * .12, 0, e * (.12 + lui * .1)); L(B, -.55 * (1 - day), 0, -e * (.75 - day * .5)); } return true;
+}

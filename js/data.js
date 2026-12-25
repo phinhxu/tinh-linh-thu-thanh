@@ -1,0 +1,68 @@
+// Dữ liệu cân bằng game. Sửa số ở đây là đổi được độ khó, giá, sát thương.
+export const RARITY = {
+  R:   { name: 'Hiếm',        rate: 0.60, color: '#6fb7ff' },
+  SR:  { name: 'Siêu hiếm',   rate: 0.29, color: '#c58bff' },
+  SSR: { name: 'Cực phẩm',    rate: 0.09, color: '#ffc44d' },
+  UR:  { name: 'Huyền thoại', rate: 0.02, color: '#ff6f91' },
+};
+export const PITY = 40;          // đủ số lần này chắc chắn ra SSR trở lên
+export const COST1 = 50, COST10 = 450;
+export const MAX_LEVEL = 5, MAX_STAR = 5, MAX_UNITS = 24, MAX_SAME = 4, TEAM = 5;
+export const UP_COST = [0, 0.9, 1.5, 2.4, 3.8];   // nhân với giá gốc
+export const UP_DMG  = [1, 1.65, 2.7, 4.4, 7.2];
+
+// Bản đồ rộng nên tầm đánh và tốc độ được nhân lên ở đây
+export const RANGE_SCALE = 2.3, SPEED_SCALE = 1.9;
+
+// lan: đòn nổ lan chỉ gây chừng này phần sát thương lên các con đứng quanh mục tiêu chính
+// kind: single (1 mục tiêu), splash (nổ lan), chain (lan truyền), line (xuyên thẳng),
+//       support (tăng sức đồng đội), farm (tạo vàng)
+// dmg: sát thương mỗi đòn, cd: giây giữa 2 đòn, air: đánh được quái bay
+const U = (id, name, rarity, kind, color, cost, dmg, cd, range, x, desc) =>
+  ({ id, name, rarity, kind, color, cost, dmg, cd, range, air: true, ...x, desc });
+export const UNITS = [
+  U(1,'Phong Linh','SR','line','#a9cf7a',160,17,1.1,6.2,{wind:.22},'Nữ thần gió lơ lửng, vung tay phóng lưỡi gió hình lưỡi liềm xuyên cả hàng quái.'),
+  U(2,'Thần Ảnh','SSR','single','#8a5cff',260,95,1.5,6,{crit:.3},'Đòn đơn cực mạnh, 30% chí mạng gấp đôi.'),
+  U(3,'Thủy Triều','SSR','line','#5cc8ff',270,65,1.4,11,{xuyen:2,wind:.6,kieu:'Xuyên 2 mục tiêu'},'Thủy Lưu: xoắn nước thành mũi nhọn phóng thẳng, xuyên tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),
+  U(4,'Mưa Ngâu','R','splash','#7fb4ff',120,11,1.2,5.6,{r:1.7,wind:.55,don:true},'Gọi đám mây nhỏ bay tới trút mưa lên nhóm quái.'),
+  U(5,'Thanh Đằng','SR','single','#5fbf4a',150,25,1.8,8,{air:false,wind:.4},'Mộc Linh Xuyên Kích: gọi dây leo mọc dưới chân quái, phóng gai gỗ vào 1 mục tiêu mặt đất.'),
+  U(6,'Lặng Thinh','SSR','line','#a99be0',250,75,1.5,12,{xuyen:2,wind:.7,kieu:'Xuyên 2 mục tiêu'},'Hắc Quang: tụ ma lực trong lòng bàn tay rồi phóng tia đen tím, xuyên tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),
+  U(7,'Bách Hoa','SR','support','#ff8fc0',220,0,1,5,{buff:.05,even:true,skill:'Hoa Vũ Chúc Phúc'},'Xoay một vòng thả cánh hoa bay tới đồng đội trong tầm, tăng sát thương: 5% mỗi cấp, cấp 5 là 25%. Không đánh, không có tuyệt chiêu.'),
+  U(8,'Lão Thời Gian','UR','splash','#5f8dff',420,60,2.0,7,{r:3,slow:.5,slowT:2.5},'Bẻ cong thời gian, làm chậm 50% diện rộng.'),
+  U(9,'Lực Sĩ','R','splash','#b8794a',110,42,1.6,4,{r:1.4,air:false,wind:.36},'Vung tạ thép tầm gần, lan nhẹ sang quái sát bên, không đánh quái bay.'),
+  U(10,'Vụ Ảnh','SR','single','#c3cbd9',170,15,2,9,{wind:.5,dot:5,dotT:4,anMon:true},'Thực Vụ Ăn Mòn: phóng luồng sương quấn lấy 1 mục tiêu, để lại vết ăn mòn tiếp tục gây sát thương.'),
+  U(11,'Lôi Quyền','SR','chain','#28c8ff',180,19,1.2,5,{n:4,wind:.32},'Cú đấm điện nện một con rồi lan sang 3 con gần đó.'),
+  U(12,'Xóa Sổ','SSR','single','#b06bff',280,60,1.7,6,{exec:.12},'Xóa luôn quái thường còn dưới 12% máu.'),
+  U(13,'Đom Đóm','SR','farm','#ffc24a',150,0,1,2,{gold:32},'Thầy đom đóm đội mũ sao, gom ánh đèn thành vàng sau mỗi đợt quái. Tạo hình gốc: @roly_wwc.'),
+  U(14,'Đấu Thần','R','single','#3f86e0',90,20,1.4,3,{air:false,wind:.5},'Liên Hoàn Quyền: lướt tới đấm thẳng rồi xoay hông đá thấp vào 1 mục tiêu mặt đất.'),
+  U(15,'Mộng Linh','R','single','#c3a4f0',120,15,1.8,8,{wind:.4},'Mộng Quang: phóng quả cầu giấc ngủ vào 1 mục tiêu, trúng cả quái bay.'),
+  U(16,'Huyền Âm Nhạc Sư','SR','support','#8cc4f4',230,0,1,5,{haste:.18,skill:'Khúc Nhạc Tăng Tốc'},'Tiểu thư nhạc sư gảy đàn tranh pha lê, tăng 18% tốc độ đánh cho đồng đội trong tầm.'),
+  U(17,'Tí Hon','R','single','#9be05a',70,18,1.5,8,{wind:.35},'Tiên Quang: phóng viên đạn bụi tiên bay nhanh vào 1 mục tiêu, trúng cả quái bay.'),
+  U(18,'Lưu Ly','SR','chain','#4fc79a',170,30,1.6,8,{n:3,phan:.6,wind:.35,kieu:'Phản xạ'},'Kính Quang Phản Xạ: bắn đạn ngọc vào 1 con, tia sáng bật sang tối đa 2 con gần đó với 60% sát thương.'),
+  U(19,'Hồi Quy','SSR','splash','#a78bd0',260,30,2.2,6,{r:1.8,push:1.6},'Đẩy lùi quái về quãng đường cũ.'),
+  U(20,'Dạ Điệp','SR','single','#b79bff',150,30,1.5,9,{wind:.6},'Mộng Điệp: thả một con bướm đen tím bay tới 1 mục tiêu, trúng cả quái bay.'),
+  U(21,'Tiểu Flan','R','support','#ff9ab5',140,0,1,4.2,{buff:.05,even:true,tiec:true,skill:'Tiệc Ngọt Sức Mạnh'},'Nữ hoàng pudding tí hon, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: 5% mỗi cấp, cấp 5 là 25%.'),
+  U(22,'Khổng Lồ','SR','splash','#35d6b8',190,40,1.9,4.4,{r:2.2,air:false,wind:.4},'Nắm đấm đá nện nứt đất, đau cả quái đứng gần.'),
+  U(23,'Xuyên Thấu','SSR','line','#e3a8ff',270,58,1.5,7.5,{},'Tia sáng xuyên mọi mục tiêu.'),
+  U(24,'Cung Thủ','R','single','#6fbf4a',100,22,1.3,7.5,{},'Bắn xa, đánh được quái bay.'),
+  U(25,'Bong Bóng','R','splash','#79d4ff',110,12,1.5,8,{r:2,lan:.4,wind:.4},'Thủy Phiến: thổi bong bóng xà phòng vào 1 mục tiêu, vỡ ra gây 40% sát thương cho quái quanh đó, trúng cả quái bay.'),
+  U(26,'Tuyết Sơn','SR','single','#a9d8ff',180,45,1.8,9,{wind:.7},'Băng Tiễn: kết tinh thể băng thành mũi nhọn, phóng vào 1 mục tiêu, trúng cả quái bay.'),
+  U(27,'Vang Vọng','SSR','line','#9fc4ff',260,34,.9,6.5,{},'Sóng âm liên tục xuyên hàng quái.'),
+  U(28,'Phù Thủy Sấm Chớp','R','splash','#4fdcff',130,13,1.3,6,{r:1.8},'Tia điện phóng từ sách phép, lan sang quái đứng gần.'),
+  U(29,'Mộng Yểm','SSR','splash','#8b4dff',280,34,1.8,6,{r:2,stun:.4,stunT:1.4,wind:.8,don:true},'Mộng Ảnh: ném cầu ác mộng nổ thành hoa tím, trúng cả quái bay, có thể gây choáng.'),
+  U(30,'Sa Thần','SR','single','#e8bd62',170,35,1.6,10,{wind:.6},'Sa Tiễn: kết cát thành mũi lao vàng, phóng xuyên 1 mục tiêu, trúng cả quái bay.'),
+  U(31,'Dạ Nguyệt','UR','splash','#7a55d6',450,70,1.4,6.8,{r:2.6,dot:35,dotT:3},'Bóng đêm nuốt chửng, để lại độc.'),
+  U(32,'Thái Dương','UR','chain','#ffd75e',460,95,1.1,7,{n:7},'Tia nắng lan qua 7 mục tiêu.'),
+  U(33,'Song Xà','SSR','single','#4fd08a',250,34,.55,6,{},'Bạch xà và thanh xà thay nhau vung kiếm.'),
+  U(34,'Trấn Nguyên','SSR','splash','#7ea84a',280,72,1.8,5.6,{r:2.8,air:false},'Động đất diện rộng, không trúng quái bay.'),
+  U(35,'Hư Không','UR','splash','#a13dff',470,110,1.8,6.5,{r:2.4,exec:.15},'Hố đen xóa quái thường dưới 15% máu.'),
+  U(36,'Hy Vọng','UR','support','#ffb3d9',420,0,1,6.5,{buff:.35,haste:.15},'Tăng 35% sát thương, 15% tốc đánh.'),
+];
+for (const u of UNITS) { u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
+export const byId = Object.fromEntries(UNITS.map(u => [u.id, u]));
+export const STARTERS = [17, 24, 4];
+import { TEN, CHI_BAY } from './tuy-chinh.js';
+// air: true đánh cả đất và bay, false chỉ đất, 'chi' chỉ bay. dung: chỗ đứng ở map có bục đá, 'dat' | 'buc' | 'ca' (đâu cũng được)
+for (const u of UNITS) { if (CHI_BAY.includes(u.id)) u.air = 'chi'; u.dung = !u.dmg ? 'ca' : u.air === 'chi' ? 'buc' : u.air ? 'ca' : 'dat'; }
+export const trung = (d, e) => d.air === 'chi' ? !!e.k.fly : d.air || !e.k.fly;   // nhân vật d có đánh được quái e không
+for (const u of UNITS) if (TEN[u.id]) u.name = TEN[u.id];
