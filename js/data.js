@@ -43,7 +43,7 @@ export const UNITS = [
   U(20,'Dạ Điệp','SR','single','#b79bff',150,30,1.5,9,{wind:.6},'Mộng Điệp: thả một con bướm đen tím bay tới 1 mục tiêu, trúng cả quái bay.'),
   U(21,'Tiểu Flan','R','support','#ff9ab5',140,0,1,4.2,{buff:.05,even:true,tiec:true,skill:'Tiệc Ngọt Sức Mạnh'},'Nữ hoàng pudding tí hon, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: 5% mỗi cấp, cấp 5 là 25%.'),
   U(22,'Khổng Lồ','SR','splash','#35d6b8',190,40,1.9,4.4,{r:2.2,air:false,wind:.4},'Nắm đấm đá nện nứt đất, đau cả quái đứng gần.'),
-  U(23,'Xuyên Thấu','SSR','line','#e3a8ff',270,58,1.5,7.5,{},'Tia sáng xuyên mọi mục tiêu.'),
+  U(23,'Xuyên Thấu','SSR','single','#f0b45a',270,58,1.5,7.5,{wind:.62},'Vũ Lụa Xuyên Ảnh: đưa dải lụa cam chui qua cổng không gian, vọt ra ngay trước 1 mục tiêu, trúng cả quái bay.'),
   U(24,'Cung Thủ','R','single','#6fbf4a',100,22,1.3,7.5,{},'Bắn xa, đánh được quái bay.'),
   U(25,'Bong Bóng','R','splash','#79d4ff',110,12,1.5,8,{r:2,lan:.4,wind:.4},'Thủy Phiến: thổi bong bóng xà phòng vào 1 mục tiêu, vỡ ra gây 40% sát thương cho quái quanh đó, trúng cả quái bay.'),
   U(26,'Tuyết Sơn','SR','single','#a9d8ff',180,45,1.8,9,{wind:.7},'Băng Tiễn: kết tinh thể băng thành mũi nhọn, phóng vào 1 mục tiêu, trúng cả quái bay.'),

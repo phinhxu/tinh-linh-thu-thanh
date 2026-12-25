@@ -49,6 +49,10 @@ export const NHIP25 = { nang: .7, bay: .95, no: [1.4, 1.7, 2], het: 2.5 };
 export const NHIP14 = { no: [.36, .52, .84, 1.1, 1.52], het: 2 };
 // Thiên Sa Giáng Thế (30): vân cát, vòng xoáy trên cao, ba cột cát, khép tay, bão bùng, đợt cuối, về thế; dot: giây gây sát thương
 export const NHIP30 = { van: .15, xoay: .35, cot: [.6, .8, 1], khep: 1.55, no: 1.95, cuoi: 2.3, het: 3, dot: [.95, 1.4, 1.95, 2.35] };
+// Thiên Môn Vạn Lý (23): vòng phép dưới chân, cổng đầu mở, khoảng cách giữa các cổng, đưa tay ra trước và lụa bắt đầu xuyên cổng, giây chạm của 4 đợt, khép tay, về thế, bán kính vùng
+export const NHIP23 = { vong: .3, cong: .85, gian: .09, dan: 1.85, dot: [2.5, 2.85, 3.2, 3.55], khep: 3.95, het: 5.1, r: 9 };
+// Thiên Môn Khai (23, cấp 5): như trên, thêm giây các cổng bay lên (bay), cổng trời mở (mo), lụa từ tay vào cổng (lua), thác lụa buông (thac)
+export const NHIP23R = { vong: .3, cong: .8, gian: .07, bay: 1.75, mo: 2.25, lua: 1.95, thac: 2.6, dan: 3.05, dot: [3.25, 3.6, 3.95, 4.3], khep: 4.75, het: 6.1, r: 9 }, nhip23 = u => u.level >= 5 ? NHIP23R : NHIP23;
 // Tuyết Vũ (26): bông tuyết quanh người, vòng băng lan ra, giây chạm của 3 đợt tinh thể, về thế
 export const NHIP26 = { bong: .1, vong: .4, dot: [1.05, 1.45, 1.85], het: 2.5 };
 // Vạn Điệp Mộng Cảnh (20): bướm lớn hiện, tách đàn, tới nơi, trăng hiện, quái ngủ, bay lên, về thế
@@ -80,8 +84,8 @@ export const ULT = {
   12: { name: 'Xóa Bảng', cd: 45, m: 3, tint: '#f4efff', desc: 'Xóa sạch quái thường dưới 40% máu, số còn lại nhận gấp 3 sát thương.',
         run: (s, u, D, all) => all.forEach(e => s.after(.6, () => { if (e.dead) return; if (!boss(e) && e.hp < e.max * .4) { u.dealt += e.hp; s.emit('exec', { e }); s.kill(e); } else s.hit(e, D * 3, u); })) },
   19: { name: 'Tua Ngược', cd: 50, tint: '#4a3570', desc: 'Kéo mọi quái lùi 28 mét trên đường (trùm 9 mét).', run: (s, u, D, all) => all.forEach(e => s.pull(e, e.d - (boss(e) ? 9 : 28), 1)) },
-  23: { name: 'Đại Pháo Ánh Sáng', cd: 45, m: 10, tint: '#7a3f9c', desc: 'Bắn tia khổng lồ xuyên suốt bản đồ, gấp 10 sát thương mọi quái trên đường tia.',
-        run: (s, u, D, all, c) => { const l = Math.hypot(c.x - u.x, c.z - u.z) || 1, dx = (c.x - u.x) / l, dz = (c.z - u.z) / l; for (const e of all) { const k = (e.x - u.x) * dx + (e.z - u.z) * dz; if (k > -1 && Math.abs((e.x - u.x) * dz - (e.z - u.z) * dx) < 4) s.after(.4, () => s.hit(e, D * 10, u)); } } },
+  23: { name: 'Thiên Môn Vạn Lý', cd: 45, m: 10, tint: '#12403f', don: u => nhip23(u).dot[0], desc: 'Mở chín cánh cổng không gian quanh bầy quái, lụa cam xuyên cổng đánh 4 đợt lên mọi quái trong vùng, cả quái bay: mỗi đợt 250% sát thương, tổng 1000%, giữ chân 1,5 giây (trùm 0,75 giây). Cấp 5: các cổng ghép thành cổng trời khổng lồ, lụa buông xuống như thác.',
+        run: (s, u, D, all, c, at) => { const N = nhip23(u), p = { x: at.x, z: at.z }; u.t = Math.max(u.t || 0, N.het + .1); u.huy = (u.huy || 0) + 1; N.dot.forEach((t, i) => s.after(t, () => near(s.alive(), p, N.r).forEach(e => { if (!i) stun(e, 1.5); s.hit(e, D * 2.5, u); }))); } },
   27: { name: 'Khúc Hát Cuối Cùng', cd: 45, m: 2.5, tint: '#2c4f9c', desc: 'Phát 5 đợt sóng âm quanh mình với tầm gấp đôi, mỗi đợt gấp 2,5 sát thương.',
         run: (s, u, D) => { for (let i = 0; i < 5; i++) s.after(.3 + i * .5, () => near(s.alive(), u, u.s.range * 2).forEach(e => s.hit(e, D * 2.5, u))); } },
   29: { name: 'Ác Mộng Tập Thể', cd: 50, m: 6, tint: '#1c0838', don: NHIP29.trum, desc: 'Mở cổng mộng cảnh, trói mọi quái trong vùng rộng 4 giây (trùm 2 giây) rồi nổ gấp 6 sát thương, trúng cả quái bay.',
