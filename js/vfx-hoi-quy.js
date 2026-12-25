@@ -14,7 +14,7 @@ const MP = new THREE.PlaneGeometry(2, 2), mVong = (vach, dat) => new THREE.Shade
   void main(){ float r = length(p), f = max(fwidth(r), .0015)*1.3, g = atan(p.y,p.x)/6.28318 + .5, h = pow(fract(g*2. - t*.9), 3.); float l = net(r - .965, .009, f), l2 = net(r - .83, .004, f), k = g*n, q = abs(fract(k) - .5)/n*6.28318*r, to = step(fract((floor(k) + .5)/5.), .2), v = smoothstep(.006 + to*.006 + f, .006 + to*.006, .5/n*6.28318*r - q)*step(.95 - .03 - to*.05,r)*step(r,.95);
     float nen = smoothstep(.6,.96,r)*step(r,.965), hao = smoothstep(.12,0.,abs(r - .965)); vec3 c = mix(${mau('#7f6cf2')}, ${mau('#c9b8ff')}, clamp(l + v + l2,0.,1.)); c = mix(c, vec3(1.), h*(l + .6*l2)*.95); c = mix(c, ${mau('#f3e0ae')}, v*to*.8); float al = clamp(max(max(l, l2*.8), v*.85) + nen*(.16 + .26*h) + hao*(.18 + .4*h)*step(r,1.)*(1. - smoothstep(.985,1.,r)), 0., 1.); gl_FragColor = vec4(c, a*al);${CS}}` });
 // f(t, m): đặt vị trí, cỡ, độ mờ (trả về độ mờ)
-const them = (F, m, T, f, end) => { if (F.busy) return; m.raycast = () => {}; f(0, m); F.scene.add(m); F.list.push({ m, t: 0, T, f: k => f(k * T, m), end }); return m; };
+export const them = (F, m, T, f, end) => { if (F.busy) return; m.raycast = () => {}; f(0, m); F.scene.add(m); F.list.push({ m, t: 0, T, f: k => f(k * T, m), end }); return m; };
 const vong = (F, T, { vach = 60, dat = 0, order = 6 }, f) => { const M = mVong(vach, dat), m = new THREE.Mesh(MP, M), t0 = rnd(0, 5); m.renderOrder = order; if (dat) m.rotation.x = -PI / 2; return them(F, m, T, t => { M.uniforms.t.value = t0 + t; M.uniforms.a.value = clamp(f(t, m)); }, () => M.dispose()); };
 /* ---- kim đồng hồ: thoi vàng champagne có khối ---- */
 const KIM = (d, w) => { const P = [], o = (y, L, W, D) => { const g = new THREE.OctahedronGeometry(.5).toNonIndexed(); g.scale(W, L, D).translate(0, y, 0); P.push(...g.attributes.position.array); }; o(d * .42, d * 1.16, w, w * .6); o(d * .66, d * .3, w * 2.4, w * .5); o(-d * .1, d * .24, w * 1.6, w * .5); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g; }, KG = KIM(.5, .055), KP = KIM(.76, .042);
@@ -32,7 +32,7 @@ const cau = (F, T, vo, f) => { const M = mLoi(vo), m = new THREE.Mesh(CAU, M); m
 const MANH = new THREE.OctahedronGeometry(1), mm = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false });
 const vo = (F, p, n, r, c, T = .6, s = .1) => { const D = Array.from({ length: n }, () => V(rnd(-1, 1), rnd(-.1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(.5, 1) * r)); dan(F, MANH, n, T, (i, t, o) => { const k = t / T; o.position.copy(p).addScaledVector(D[i], ease(k)); o.rotation.set(t * 4 + i, i, t * 3); const q = s * (1 - k * k); o.scale.set(q * .45, q * 1.5, q * .3); }, mm(c)); };
 const _q = new THREE.Quaternion(), _x = V(0, 0, 0), _z = V(0, 0, 1);
-const nhin = (m, h) => m.quaternion.copy(_q.setFromUnitVectors(_z, _x.copy(h).normalize()));
+export const nhin = (m, h) => m.quaternion.copy(_q.setFromUnitVectors(_z, _x.copy(h).normalize()));
 
 /* ========== ĐÁNH THƯỜNG: THỜI KHẮC ĐẢO CHIỀU ========== */
 export function daoChieu(F, a, b, r, u, to) {

@@ -1,5 +1,7 @@
 // Tuyệt chiêu của mọi nhân vật, trừ 4 con hỗ trợ (7, 16, 21, 36). m: hệ số nhân với sát thương hiện tại, cd: giây hồi chiêu (dùng chung cho mọi bản của cùng nhân vật).
 const boss = e => e.k.boss, stun = (e, t) => { e.stunT = Math.max(e.stunT, boss(e) ? t / 2 : t); e.immune = e.stunT + 1.5; e.mong = 0; };
+// đồng minh biết đánh trong phạm vi buff của Vang Vọng, không tính chính cô
+const banDuoc = (s, u) => s.units.filter(o => o !== u && o.d.dmg && Math.hypot(o.x - u.x, o.z - u.z) <= nhip27(u).R);
 const near = (list, c, r) => list.filter(e => Math.hypot(e.x - c.x, e.z - c.z) <= r);
 // Vạn Lưu Hải Uyên (3): dang tay, vòng nước hiện, nước bay lên, xoáy hình thành, khối nước giữa xoáy, đẩy tay, sóng bắt đầu dâng, giây sóng dâng xong (dang2), giây sóng quét hết đường, vòng nước khép, vỡ, tan, về thế
 export const NHIP3 = { dang: .35, vong: .4, bay: .15, khoi: .75, day: 1.75, nem: 1.85, roi: .4, het: 3.4 };
@@ -65,6 +67,10 @@ export const NHIP6R = { vong: .2, cau: .4, cong: 1.15, ra: 1.3, keo: 1.8, rong: 
 export const NHIP19 = { vong: .1, dong: .4, dang: .65, len: 1.0, nguoc: 1.05, dat: 1.05, song: [1.2, 1.6, 2.0], bong: [1.2, 1.55, 1.9, 2.25], tu: 2.25, khep: 2.45, dung: 2.65, co: 2.65, loi: 2.6, no: 3.1, r: 14, hien: 3.4, lui: 3.55, tLui: .95, ve: 3.85, toi: 4.4, het: 4.5 };
 // Cấp 5, Dòng Sông Thời Gian: như trên, thêm giây sông sao đổ từ mặt đồng hồ xuống đường (song2) và khô cạn (can); quái bị sông cuốn về cổng
 export const NHIP19R = { ...NHIP19, song2: 3.2, lui: 3.75, tLui: 1.45, ve: 4.75, toi: 5.35, can: 5.6, het: 5.5 }, nhip19 = u => u.level >= 5 ? NHIP19R : NHIP19;
+// Giao Hưởng Vĩnh Dạ (27): sân khấu mở, nốt nhạc bay lên, vòng quỹ đạo hiện, dải lụa, các lớp sóng âm, nốt nhạc khổng lồ, hoa nở, vòng sáng bắt đầu quét (lúc này mới có buff), quét hết tầm trong mấy giây, hoa tan, về thế
+// R: bán kính buff (12 hoặc 14 ô), keo: giây buff, nhanh: tăng tốc đánh, manh: tăng sát thương
+export const NHIP27 = { san: .1, not: .4, quy: .8, lua: 1.0, song: [1.15, 1.6, 2.05], cao: 2.25, hoa: 2.85, buff: 3.4, quet: .75, tan: 4.05, het: 5, R: 12 * 2.3, keo: 12, nhanh: .35, manh: .25 };
+export const NHIP27R = { ...NHIP27, R: 14 * 2.3, keo: 15, nhanh: .45, manh: .3 }, nhip27 = u => u.level >= 5 ? NHIP27R : NHIP27;
 export const ULT = {
   2:  { name: 'Ngàn Nhát Bóng Đêm', cd: 40, m: 2, tint: '#1a0830', desc: 'Lặn vào bóng tối, hiện ra cạnh con quái nhiều máu nhất và chém 10 nhát, mỗi nhát gấp 2 sát thương. Quái khác trong vòng nhận một phần tư.',
         run: (s, u, D, all, c) => { const p = { x: c.x, z: c.z }; u.t = Math.max(u.t || 0, NHIP2.xong + 1.1); for (let i = 0; i < 10; i++) s.after(NHIP2.chem + i * NHIP2.gian, () => { const t = c.dead ? s.strongest() : c; if (t) s.hit(t, D * 2, u); near(s.alive(), p, NHIP2.r).forEach(e => e !== t && s.hit(e, D * .5, u)); }); } },
@@ -101,8 +107,11 @@ export const ULT = {
           if (c5) s.after(N.song2, () => { const v = trung(), d1 = Math.min(s.path.len, Math.max(8, ...v.map(e => e.d)) + 5), n = Math.ceil(d1 / 1.5), pts = []; for (let i = 0; i <= n; i++) { const q = s.path.at(d1 * (1 - i / n)); pts.push([+q.x.toFixed(1), +q.z.toFixed(1)]); } s.emit('songSao', { pts, x: p.x, z: p.z, T: N.can - N.song2 }); }); } },
   23: { name: 'Thiên Môn Vạn Lý', cd: 45, m: 10, tint: '#12403f', don: u => nhip23(u).dot[0], desc: 'Mở chín cánh cổng không gian quanh bầy quái, lụa cam xuyên cổng đánh 4 đợt lên mọi quái trong vùng, cả quái bay: mỗi đợt 250% sát thương, tổng 1000%, giữ chân 1,5 giây (trùm 0,75 giây). Cấp 5: các cổng ghép thành cổng trời khổng lồ, lụa buông xuống như thác.',
         run: (s, u, D, all, c, at) => { const N = nhip23(u), p = { x: at.x, z: at.z }; u.t = Math.max(u.t || 0, N.het + .1); u.huy = (u.huy || 0) + 1; N.dot.forEach((t, i) => s.after(t, () => near(s.alive(), p, N.r).forEach(e => { if (!i) stun(e, 1.5); s.hit(e, D * 2.5, u); }))); } },
-  27: { name: 'Khúc Hát Cuối Cùng', cd: 45, m: 2.5, tint: '#2c4f9c', desc: 'Phát 5 đợt sóng âm quanh mình với tầm gấp đôi, mỗi đợt gấp 2,5 sát thương.',
-        run: (s, u, D) => { for (let i = 0; i < 5; i++) s.after(.3 + i * .5, () => near(s.alive(), u, u.s.range * 2).forEach(e => s.hit(e, D * 2.5, u))); } },
+  27: { name: 'Giao Hưởng Vĩnh Dạ', cd: 55, tint: '#5e1f58', always: true, dong: true, can: (s, u) => banDuoc(s, u).length ? null : 'Chưa có đồng minh nào trong tầm chiêu', desc: 'Màn giao hưởng buff mọi đồng minh trong phạm vi 12 ô: tăng 35% tốc đánh và 25% sát thương trong 12 giây. Không gây sát thương. Cấp 5, Thiên Khúc Giáng Lâm: phạm vi 14 ô, tăng 45% tốc đánh và 30% sát thương trong 15 giây.',
+        run: (s, u) => { const N = nhip27(u); u.t = Math.max(u.t || 0, N.het + .1); u.huy = (u.huy || 0) + 1;
+          s.after(N.buff, () => { if (!s.units.includes(u)) return; const l = banDuoc(s, u).map(o => [o, +(Math.hypot(o.x - u.x, o.z - u.z) / N.R * N.quet).toFixed(2)]); s.emit('giaoHuong', { uid: u.uid, x: u.x, z: u.z, c5: u.level >= 5, nhanh: N.nhanh, manh: N.manh, hetHoa: +(N.tan - N.buff).toFixed(2), ai: l.map(([o, q]) => [o.uid, q]) });
+            // cùng nguồn Vang Vọng thì không cộng dồn: lấy mức mạnh hơn, làm mới thời gian
+            l.forEach(([o, q]) => s.after(q, () => { const con = o.vkT > 0; o.vkH = Math.max(con ? o.vkH : 0, N.nhanh); o.vkD = Math.max(con ? o.vkD : 0, N.manh); o.vkT = Math.max(con ? o.vkT : 0, N.keo); })); }); } },
   29: { name: 'Ác Mộng Tập Thể', cd: 50, m: 6, tint: '#1c0838', don: NHIP29.trum, desc: 'Mở cổng mộng cảnh, trói mọi quái trong vùng rộng 4 giây (trùm 2 giây) rồi nổ gấp 6 sát thương, trúng cả quái bay.',
         run: (s, u, D, all, c, at) => { const N = NHIP29, p = { x: at.x, z: at.z }; u.t = Math.max(u.t || 0, N.het + .1); s.after(N.trum, () => { const l = near(s.alive(), p, N.r); l.forEach(e => stun(e, 4)); s.emit('acMong', { u, ai: l.map(e => e.uid) }); }); s.after(N.no, () => near(s.alive(), p, N.r).forEach(e => s.hit(e, D * 6, u))); } },
   31: { name: 'Nguyệt Thực', cd: 60, m: 1.5, tint: '#08030f', desc: 'Bóng tối phủ cả bản đồ, mọi quái mất 1,5 lần sát thương mỗi giây trong 8 giây.', run: (s, u, D, all) => all.forEach(e => e.dots.set('ult31', { dps: D * 1.5, t: 8, u })) },

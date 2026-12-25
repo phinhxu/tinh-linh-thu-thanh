@@ -1,4 +1,5 @@
 // Hiệu ứng chiêu. Mỗi nhân vật có một mục riêng trong CAST (theo số thứ tự).
+import { amBa, giaoHuong, congHuong } from './vfx-vang-vong.js';
 import { daoChieu, vanKiep, tuaVe, songSao } from './vfx-hoi-quy.js';
 import { vuLua, thienMon } from './vfx-xuyen-thau.js';
 import { DUOI } from './duoi.js';
@@ -131,6 +132,7 @@ export class Vfx {
   cotDa(o) { cotDa(this, o); }
   phongLuan(o) { phongLuan(this, o); }
   tuaVe(o) { tuaVe(this, o); }
+  congHuong(o, lay) { congHuong(this, o, lay); }
   songSao(o) { songSao(this, o); }
   songThan(o) { songThan(this, o); }
   niuChan(o) { niuChan(this, o); }
@@ -166,7 +168,7 @@ const CAST = {
   24: (F, a, b) => banCungThu(F, a, b),
   25: (F, a, b, c, r, to, u) => thuyPhien(F, a, b, u, to[0]),
   26: (F, a, b, c, r, to, u) => bangTien(F, a, b, u, to[0]),
-  27: (F, a, b, c) => F.along(a, b, 7, .045, (p, i) => { for (const s of [1, .6]) F.add('hoop', s === 1 ? c : '#ffffff', .4, m => { m.position.copy(p); m.lookAt(b.clone().add(V(0, .001, 0))); }, (m, k) => { m.scale.setScalar(s * (.8 + i * .16) * (.6 + .7 * k)); m.material.opacity = 1 - k; }, 1); }),
+  27: (F, a, b, c, r, to, u) => amBa(F, a, b, u, to[0]),
   28: (F, a, b, c, r, to, u) => xaKich(F, a, b, u),
   29: (F, a, b, c, r, to, u) => mongAnh(F, a, b, r, u, to[0].y > 3),
   30: (F, a, b, c, r, to, u) => saTien(F, a, b, u, to[0]),
@@ -197,7 +199,7 @@ const ULTFX = {
   12: (F, { foes, c, dome }) => { F.add('box', '#ffffff', .8, () => {}, (m, k) => { m.position.set(c.x - dome * .7 + dome * 1.4 * k, 4, c.z); m.scale.set(3, 8, dome); m.material.opacity = .85 * (1 - k * k); }, .85); F.wait(.55, () => { for (const e of some(foes)) for (let i = 0; i < 9; i++) F.add('box', i % 2 ? '#ffffff' : '#b06bff', rnd(.6, 1.4), () => {}, (m, k) => { m.position.set(e.x + (i % 3 - 1) * .9, (e.fly ? 3.4 : .3) + Math.floor(i / 3) * .9 + k * 4, e.z); m.scale.setScalar(.85 * (1 - k)); }, .95); }); },
   19: (F, o) => vanKiep(F, o),
   23: (F, o) => thienMon(F, o),
-  27: (F, { a, R }) => { for (let i = 0; i < 5; i++) F.wait(.25 + i * .5, () => { F.ring(a, R, '#ffffff', .7); F.ring(a, R * .85, '#9fc4ff', .8); F.dome(a, R * .7, '#9fc4ff', .6, .3); for (let j = 0; j < 4; j++) F.note(V(a.x + rnd(-5, 5), 0, a.z + rnd(-4, 4)), j % 2 ? '#ffffff' : '#ffe9a8', 6); }); },
+  27: (F, o) => giaoHuong(F, o),
   29: (F, o) => acMong(F, o),
   31: (F, { c, dome, foes }) => { const p = V(c.x, 15, c.z - 4); F.add('ball', '#ffdf9a', 3.4, m => m.position.copy(p), (m, k) => { m.scale.setScalar(4.9 * Math.min(1, k * 6)); m.material.opacity = Math.min(1, (1 - k) * 4); }, 1); F.add('ball', '#07020d', 3.4, () => {}, (m, k) => { m.position.copy(F.eye).sub(p).setLength(5).add(p); m.position.x += 9 * Math.max(0, 1 - k * 3); m.scale.setScalar(4.3 * Math.min(1, k * 6)); m.material.opacity = Math.min(1, (1 - k) * 4); }, 1); F.dome(c, dome, '#12061f', 3.2, .6); F.wait(.7, () => { for (const e of some(foes)) { F.pillar(e, 1.6, '#2b1450', 16, 1.6, .85); F.spikes(e, 2, '#1a0c30', 5, 4, 1.2, .4); F.rise(e, 1.4, '#8a5cff', { n: 4, s: .3, h: 6, T: 1.4 }); } }); },
   32: (F, { c }) => { const g = V(c.x, 2, c.z), top = V(c.x - 14, 34, c.z - 12); for (const [s, col, o] of [[6.4, '#ff9a1f', .35], [5, '#ffc93d', .7], [3.8, '#fff6c9', 1]]) F.add('ball', col, .95, () => {}, (m, k) => { m.position.lerpVectors(top, g, k * k); m.scale.setScalar(s * Math.min(1, k * 4)); }, o); F.wait(.9, () => { for (const [r, col, t, o] of [[14, '#fff6c9', .7, .9], [18, '#ffb020', 1.1, .6], [22, '#ff6a1f', 1.5, .4]]) F.dome(c, r, col, t, o); F.ring(c, 26, '#fff6c9', 1); F.pillar(c, 8, '#ffe08a', 40, 1.1, .7); F.burst(g, '#ffb020', 30, 14); F.quake?.(1.1); }); },

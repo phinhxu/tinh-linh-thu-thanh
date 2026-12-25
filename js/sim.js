@@ -68,14 +68,14 @@ export class Sim {
   // Đóng gói toàn bộ trận: dùng để gửi cho bạn bè, lưu lại khi thoát, và chuyển chủ phòng
   save(full = true) {
     const o = { l: this.lives, w: this.wave, a: +this.active, v: this.over, i: this.uid, k: this.kills, g: this.pool, h: this.heads, P: this.P,
-      u: this.units.map(u => [u.uid, u.id, u.x, u.z, u.level, r2(u.t), u.spent, u.target, Math.round(u.dealt), u.o, r2(u.frenzy || 0)]),
+      u: this.units.map(u => [u.uid, u.id, u.x, u.z, u.level, r2(u.t), u.spent, u.target, Math.round(u.dealt), u.o, r2(u.frenzy || 0), r2(Math.max(0, u.vkT || 0)), u.vkH || 0, u.vkD || 0]),
       e: this.enemies.filter(e => !e.dead).map(e => [e.uid, e.type, r2(e.hp), r2(e.max), r2(e.d), r2(e.slow), r2(Math.max(0, e.slowT)), r2(Math.max(0, e.stunT)), r2(e.healT), e.shield, r2(e.immune || 0), r2(e.pushCd || 0), [...e.dots].map(([k, q]) => [k, r2(q.dps), r2(q.t), q.u?.uid || 0])]) };
     if (full) { o.q = this.queue; o.t = this.wait; } return o;
   }
   load(o) {
     const U = new Map(this.units.map(u => [u.uid, u])), E = this.known ||= new Map(); for (const e of this.enemies) E.set(e.uid, e);
     Object.assign(this, { lives: o.l, wave: o.w, active: !!o.a, over: o.v, uid: o.i, kills: o.k, pool: o.g, heads: o.h, P: o.P }); if (o.q) { this.queue = o.q; this.wait = o.t; } if (!this.P[this.me]) this.join(this.me);
-    this.units = o.u.map(q => q.map((v, i) => i === 7 || i === 9 ? String(v) : +v)).filter(q => byId[q[1]]).map(([uid, id, x, z, level, t, spent, target, dealt, own, frenzy]) => Object.assign(U.get(uid) || {}, { uid, id, d: byId[id], x, z, level, t, spent, target, dealt, o: own, frenzy }));
+    this.units = o.u.map(q => q.map((v, i) => i === 7 || i === 9 ? String(v) : +v)).filter(q => byId[q[1]]).map(([uid, id, x, z, level, t, spent, target, dealt, own, frenzy, vkT = 0, vkH = 0, vkD = 0]) => Object.assign(U.get(uid) || {}, { uid, id, d: byId[id], x, z, level, t, spent, target, dealt, o: own, frenzy, vkT, vkH, vkD }));
     this.refresh(); const byUid = new Map(this.units.map(u => [u.uid, u]));
     this.enemies = o.e.filter(q => this.stage.foes[q[1]]).map(([uid, type, hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd, dots]) => { const e = Object.assign(E.get(uid) || { uid, type, k: this.stage.foes[type] }, { hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd }, this.path.at(d)); e.dots = new Map(dots.map(([k, dps, t, u]) => [k, { dps, t, u: byUid.get(u) }])); E.set(uid, e); return e; });
     if (E.size > 200) for (const [k, e] of E) { if (E.size <= 120) break; if (!this.enemies.includes(e)) E.delete(k); }
@@ -147,15 +147,17 @@ export class Sim {
   strongest() { return this.alive().sort((a, b) => b.hp - a.hp)[0]; }
   after(t, fn) { this.tasks.push({ t, fn }); }
   pull(e, d, t) { e.pull = { to: Math.max(0, d), t }; }
-  boost(u) { return 1 + u.buff; }
+  boost(u) { return 1 + u.buff + (u.vkT > 0 ? u.vkD : 0); }
+  nhanh(u) { return 1 + u.haste + (u.vkT > 0 ? u.vkH : 0); }   // vkT, vkH, vkD: buff Giao Hưởng Vĩnh Dạ của Vang Vọng (giây còn lại, tốc đánh, sát thương)
   // chỗ con quái sẽ đi tới sau t giây, để chiêu chậm rơi trúng đầu
   // tua con quái ngược dọc đường về mốc to trong T giây, êm ở hai đầu (Hồi Quy)
   tuaVe(e, to, T) { e.pull = { d0: e.d, to, t: T, T }; }
   don(e, t) { const p = this.path.at(Math.min(this.path.len, e.d + (e.pull ? 0 : e.k.spd * (1 - (e.slow || 0)) * Math.max(0, t - Math.max(0, e.stunT))))); return { x: p.x, z: p.z }; }
   // Tung tuyệt chiêu. Trả về câu báo lỗi, hoặc null nếu thành công
   castUlt(id) {
-    const U = ULT[id], u = this.units.filter(o => o.id === id && o.o === this.me).sort((a, b) => b.level - a.level)[0], all = this.alive().filter(e => (!u || trung(u.d, e)) && (!U?.local || !u || Math.hypot(e.x - u.x, e.z - u.z) <= u.s.range * (U.tam || 1)));
+    const U = ULT[id], u = this.units.filter(o => o.id === id && o.o === this.me).sort((a, b) => b.level - a.level)[0], all = this.alive().filter(e => (!u || U?.dong || trung(u.d, e)) && (!U?.local || !u || Math.hypot(e.x - u.x, e.z - u.z) <= u.s.range * (U.tam || 1)));
     if (!U || !u || this.over) return 'Chưa đặt nhân vật này'; if (this.ults[id] > 0) return `Còn ${Math.ceil(this.ults[id])} giây hồi chiêu`; if (!all.length && !U.always) return U.local ? 'Chưa có quái trong tầm đánh' : u.d.air ? 'Chưa có quái để đánh' : 'Chưa có quái đất để đánh';
+    const khong = U.can?.(this, u); if (khong) return khong;
     // nhắm vào chỗ đông quái nhất, riêng Thần Ảnh và Tí Hon nhắm con nhiều máu nhất
     const c = id === 14 || id === 28 ? all.reduce((a, b) => !a || b.hp > a.hp ? b : a, null) : id === 2 || id === 17 ? this.strongest() : all.map(e => [e, all.filter(o => Math.hypot(o.x - e.x, o.z - e.z) < 10).length]).sort((a, b) => b[1] - a[1])[0]?.[0];
     const at = !c ? { x: u.x, z: u.z } : U.don ? this.don(c, U.don.call ? U.don(u) : U.don) : { x: c.x, z: c.z };
@@ -265,8 +267,8 @@ export class Sim {
       }
     }
     for (const u of this.units) {
-      if (u.d.kind === 'support' || u.d.kind === 'farm') continue;
-      u.t -= dt; if (u.frenzy > 0) u.frenzy -= dt; if (u.t <= 0 && this.attack(u)) u.t = u.s.cd / (1 + u.haste) / (u.frenzy > 0 ? 3 : 1);
+      if (u.vkT > 0) u.vkT -= dt; if (u.d.kind === 'support' || u.d.kind === 'farm') continue;
+      u.t -= dt; if (u.frenzy > 0) u.frenzy -= dt; if (u.t <= 0 && this.attack(u)) u.t = u.s.cd / this.nhanh(u) / (u.frenzy > 0 ? 3 : 1);
     }
     if (this.enemies.some(e => e.dead)) this.enemies = this.enemies.filter(e => !e.dead);
     if (this.active && !this.queue.length && !this.enemies.length) {

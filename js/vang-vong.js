@@ -7,6 +7,7 @@ import { lam, mau, DAU, T as GIAY } from './vfx-mong-du.js';
 import { muot } from './vfx-co-moc.js';
 import { paint, radial, soft } from './vfx-dia-chan.js';
 import { DUOI } from './duoi.js';
+import { NHIP27 } from './ult.js';
 import { S, tam, thon, bam } from './xuyen-thau.js';
 import { bang, vat, day, BUI, buiSao } from './hoi-quy.js';
 export const PIVOT27 = { body: [0, 0, 0], head: [0, 2.32, -.17], la: [-.57, 2.04, 0], ra: [.57, 2.04, 0], ll: [-.12, 1, 0], rl: [.12, 1, 0], toc: [0, 0, 0, 'head'], sl: [0, .7, 0, 'head'], sr: [0, .7, 0, 'head'], voan: [0, 1.62, -.2], quang: [0, 2.76, -.95], dat: [0, 0, 0] };
@@ -118,7 +119,8 @@ export function haoQuang27(J) {
 }
 export function dang27(J, t, a = 0) {
   GIAY.value = t; const n = Math.sin(t * 1.3), h = Math.sin(t * 1.3 - .9); J.body.position.set(0, 0, 0); J.body.rotation.set(0, .05 * Math.sin(t * .65), .012 * n); J.head.rotation.set(.02 + n * .02, .05 * Math.sin(t * .65 + .4), .03 * Math.sin(t * .65));
-  const q = J.at ?? 9, w = q < 1 ? em(q / .18) * (1 - em((q - .5) / .45)) : 0; J.la.rotation.set(-.04 - .02 * h, 0, -.1 - .03 * n); J.ra.rotation.set(-.04 - .02 * n - 1.25 * w, 0, .1 + .03 * h + .12 * w); J.head.rotation.x -= .1 * w;
+  // đánh thường: nâng tay phải theo nốt ngân, đẩy nhẹ lúc cầu âm thanh bay đi
+  const q = J.at ?? 9, w = q < 1.2 ? em(q / .2) * (1 - em((q - .62) / .5)) : 0; J.la.rotation.set(-.04 - .02 * h, 0, -.1 - .03 * n); J.ra.rotation.set(-.04 - .02 * n - 1.25 * w, 0, .1 + .03 * h + .12 * w); J.head.rotation.x -= .1 * w;
   J.sl.rotation.set(.008 * h, 0, .01 * Math.sin(t * 1.1)); J.sr.rotation.set(.008 * h, 0, .01 * Math.sin(t * 1.1 + .6)); J.voan.rotation.set(.03 * h, 0, 0);
 }
 const _p = V(0, 0, 0);
@@ -127,4 +129,11 @@ export function song27(J, t) {
   J.dat.rotation.y = -J.body.rotation.y; J.not27.forEach((m, i) => { // nốt nhạc chạy nối đuôi nhau dọc năm dòng kẻ, nhún theo nhịp, nghiêng theo độ dốc của khuông
     const k = (t * .085 + i / 16) % 1, e = Math.min(1, Math.sin(k * PI) * 4), a = mix(G0, G1, k), nhip = Math.abs(Math.sin(t * 3.2 + i * 1.3)), l = [0, 2, -1, 1, -2, 1, 0, -2][i % 8]; xoan(k, l, m.position); xoan(Math.min(1, k + .01), l, _p); const doc = Math.atan2(_p.y - m.position.y, Math.hypot(_p.x - m.position.x, _p.z - m.position.z)); m.rotation.set(0, a, 0); m.rotateZ(doc * .8 + .1 * Math.sin(t * 3.2 + i)); m.position.y += .03 * nhip; m.scale.setScalar((.86 + .14 * nhip) * e + .001); });
   J.san27.position.y = .035; J.san27.rotation.y = t * .16; J.san27.material.opacity = .9 + .08 * Math.sin(t * 2.6); for (const [k, e] of [['taiT', -1], ['taiP', 1]]) J[k].rotation.z = .05 * Math.sin(t * 1.7) * 1;
+}
+// Giao Hưởng Vĩnh Dạ: nâng hai tay chậm rãi, dang ra đưa theo nhịp như chỉ huy dàn nhạc, vươn cao gọi hoa nở, mở rộng tay ban buff, rồi từ từ hạ xuống
+export function ult27(J, t) {
+  const N = NHIP27; if (t > N.het) return false; const w = em(t / .6) * (1 - em((t - N.het + .85) / .82)), dan = em((t - N.quy + .1) / .5) * (1 - em((t - N.cao) / .35)), cao = em((t - N.cao) / .45) * (1 - em((t - N.hoa - .3) / .4)), mo = em((t - N.hoa - .3) / .4), nhip = Math.sin(t * 3.5), n2 = Math.sin(t * 3.5 - 1.1);
+  for (const e of [-1, 1]) { const A = J[e > 0 ? 'ra' : 'la'], q = e > 0 ? nhip : n2, z = mix(.45, 1.5 + .28 * q, dan) + 0, z2 = mix(z, 2.62, cao), z3 = mix(z2, 1.72 + .06 * q, mo), x = mix(mix(-1.05, -.3 + .22 * n2 * e, dan), -.12, Math.max(cao, mo)); A.rotation.set(mix(A.rotation.x, x, w), 0, mix(A.rotation.z, e * z3, w)); }
+  J.body.position.y = (.1 * em(t / 1) + .22 * cao + .04 * Math.abs(nhip) * dan) * w; J.body.rotation.z += .05 * nhip * dan * w; J.body.rotation.y += .12 * n2 * dan * w; J.head.rotation.x += (-.26 * cao - .12 * mo - .06 * dan) * w; J.head.rotation.z += .07 * nhip * dan * w; J.sl.rotation.z += .03 * nhip * w; J.sr.rotation.z += .03 * nhip * w; J.voan.rotation.x += .08 * w;
+  if (J.sang27) { J.sang27.material.opacity = Math.min(1, .62 + .35 * w); J.am27[0].scale.multiplyScalar(1 + .12 * Math.max(cao, mo) * w + .04 * nhip * w); } return true;
 }
