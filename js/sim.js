@@ -148,7 +148,7 @@ export class Sim {
   after(t, fn) { this.tasks.push({ t, fn }); }
   pull(e, d, t) { e.pull = { to: Math.max(0, d), t }; }
   boost(u) { return 1 + u.buff + (u.vkT > 0 ? u.vkD : 0); }
-  nhanh(u) { return 1 + u.haste + (u.vkT > 0 ? u.vkH : 0); }   // vkT, vkH, vkD: buff Giao Hưởng Vĩnh Dạ của Vang Vọng (giây còn lại, tốc đánh, sát thương)
+  nhanh(u) { return 1 + u.haste + (u.vkT > 0 ? u.vkH : 0); }   // vkT, vkH, vkD: buff Giao Hưởng Vĩnh Dạ của Thiên Vịnh (giây còn lại, tốc đánh, sát thương)
   // chỗ con quái sẽ đi tới sau t giây, để chiêu chậm rơi trúng đầu
   // tua con quái ngược dọc đường về mốc to trong T giây, êm ở hai đầu (Hồi Quy)
   tuaVe(e, to, T) { e.pull = { d0: e.d, to, t: T, T }; }

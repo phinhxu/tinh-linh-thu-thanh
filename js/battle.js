@@ -174,7 +174,7 @@ export class View {
     // Huyền Âm Nhạc Sư: mọi hiệu ứng quanh đồng đội trong tầm, dải sáng nối về cô có cấp cao nhất phủ tới
     const dan = this.sim.active || this.demo ? this.sim.units.filter(u => u.id === 16 && u.s && this.uv.has(u.uid)).sort((a, b) => b.level - a.level) : [], nhanh = []; if (dan.length) for (const u of this.sim.units) { const v = u.d.dmg && this.uv.get(u.uid), q = v && dan.find(q => Math.hypot(q.x - u.x, q.z - u.z) <= q.s.range); if (q) nhanh.push({ uid: u.uid, ...(({ x, z }) => ({ x, z }))(v.J.body.getWorldPosition(new THREE.Vector3())), h: this.caoCua(u), y: u.y0 || 0, v, den: this.uv.get(q.uid).J.dan.getWorldPosition(new THREE.Vector3()) }); }
     this.nhip.update(nhanh, gdt);
-    // Vang Vọng: dấu hiệu hai buff trên từng đồng minh trong suốt thời gian còn hiệu lực
+    // Thiên Vịnh: dấu hiệu hai buff trên từng đồng minh trong suốt thời gian còn hiệu lực
     this.congHuong.update(this.sim.units.filter(u => u.vkT > 0 && this.uv.has(u.uid)).map(u => ({ uid: u.uid, x: u.x, y: u.y0 || 0, z: u.z, h: this.caoCua(u), c5: u.vkH > .4 })), gdt, this.cam.position);
     // Bách Hoa: cánh hoa và biểu tượng trên đồng đội biết đánh trong tầm, theo cô có cấp cao nhất phủ tới
     const co = this.sim.units.filter(u => u.id === 7 && u.s && this.uv.has(u.uid)).sort((a, b) => b.level - a.level), hoaBan = []; if (co.length) for (const u of this.sim.units) { const v = u.d.dmg && this.uv.get(u.uid), q = v && co.find(q => Math.hypot(q.x - u.x, q.z - u.z) <= q.s.range); if (q) { const p = v.J.body.getWorldPosition(new THREE.Vector3()); hoaBan.push({ uid: u.uid, x: p.x, z: p.z, y: u.y0 || 0, h: this.caoCua(u), lv: q.level, buff: q.s.buff, co: q.uid }); } }

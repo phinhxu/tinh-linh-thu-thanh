@@ -1,6 +1,6 @@
 // Tuyệt chiêu của mọi nhân vật, trừ 4 con hỗ trợ (7, 16, 21, 36). m: hệ số nhân với sát thương hiện tại, cd: giây hồi chiêu (dùng chung cho mọi bản của cùng nhân vật).
 const boss = e => e.k.boss, stun = (e, t) => { e.stunT = Math.max(e.stunT, boss(e) ? t / 2 : t); e.immune = e.stunT + 1.5; e.mong = 0; };
-// đồng minh biết đánh trong phạm vi buff của Vang Vọng, không tính chính cô
+// đồng minh biết đánh trong phạm vi buff của Thiên Vịnh, không tính chính cô
 const banDuoc = (s, u) => s.units.filter(o => o !== u && o.d.dmg && Math.hypot(o.x - u.x, o.z - u.z) <= nhip27(u).R);
 const near = (list, c, r) => list.filter(e => Math.hypot(e.x - c.x, e.z - c.z) <= r);
 // Vạn Lưu Hải Uyên (3): dang tay, vòng nước hiện, nước bay lên, xoáy hình thành, khối nước giữa xoáy, đẩy tay, sóng bắt đầu dâng, giây sóng dâng xong (dang2), giây sóng quét hết đường, vòng nước khép, vỡ, tan, về thế
@@ -110,7 +110,7 @@ export const ULT = {
   27: { name: 'Giao Hưởng Vĩnh Dạ', cd: 55, tint: '#5e1f58', always: true, dong: true, can: (s, u) => banDuoc(s, u).length ? null : 'Chưa có đồng minh nào trong tầm chiêu', desc: 'Màn giao hưởng buff mọi đồng minh trong phạm vi 12 ô: tăng 35% tốc đánh và 25% sát thương trong 12 giây. Không gây sát thương. Cấp 5, Thiên Khúc Giáng Lâm: phạm vi 14 ô, tăng 45% tốc đánh và 30% sát thương trong 15 giây.',
         run: (s, u) => { const N = nhip27(u); u.t = Math.max(u.t || 0, N.het + .1); u.huy = (u.huy || 0) + 1;
           s.after(N.buff, () => { if (!s.units.includes(u)) return; const l = banDuoc(s, u).map(o => [o, +(Math.hypot(o.x - u.x, o.z - u.z) / N.R * N.quet).toFixed(2)]); s.emit('giaoHuong', { uid: u.uid, x: u.x, z: u.z, c5: u.level >= 5, nhanh: N.nhanh, manh: N.manh, hetHoa: +(N.tan - N.buff).toFixed(2), ai: l.map(([o, q]) => [o.uid, q]) });
-            // cùng nguồn Vang Vọng thì không cộng dồn: lấy mức mạnh hơn, làm mới thời gian
+            // cùng nguồn Thiên Vịnh thì không cộng dồn: lấy mức mạnh hơn, làm mới thời gian
             l.forEach(([o, q]) => s.after(q, () => { const con = o.vkT > 0; o.vkH = Math.max(con ? o.vkH : 0, N.nhanh); o.vkD = Math.max(con ? o.vkD : 0, N.manh); o.vkT = Math.max(con ? o.vkT : 0, N.keo); })); }); } },
   29: { name: 'Ác Mộng Tập Thể', cd: 50, m: 6, tint: '#1c0838', don: NHIP29.trum, desc: 'Mở cổng mộng cảnh, trói mọi quái trong vùng rộng 4 giây (trùm 2 giây) rồi nổ gấp 6 sát thương, trúng cả quái bay.',
         run: (s, u, D, all, c, at) => { const N = NHIP29, p = { x: at.x, z: at.z }; u.t = Math.max(u.t || 0, N.het + .1); s.after(N.trum, () => { const l = near(s.alive(), p, N.r); l.forEach(e => stun(e, 4)); s.emit('acMong', { u, ai: l.map(e => e.uid) }); }); s.after(N.no, () => near(s.alive(), p, N.r).forEach(e => s.hit(e, D * 6, u))); } },

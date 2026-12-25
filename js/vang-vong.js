@@ -1,4 +1,4 @@
-// Model Vang Vọng (id 27): ca nữ biển đêm. Tóc tím violet rẽ ngôi giữa, mái vén hai bên, hai suối tóc dài uốn cuộn ở đuôi; chuỗi ngọc trai ngang trán đính lam thạch, vây tai xanh biển nhạt, mắt khép;
+// Model Thiên Vịnh (id 27): ca nữ biển đêm. Tóc tím violet rẽ ngôi giữa, mái vén hai bên, hai suối tóc dài uốn cuộn ở đuôi; chuỗi ngọc trai ngang trán đính lam thạch, vây tai xanh biển nhạt, mắt khép;
 // váy đuôi cá trắng tím oải hương, gân tím uốn cong, hai tầng bèo lượn sóng viền vàng nhạt, khăn voan vắt hai cánh tay khối, ngọc thoi rủ. Hào quang Thánh Ca: khuông nhạc năm dòng cuốn quanh người, nốt nhạc trôi theo, vòng sóng âm sau đầu, sân khấu sáng dưới đất.
 // Khớp: "suoi" hai suối tóc, "sl" "sr" từng bên, "voan" tà voan sau, "quang" vòng sóng âm sau đầu, "dat" khuông nhạc và sân khấu dưới đất.
 import * as THREE from 'three';

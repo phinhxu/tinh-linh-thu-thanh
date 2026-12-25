@@ -47,7 +47,7 @@ export const UNITS = [
   U(24,'Cung Thủ','R','single','#6fbf4a',100,22,1.3,7.5,{},'Bắn xa, đánh được quái bay.'),
   U(25,'Bong Bóng','R','splash','#79d4ff',110,12,1.5,8,{r:2,lan:.4,wind:.4},'Thủy Phiến: thổi bong bóng xà phòng vào 1 mục tiêu, vỡ ra gây 40% sát thương cho quái quanh đó, trúng cả quái bay.'),
   U(26,'Tuyết Sơn','SR','single','#a9d8ff',180,45,1.8,9,{wind:.7},'Băng Tiễn: kết tinh thể băng thành mũi nhọn, phóng vào 1 mục tiêu, trúng cả quái bay.'),
-  U(27,'Vang Vọng','SSR','single','#ff8fd2',260,34,1.5,8,{air:false,wind:.6},'Âm Ba Hồng Ngọc: ngân một nốt cao, hóa thành cầu âm thanh hồng bay vào 1 quái mặt đất rồi tỏa vòng cộng hưởng, không trúng quái bay.'),
+  U(27,'Thiên Vịnh','SSR','single','#ff8fd2',260,34,1.5,8,{air:false,wind:.6},'Âm Ba Hồng Ngọc: ngân một nốt cao, hóa thành cầu âm thanh hồng bay vào 1 quái mặt đất rồi tỏa vòng cộng hưởng, không trúng quái bay.'),
   U(28,'Xạ Kích','R','single','#ff4f9a',130,13,1.3,6,{wind:.56},'Hồng Kim Xạ Kích: tạo một lưỡi lông vũ hồng kim trước lòng bàn tay rồi phóng thẳng vào 1 mục tiêu, trúng cả quái bay.'),
   U(29,'Mộng Yểm','SSR','splash','#8b4dff',280,34,1.8,6,{r:2,stun:.4,stunT:1.4,wind:.8,don:true},'Mộng Ảnh: ném cầu ác mộng nổ thành hoa tím, trúng cả quái bay, có thể gây choáng.'),
   U(30,'Sa Thần','SR','single','#e8bd62',170,35,1.6,10,{wind:.6},'Sa Tiễn: kết cát thành mũi lao vàng, phóng xuyên 1 mục tiêu, trúng cả quái bay.'),
