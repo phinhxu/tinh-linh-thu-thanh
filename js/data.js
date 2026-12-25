@@ -24,7 +24,7 @@ export const UNITS = [
   U(1,'Phong Linh','SR','line','#a9cf7a',160,17,1.1,6.2,{wind:.22},'Nữ thần gió lơ lửng, vung tay phóng lưỡi gió hình lưỡi liềm xuyên cả hàng quái.'),
   U(2,'Thần Ảnh','SSR','single','#8a5cff',260,95,1.5,6,{crit:.3},'Đòn đơn cực mạnh, 30% chí mạng gấp đôi.'),
   U(3,'Thủy Triều','SSR','line','#5cc8ff',270,65,1.4,11,{xuyen:2,wind:.6,kieu:'Xuyên 2 mục tiêu'},'Thủy Lưu: xoắn nước thành mũi nhọn phóng thẳng, xuyên tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),
-  U(4,'Mưa Ngâu','R','splash','#7fb4ff',120,11,1.2,5.6,{r:1.7,wind:.55,don:true},'Gọi đám mây nhỏ bay tới trút mưa lên nhóm quái.'),
+  U(4,'Vũ Thuật','R','splash','#7fb4ff',120,11,1.2,5.6,{r:1.7,wind:.55,don:true},'Gọi đám mây nhỏ bay tới trút mưa lên nhóm quái.'),
   U(5,'Thanh Đằng','SR','single','#5fbf4a',150,25,1.8,8,{air:false,wind:.4},'Mộc Linh Xuyên Kích: gọi dây leo mọc dưới chân quái, phóng gai gỗ vào 1 mục tiêu mặt đất.'),
   U(6,'Lặng Thinh','SSR','line','#a99be0',250,75,1.5,12,{xuyen:2,wind:.7,kieu:'Xuyên 2 mục tiêu'},'Hắc Quang: tụ ma lực trong lòng bàn tay rồi phóng tia đen tím, xuyên tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),
   U(7,'Bách Hoa','SR','support','#ff8fc0',220,0,1,5,{buff:.05,even:true,skill:'Hoa Vũ Chúc Phúc'},'Xoay một vòng thả cánh hoa bay tới đồng đội trong tầm, tăng sát thương: 5% mỗi cấp, cấp 5 là 25%. Không đánh, không có tuyệt chiêu.'),

@@ -1,7 +1,7 @@
 // ===== CHỖ DUY NHẤT BẠN CẦN SỬA ĐỂ ĐỔI TÊN, HÌNH VÀ CỠ BẢN ĐỒ =====
 // Số bên trái là id nhân vật (1 đến 36). Mỗi dòng kết thúc bằng dấu phẩy.
 export const TEN = {
-  4: 'Phù Thủy Mưa',
+  4: 'Vũ Thuật',
 };
 // Ảnh đại diện (ava) trên thẻ, khung thông số và bảng tên chiêu. Ảnh vuông, bỏ vào assets/ava rồi ghi đường dẫn.
 // Nhân vật nào không ghi thì dùng ảnh chụp model có sẵn.

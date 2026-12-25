@@ -47,7 +47,7 @@ export function domDom(f) {
   });
 
   /* ---- đầu: chỉ thấy miệng cười dưới tấm mạng xanh ---- */
-  // đầu khối vuông cùng cỡ với Phù Thủy Mưa, mạng che gồm các nếp vải phẳng
+  // đầu khối vuông cùng cỡ với Vũ Thuật, mạng che gồm các nếp vải phẳng
   f.p('head', 'box', SKIN, [0, .66, 0], DAU_CHUAN.map(v => v / HEAD / f.scale)).p('head', 'box', '#c4604e', [0, .3, .628], [.26, .06, .03]).p('head', 'box', '#c4604e', [.15, .335, .628], [.06, .06, .03]).p('head', 'box', '#c4604e', [-.15, .335, .628], [.06, .06, .03]).p('head', 'box', '#f5a89a', [.44, .4, .628], [.2, .12, .03]).p('head', 'box', '#f5a89a', [-.44, .4, .628], [.2, .12, .03]);
   f.p('head', 'box', NAVY, [0, 1.12, 0], [1.4, .34, 1.32]); const fold = (x, z, h, ry, i) => f.p('head', 'box', i % 2 ? '#4b82d2' : BLUE, [x, 1.26 - h / 2, z], [.26, h, i % 2 ? .12 : .08], [0, ry, 0]);
   for (let i = 0; i < 6; i++) { const x = (i - 2.5) * .222; fold(x, .67, i === 0 || i === 5 ? .74 : .62 + (i % 2) * .05, 0, i); fold(x, -.64, 1.16 + (i % 2) * .07, 0, i); } for (const k of [-1, 1]) for (let i = 0; i < 5; i++) fold(k * .69, (i - 2) * .24, 1.1 + (i % 2) * .07, PI / 2, i);
@@ -62,6 +62,6 @@ export function domDom(f) {
   const hang = (shape, color, y, size, glow) => f.p('den', shape, color, [0, y, 0], size, [0, 0, 0], glow);
   hang('arc', BROWN, -.3, [.46, .56, .8]); f.p('nap', 'cyl', DEEP, [.19, 0, 0], [.42, .09, .42]).p('nap', 'cyl', LITE, [.19, .06, 0], [.2, .06, .2]); hang('ball', '#ffd23e', -.62, [.76, .64, .76], true); hang('ball', '#fff6c4', -.62, [.78, .24, .78], true); hang('cyl', DEEP, -.94, [.38, .09, .38]); hang('box', BLUE, -1.14, [.07, .34, .07]);
 
-  // tỉ lệ theo Phù Thủy Mưa: đầu to, thân ngắn
+  // tỉ lệ theo Vũ Thuật: đầu to, thân ngắn
   for (const k in f.parts) { const n = k.startsWith('head') ? HEAD : BODY; for (const o of f.parts[k]) { o[2] = o[2].map(v => v * n); o[3] = o[3].map(v => v * n); } }
 }

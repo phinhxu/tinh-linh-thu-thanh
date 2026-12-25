@@ -1,21 +1,22 @@
-// Chiêu của Phù Thủy Mưa (id 4), chỉ có mây và nước. muaRoi: đánh thường, mốc giây ở MUA. daiVuChau: tuyệt chiêu Đại Vũ Châu, mốc giây ở NHIP4 trong js/ult.js.
+// Chiêu của Vũ Thuật (id 4), chỉ có mây và nước. muaRoi: đánh thường, mốc giây ở MUA. daiVuChau: tuyệt chiêu Đại Vũ Châu, mốc giây ở NHIP4 trong js/ult.js.
 // dang4, ult4: động tác tay (tay là một khối liền nên xoay cả cánh tay theo hướng cần chỉ).
 import * as THREE from 'three';
 import { NHIP4 } from './ult.js';
 import { V, PI, TAU, rnd, ease, clamp, paint, radial, soft, smoke, basic, flat, puff } from './vfx-dia-chan.js';
 import { dan } from './vfx-cung-thu.js';
+import { nen4 } from './vu-thuat.js';
 export const MUA = { may: .08, bay: .16, toi: .38, het: .92, tan: 1.15 };   // mây hiện trên tay, bay đi, tới nơi và bắt đầu mưa, hết mưa, tan hẳn. Sát thương ở wind trong js/data.js
 const em = x => { x = clamp(x); return x * x * (3 - 2 * x); }, CY = '#7fe6ff', LAM = '#2f9fe0', TR = '#ffffff';
 
 /* ---- động tác ---- */
-const RA = V(1.77, .44, .14).normalize(), LA = V(-2.01, -1.05, .17).normalize(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
+const RA = V(0, -1, 0), LA = RA, q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
 const tay = (J, e, x, y, z, w, lan = 0) => { const d = V(x * e, y, z).normalize(); q1.setFromUnitVectors(e > 0 ? RA : LA, d); q2.setFromAxisAngle(d, lan * e); J[e > 0 ? 'ra' : 'la'].quaternion.slerp(q2.multiply(q1), w); };
-const BAN = V(1.8, .56, .15);   // lòng bàn tay phải, tính trong khớp ra
-export function dang4(J) { const q = J.at ?? 9; if (q > .9) return; const w = em(q / .1) * (1 - em((q - .5) / .4)), day = em((q - .12) / .14); tay(J, 1, .15, .34 - day * .22, 1, w); tay(J, -1, .8, -.35, .55, w * .7); J.body.rotation.set(.05 * w * day, -.16 * w * (1 - day), 0); }
+const BAN = V(0, -1.1, 0);   // lòng bàn tay phải, tính trong khớp ra
+export function dang4(J, t) { nen4(J, t); const q = J.at ?? 9; if (q > .9) return; const w = em(q / .1) * (1 - em((q - .5) / .4)), day = em((q - .12) / .14); tay(J, 1, .15, .34 - day * .22, 1, w); J.body.rotation.set(.05 * w * day, -.16 * w * (1 - day), 0); J.head.rotation.x += .06 * w * day; }
 export function ult4(J, t) {
   const N = NHIP4; if (t > N.het) return false; const vao = em(t / .25), mo = em((t - N.du) / .35), gio = em((t - N.roi + .28) / .24), ha = em((t - N.roi) / .16), ve = 1 - em((t - N.het + .45) / .42), h = Math.sin(t * 9) * .02;
   for (const e of [1, -1]) { tay(J, e, -.32, -.12 + h + em(t / N.du) * .12, 1, vao * ve, 1.2); tay(J, e, .75, .42 + h, .8, mo * ve, .3); tay(J, e, .4, 1.15, .75, gio * ve); tay(J, e, .28, -.62, 1, ha * ve); }
-  J.body.rotation.set((-.07 * vao - .08 * gio * (1 - ha) + .3 * ha) * ve, 0, 0); J.head.rotation.set((-.12 * mo + .14 * ha) * ve, 0, 0); return true;
+  J.body.rotation.set((-.07 * vao - .08 * gio * (1 - ha) + .3 * ha) * ve, 0, 0); J.head.rotation.set((-.12 * mo + .14 * ha) * ve, 0, 0); J.body.position.y += (.12 * vao + .22 * gio * (1 - ha) - .25 * ha) * ve; J.ngo.rotation.z += (.3 * gio * (1 - ha) - .5 * ha) * ve; return true;
 }
 
 /* ---- khối nước ---- */
@@ -70,7 +71,7 @@ export function muaRoi(F, a, b, r, u) {
 }
 
 export function daiVuChau(F, { a, c: at }) {
-  const N = NHIP4, w = Math.atan2(at.x - a.x, at.z - a.z), c = V(at.x, 0, at.z), R = N.r, H = 8.2, S1 = 1.15, S2 = 2.7, G = V(a.x + Math.sin(w) * 1.75, 0, a.z + Math.cos(w) * 1.75), y0 = 2.3;
+  const N = NHIP4, w = Math.atan2(at.x - a.x, at.z - a.z), c = V(at.x, 0, at.z), R = N.r, H = 9.4, S1 = .85, S2 = 2.7, G = V(a.x + Math.sin(w) * 1.35, 0, a.z + Math.cos(w) * 1.35), y0 = 3.95;
   // tâm và cỡ giọt nước ở giây t
   const co = t => t < N.du ? S1 * em((t - N.tu) / (N.du - N.tu)) ** .8 : S1 + (S2 - S1) * em((t - N.du) / (N.toi - N.du)), P = V(0, 0, 0), vi = t => { const s = co(t), g = y0 + s * .85; if (t < N.du) return P.set(G.x, g, G.z); const k = em((t - N.du) / (N.toi - N.du)); P.set(G.x + (c.x - G.x) * k, y0 + S1 * .85 + (H - y0 - S1 * .85) * ease(k), G.z + (c.z - G.z) * k); if (t > N.toi) P.y += Math.sin((t - N.toi) * 8) * .08; const f = clamp((t - N.roi) / (N.dap - N.roi)); P.y += f > 0 ? Math.sin(Math.min(1, f * 4) * PI) * .25 : 0; P.y += (S2 * .75 - P.y) * f ** 2.1; return P; };
   /* mây nhỏ giữa hai tay, nước quanh người tụ về */
