@@ -23,7 +23,7 @@ import { vungTa, nenTa } from './vfx-luc-si.js';
 import { loiKich, bachLoi } from './vfx-loi-quyen.js';
 import { damDat, cotDa } from './vfx-khong-lo.js';
 import { kiemSongXa, ultSongXa } from './vfx-song-xa.js';
-import { tiaDien, ultEldon, xungLen } from './vfx-eldon.js';
+import { xaKich, vanVu, phongMui } from './vfx-xa-kich.js';
 import { banCungThu, ultCungThu } from './vfx-cung-thu.js';
 import { chemThanAnh, ultThanAnh } from './vfx-than-anh.js';
 import { danhDiaChan, ultDiaChan } from './vfx-dia-chan.js';
@@ -133,7 +133,7 @@ export class Vfx {
   phanXa(o) { phanXa(this, o); }
   nguGat(o) { nguGat(this, o); }
   giamCam(o) { giamCam(this, o); }
-  xung(p) { xungLen(this, p); }
+  phongMui(o) { phongMui(this, o); }
   thunder(p) { const t = V(p.x, .2, p.z); this.bolt(V(p.x + rnd(-2, 2), 16, p.z), t, '#fff6a8', .7, 7, 1.6); this.bolt(V(p.x, 16, p.z), t, '#ffffff', .3, 7, 1); this.ring(p, 3.4, '#fff6a8', .4); this.burst(t, '#cfe4ff', 6, 6); }
   // nhân vật hỗ trợ: nhịp hào quang định kỳ và tia nối tới đồng đội được tăng sức
   pulse(u, a, allies) { const f = AURA[u.id]; if (!f || this.list.length > 190) return; if (u.id === 16) return khucNhac(this, u); const p = V(u.x, .3, u.z); this.ring(p, u.d.range, u.d.color, 1, 'ring', .55); f(this, p, u.d.color, a); for (const t of allies) this.shoot(a, t, u.d.color, { s: .28, T: .45, arc: 1.6, trail: .22, end: () => this.rise(V(t.x, 0, t.z), 1, u.d.color, { n: 5, s: .18, h: 3, T: .8 }) }); }
@@ -163,7 +163,7 @@ const CAST = {
   25: (F, a, b, c, r, to, u) => thuyPhien(F, a, b, u, to[0]),
   26: (F, a, b, c, r, to, u) => bangTien(F, a, b, u, to[0]),
   27: (F, a, b, c) => F.along(a, b, 7, .045, (p, i) => { for (const s of [1, .6]) F.add('hoop', s === 1 ? c : '#ffffff', .4, m => { m.position.copy(p); m.lookAt(b.clone().add(V(0, .001, 0))); }, (m, k) => { m.scale.setScalar(s * (.8 + i * .16) * (.6 + .7 * k)); m.material.opacity = 1 - k; }, 1); }),
-  28: (F, a, b, c, r, to, u) => tiaDien(F, a, b, r, to, u),
+  28: (F, a, b, c, r, to, u) => xaKich(F, a, b, u),
   29: (F, a, b, c, r, to, u) => mongAnh(F, a, b, r, u, to[0].y > 3),
   30: (F, a, b, c, r, to, u) => saTien(F, a, b, u, to[0]),
   31: (F, a, b, c, r) => { F.shoot(a, V(b.x, 5.5, b.z), '#1a0c30', { s: .9, T: .25, end: () => { F.add('ball', '#12071f', .5, () => {}, (m, k) => { m.position.set(b.x, 5.5 * (1 - k * k) + .4, b.z); m.scale.setScalar(1.1 + k * .5); }, .95, () => { F.dome(b, r, '#1a0c30', .8, .75); F.ring(b, r, c, .8); F.spikes(b, r, '#2b1450', 9, 4, .9, .4); F.rise(b, r * .8, c, { n: 10, s: .22, h: 4.5 }); }); F.add('arc', '#cbb8ff', .55, m => m.position.set(b.x, 6.8, b.z), (m, k) => { m.lookAt(F.eye); m.scale.setScalar(1.8); m.material.opacity = 1 - k; }, 1); } }); },
@@ -216,7 +216,7 @@ const ULTFX = {
   24: (F, o) => ultCungThu(F, o),
   25: (F, o) => vanBot(F, o),
   26: (F, o) => tuyetVu(F, o),
-  28: (F, o) => ultEldon(F, o),
+  28: (F, o) => vanVu(F, o),
   30: (F, o) => thienSa(F, o),
 };
 export const hasUlt = id => !!ULTFX[id];

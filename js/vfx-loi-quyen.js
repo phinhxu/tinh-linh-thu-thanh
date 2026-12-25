@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { NHIP11 } from './ult.js';
 import { PHONG, TRUNG } from './loi-quyen.js';
 import { V, PI, TAU, rnd, ease, clamp, paint, radial, soft, basic, flat, puff } from './vfx-dia-chan.js';
-import { tia } from './vfx-eldon.js';
+import { tia } from './tia-dien.js';
 const CY = '#2fdcff', DI = '#1f74ff', TR = '#ffffff';
 // nắm đấm điện: mu bàn tay, bốn ngón gập, ngón cái, cổ tay. Hướng đấm là +z, rộng khoảng 1. Màu: khớp ngón trắng, thân cyan, cổ tay xanh điện
 const QUYEN = (() => { const P = [], C = [], c0 = new THREE.Color('#1557e0'), c1 = new THREE.Color('#22c4ff'), c2 = new THREE.Color('#ffffff'), k = new THREE.Color(), hop = (w, h, d, x, y, z, rx = 0, rz = 0) => { const g = new THREE.BoxGeometry(w, h, d, 1, 1, 1).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i); p.setXYZ(i, X * (Math.abs(Z) > 0 ? .93 : 1), Y * (Z > 0 ? .9 : 1), Z); } g.rotateX(rx).rotateZ(rz).translate(x, y, z); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); const t = clamp((p.getZ(i) + .95) / 1.5); k.copy(c0).lerp(c1, Math.min(1, t * 1.35)); if (t > .62) k.lerp(c2, Math.min(1, (t - .62) / .3) * .8); k.multiplyScalar(.6 + .5 * Math.max(0, n.getY(i)) + .3 * Math.max(0, n.getZ(i)) + .08 * Math.abs(n.getX(i))); C.push(Math.min(1, k.r), Math.min(1, k.g), Math.min(1, k.b)); } };

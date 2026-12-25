@@ -13,8 +13,8 @@ export const NHIP34R = { vong: .25, nut: .4, chui: .85, dung: 1.55, gam: 1.95, g
 export const NHIP2 = { hien: .35, chem: .8, gian: .11, xong: 1.95, r: 7 };
 // Mưa Tên (24): bắn lên trời, vòng phép mở, đợt tên đầu, khoảng cách giữa các đợt, lúc vòng phép tan, bán kính vùng
 export const NHIP24 = { ban: .3, vong: .55, mua: 1.2, gian: .14, no: 2.65, r: 12 };
-// Xung Điện Lôi (28): vòng phép trên sách, chạm trang sách, vòng xung bắt đầu lan, thời gian lan tới mép, kết thúc
-export const NHIP28 = { vong: .3, cham: .95, lan: 1.1, toi: .45, het: 2.3 };
+// Vạn Vũ Liên Xạ (28): mũi đầu hiện, đủ đội hình, quay về mục tiêu, bắt đầu phóng, khoảng cách giữa các mũi, số mũi nhỏ, mũi lớn chờ thêm, thời gian bay, về thế; m1 m2: hệ số sát thương mũi nhỏ và mũi lớn
+export const NHIP28 = { hinh: .12, du: 1.0, huong: 1.15, phong: 1.4, gian: .085, n: 12, lon: .2, bay: .2, het: 3.2, m1: .5, m2: 2 };
 // Vũ Điệu Song Xà (33): lao tới, cột xoáy hiện, khoảng cách giữa các nhát, tách ra hai bên, nhát tuyệt sát, về chỗ, bán kính vùng
 export const NHIP33 = { lao: .75, xoay: 1.0, gian: .12, tach: 2.6, chem: 3.05, het: 3.75, r: 8.5 };
 // Song Xà cấp 5 (Âm Dương Song Xà Trận): sau 12 nhát hai rắn bay lên (bay), đuổi nhau thành vòng âm dương, rồi bổ xuống (bo)
@@ -134,8 +134,9 @@ export const ULT = {
         run: (s, u, D) => { const N = NHIP25; u.t = Math.max(u.t || 0, N.het + .1); N.no.forEach(t => s.after(t, () => near(s.alive(), u, u.s.range).forEach(e => s.hit(e, D * .4, u)))); } },
   26: { name: 'Tuyết Vũ', cd: 45, tint: '#7fa6bf', local: true, tam: 1, desc: 'Tinh thể băng rơi thành 3 đợt lên mọi quái trong tầm đánh, cả quái bay: mỗi đợt 70% sát thương, tổng 210%.',
         run: (s, u, D) => { const N = NHIP26; u.t = Math.max(u.t || 0, N.het + .1); N.dot.forEach(t => s.after(t, () => near(s.alive(), u, u.s.range).forEach(e => s.hit(e, D * .7, u)))); } },
-  28: { name: 'Xung Điện Lôi', cd: 40, m: 8, tint: '#0d2f66', local: true, tam: 1.5, desc: 'Vòng xung điện lan sát đất quanh mình, xa gấp rưỡi tầm đánh: sét đánh từ đất lên mọi quái chạm phải, gấp 8 sát thương.',
-        run: (s, u, D) => { const R = u.s.range * 1.5, da = new Set(); u.t = Math.max(u.t || 0, NHIP28.het + .3); for (let i = 1; i <= 10; i++) s.after(NHIP28.lan + i / 10 * NHIP28.toi, () => s.alive().forEach(e => { if (da.has(e) || Math.hypot(e.x - u.x, e.z - u.z) > R * i / 10) return; da.add(e); s.emit('xung', { x: e.x, z: e.z, fly: !!e.k.fly }); s.hit(e, D * 8, u); })); } },
+  28: { name: 'Vạn Vũ Liên Xạ', cd: 40, m: 8, tint: '#5c0f38', local: true, tam: 1.5, desc: 'Gọi 13 lưỡi lông vũ hồng kim xòe thành quạt rồi phóng liên tiếp vào con quái nhiều máu nhất trong tầm chiêu: 12 lưỡi, mỗi lưỡi 50% sát thương, lưỡi cuối lớn hơn gây 200%, tổng 800%. Mục tiêu gục thì các lưỡi còn lại chuyển sang con gần nhất, trúng cả quái bay.',
+        run: (s, u, D, all, c) => { const N = NHIP28, R = u.s.range * 1.5; let m = c; u.t = Math.max(u.t || 0, N.het + .1);
+          for (let i = 0; i <= N.n; i++) s.after(N.phong + i * N.gian + (i === N.n ? N.lon : 0), () => { if (m.dead) { const p = m; m = near(s.alive(), u, R).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0] || p; } if (m.dead) { s.emit('phongMui', { uid: u.uid, i, het: 1 }); return; } const e = m; s.emit('phongMui', { uid: u.uid, i, m: e.uid, x: e.x, z: e.z, fly: !!e.k.fly }); s.after(N.bay, () => { if (!e.dead) s.hit(e, D * (i === N.n ? N.m2 : N.m1), u); }); }); } },
   30: { name: 'Thiên Sa Giáng Thế', cd: 50, tint: '#9a6a28', local: true, tam: 1, desc: 'Gọi vòng xoáy và cột cát rồi dồn thành bão: 4 đợt lên mọi quái trong tầm đánh, cả quái bay, mỗi đợt 65% sát thương, tổng 260%.',
         run: (s, u, D) => { const N = NHIP30; u.t = Math.max(u.t || 0, N.het + .1); N.dot.forEach(t => s.after(t, () => near(s.alive(), u, u.s.range).forEach(e => s.hit(e, D * .65, u)))); } },
 };
