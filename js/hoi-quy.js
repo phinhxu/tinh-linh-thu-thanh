@@ -7,6 +7,7 @@ import { lam, mau, DAU, T as GIAY } from './vfx-mong-du.js';
 import { muot } from './vfx-co-moc.js';
 import { paint, radial, soft } from './vfx-dia-chan.js';
 import { DUOI } from './duoi.js';
+import { NHIP19, NHIP19R } from './ult.js';
 import { S, BAN, CANG, BAP, tam, thon, bam } from './xuyen-thau.js';
 export const PIVOT19 = { body: [0, 0, 0], head: [0, 2.32, 0], la: [-.35, 2.0, 0], ra: [.35, 2.0, 0], lb: [0, -.44, 0, 'la'], rb: [0, -.44, 0, 'ra'], tl: [0, 0, 0, 'lb'], tr: [0, 0, 0, 'rb'], kl: [0, -.4, 0, 'la'], kr: [0, -.4, 0, 'ra'], dong: [.0, 1.72, .4], k1: [0, 0, .062, 'dong'], k2: [0, 0, .078, 'dong'], treo: [0, -.56, 0, 'dong'], suoi: [0, 2.12, -.1], quang: [0, 2.78, -1.0], dat: [0, 0, 0] };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, TAU = PI * 2, mix = (a, b, k) => a + (b - a) * k, em = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -53,8 +54,8 @@ const XICHA = day([[[[.3, 1.42, .3], [.36, .95, .42], [.44, .5, .55]]], [[[-.12,
 const vanh = (L) => { const M = new Mat(); for (const [r, w, z = 0, d = 1] of L) M.dai(Array.from({ length: 49 }, (_, i) => { const a = i / 48 * TAU; return [Math.sin(a) * r, Math.cos(a) * r, z]; }), () => w, { n: 120, m: 12, det: d, ra: V(0, 0, 1) }); return M.geo(); };
 const VANH = vanh([[.44, .042, .02, .9], [.395, .014, .055], [.485, .013, 0]]);
 const LA = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-const so = (x, h, r, co, mauC, dam = 700) => { x.fillStyle = mauC; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${dam} ${co}px "Times New Roman", "Liberation Serif", serif`; LA.forEach((s, i) => { x.save(); x.translate(h, h); x.rotate(i / 12 * TAU); x.scale(.84, 1); x.fillText(s, 0, -r); x.restore(); }); };
-const sao4 = (x, a, b, r, w = .16) => { x.beginPath(); for (let i = 0; i < 8; i++) { const g = i / 8 * TAU, q = i % 2 ? r * w : r; x.lineTo(a + Math.sin(g) * q, b - Math.cos(g) * q); } x.fill(); };
+export const so = (x, h, r, co, mauC, dam = 700) => { x.fillStyle = mauC; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${dam} ${co}px "Times New Roman", "Liberation Serif", serif`; LA.forEach((s, i) => { x.save(); x.translate(h, h); x.rotate(i / 12 * TAU); x.scale(.84, 1); x.fillText(s, 0, -r); x.restore(); }); };
+export const sao4 = (x, a, b, r, w = .16) => { x.beginPath(); for (let i = 0; i < 8; i++) { const g = i / 8 * TAU, q = i % 2 ? r * w : r; x.lineTo(a + Math.sin(g) * q, b - Math.cos(g) * q); } x.fill(); };
 const SO = paint(1024, (x, h) => { radial(x, h, [[0, '#7da4f6'], [.2, '#4d78dc'], [.46, '#2b46a0'], [.56, '#1a2662'], [1, '#141b48']]); for (let i = 0; i < 260; i++) { const a = bam(i) * TAU, r = h * .95 * Math.sqrt(bam(i + 300)); x.fillStyle = `rgba(222,232,255,${.25 + .7 * bam(i + 600)})`; x.beginPath(); x.arc(h + Math.cos(a) * r, h + Math.sin(a) * r, .8 + 2 * bam(i + 900) ** 3, 0, TAU); x.fill(); }
   x.strokeStyle = '#e4cf9c'; for (const [r, w] of [[.965, 6], [.9, 3], [.535, 7], [.2, 3]]) { x.lineWidth = w; x.beginPath(); x.arc(h, h, h * r, 0, TAU); x.stroke(); } for (let i = 0; i < 60; i++) { const a = i / 60 * TAU; x.lineWidth = i % 5 ? 3 : 9; x.beginPath(); x.moveTo(h + Math.sin(a) * h * .9, h - Math.cos(a) * h * .9); x.lineTo(h + Math.sin(a) * h * .955, h - Math.cos(a) * h * .955); x.stroke(); }
   x.strokeStyle = 'rgba(228,214,176,.6)'; x.lineWidth = 2.5; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.beginPath(); x.moveTo(h + Math.sin(a) * h * .2, h - Math.cos(a) * h * .2); x.lineTo(h + Math.sin(a) * h * .53, h - Math.cos(a) * h * .53); x.stroke(); } so(x, h, h * .715, h * .285, '#f4e6bf'); });
@@ -66,7 +67,7 @@ const DUONG = [Array.from({ length: 41 }, (_, i) => xoan(i / 40).toArray()), Arr
 const SANG = [.095, .02].map(w => { const M = new Mat(); DUONG.forEach((p, i) => M.dai(p, t => w * (.35 + .65 * Math.sin(t * PI)), { n: 170, m: 10, det: 1, pha: i, ra: V(.1, 1, .1) })); return M.geo(); });
 // thiên hà nhỏ: nhân sáng, hai tay xoắn bằng hạt sao
 const xoay = (x, h, R, n, co) => { for (let i = 0; i < n; i++) { const k = bam(i) ** .8, a = (i % 2) * PI + k * 5.6 + (bam(i + 500) - .5) * (.95 - .45 * k), q = h * R * (.06 + .94 * k), l = 1 - k; x.fillStyle = `rgba(${Math.round(150 + 105 * l)},${Math.round(150 + 96 * l)},255,${(.25 + .6 * bam(i + 900)) * (1 - k * .55)})`; x.beginPath(); x.arc(h + Math.cos(a) * q, h + Math.sin(a) * q, co * (.4 + 1.5 * bam(i + 1300) ** 3), 0, TAU); x.fill(); } };
-const THIEN = paint(512, (x, h) => { radial(x, h, [[0, 'rgba(255,255,255,1)'], [.08, 'rgba(238,230,255,.95)'], [.24, 'rgba(150,140,255,.62)'], [.55, 'rgba(84,96,236,.36)'], [.85, 'rgba(70,80,220,.08)'], [1, 'rgba(70,80,220,0)']]); xoay(x, h, .92, 1500, 3.4); });
+export const THIEN = paint(512, (x, h) => { radial(x, h, [[0, 'rgba(255,255,255,1)'], [.08, 'rgba(238,230,255,.95)'], [.24, 'rgba(150,140,255,.62)'], [.55, 'rgba(84,96,236,.36)'], [.85, 'rgba(70,80,220,.08)'], [1, 'rgba(70,80,220,0)']]); xoay(x, h, .92, 1500, 3.4); });
 const DIA = paint(1024, (x, h) => { radial(x, h, [[0, 'rgba(222,224,255,.8)'], [.3, 'rgba(104,108,240,.66)'], [.7, 'rgba(62,70,206,.56)'], [.93, 'rgba(66,76,200,.08)'], [1, 'rgba(66,76,200,0)']]); xoay(x, h, .9, 2600, 3.6); for (const [r, w, c] of [[.95, 12, 'rgba(120,140,255,.5)'], [.95, 4, '#ffffff'], [.8, 9, 'rgba(120,140,255,.4)'], [.8, 3, '#e6eaff'], [.62, 2.5, 'rgba(236,240,255,.8)']]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(h, h, h * r, 0, TAU); x.stroke(); } so(x, h, h * .875, h * .09, 'rgba(250,240,208,.95)', 400); });
 // bụi sao: hạt bốn cánh lấp lánh, xoáy chậm quanh người và bay lên; hạt đi ngang trước mặt thì mờ hẳn
 const BUI = (() => { const g = new THREE.BufferGeometry(), P = []; for (let i = 0; i < 84; i++) P.push(bam(i + 7), bam(i + 207), bam(i + 407)); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.boundingSphere = new THREE.Sphere(V(0, 1.6, 0), 3); return g; })();
@@ -133,19 +134,29 @@ export function haoQuang19(J) {
 }
 /* ---- cẳng tay, bàn tay và khăn tay áo: khăn luôn rủ thẳng đứng, lưng bàn tay phải hướng ra trước khi đặt trên mặt đồng hồ ---- */
 const _a = new THREE.Quaternion(), _b = new THREE.Quaternion(), _m = new THREE.Matrix4(), X = V(0, 0, 0), Y = V(0, 0, 0), Z = V(0, 0, 0), _e = new THREE.Euler();
-const ru19 = (J, t, gio = 0) => { for (const [A, B, T, K, e] of [['la', 'lb', 'tl', 'kl', -1], ['ra', 'rb', 'tr', 'kr', 1]]) { _a.copy(J[A].quaternion).multiply(J[B].quaternion); X.set(0, -1, 0).applyQuaternion(_a); Y.set(0, .3, 1); Y.addScaledVector(X, -Y.dot(X)).normalize(); Z.crossVectors(X, Y); J[T].quaternion.copy(_a).invert().multiply(_b.setFromRotationMatrix(_m.makeBasis(X, Y, Z))); J[K].quaternion.copy(J[A].quaternion).invert().multiply(_b.setFromEuler(_e.set(.03 * Math.sin(t * 1.1 + e) - gio * .35, 0, e * (.02 + .03 * Math.sin(t * .9 + e * 2))))); } };
+const ru19 = (J, t, gio = 0, om = 1, ca = 0) => { for (const [A, B, T, K, e] of [['la', 'lb', 'tl', 'kl', -1], ['ra', 'rb', 'tr', 'kr', 1]]) { _a.copy(J[A].quaternion).multiply(J[B].quaternion); X.set(0, -1, 0).applyQuaternion(_a); { const k = e > 0 || ca ? om : 1; Y.set(0, mix(1, .3, k), mix(.15, 1, k)); } Y.addScaledVector(X, -Y.dot(X)).normalize(); Z.crossVectors(X, Y); J[T].quaternion.copy(_a).invert().multiply(_b.setFromRotationMatrix(_m.makeBasis(X, Y, Z))); J[K].quaternion.copy(J[A].quaternion).invert().multiply(_b.setFromEuler(_e.set(.03 * Math.sin(t * 1.1 + e) - gio * .35, 0, e * (.02 + .03 * Math.sin(t * .9 + e * 2))))); } };
 export function dang19(J, t) {
   GIAY.value = t; const n = Math.sin(t * 1.0), h = Math.sin(t * 1.0 - .9); J.body.position.set(0, 0, 0); J.body.rotation.set(0, 0, 0); J.head.rotation.set(.1 + n * .015, .1 + .03 * Math.sin(t * .6), .035 + h * .01);
   
-  // hai tay luôn ôm hai bên đồng hồ; đánh thường: khẽ đẩy đồng hồ ra trước rồi kéo ngược về, kim quay ngược nhanh
-  const q = J.at ?? 9, w = q < 1.1 ? em(q / .16) * (1 - em((q - .5) / .5)) : 0, y = 1.72 + n * .012 + .05 * w, z = .42 + .13 * w; J.dong.position.set(0, y, z); J.dong.rotation.set(-.12, 0, 0); J.dong.scale.setScalar(.88); for (const e of [-1, 1]) tay(J, e, V(e * .33, y - .13, z + .17), 1, 2.2); J.head.rotation.x -= .06 * w;
+  // đứng yên: hai tay ôm đồng hồ. Đánh thường: tay phải nâng lên ngang ngực, đẩy nhẹ tới trước rồi về ôm lại, tay trái vẫn giữ đồng hồ, kim quay ngược nhanh
+  const q = J.at ?? 9, w = q < 1.35 ? em(q / .2) * (1 - em((q - .8) / .5)) : 0, day = em((q - .3) / .14) * (1 - em((q - .7) / .4)), y = 1.72 + n * .012, z = .42; J.dong.position.set(0, y, z); J.dong.rotation.set(-.12, 0, 0); J.dong.scale.setScalar(.88); J.dong.visible = true; for (const e of [-1, 1]) tay(J, e, V(e * .33, y - .13, z + .17), 1, 2.2); if (w) { tay(J, 1, V(.4 - .06 * day, 2.02 + .06 * day, .72 + .26 * day), w, .8); J.head.rotation.x -= .08 * w; J.body.rotation.y = -.1 * w; }
   if (J.kim19 == null) { J.kim19 = 0; J.tk19 = t; } const dt = Math.max(0, Math.min(.1, t - J.tk19)); J.tk19 = t; J.kim19 += dt * (.35 + 9 * w); J.k2.rotation.z = 1.05 * -1 + J.kim19; J.k1.rotation.z = .98 + J.kim19 / 12;
   J.treo.rotation.set(-.12 + .03 * n, 0, .05 * Math.sin(t * 1.3)); J.suoi.rotation.set(.012 * n, 0, .015 * h);
-  ru19(J, t, w * .3);
+  ru19(J, t, w * .3, 1 - w);
 }
 export function song19(J, t) {
   if (!J.so19) return; J.quang.rotation.y = -J.body.rotation.y; J.so19.rotation.z = t * .1; J.sang19.material.opacity = .62 + .07 * Math.sin(t * 1.2);
   J.hanh19.forEach((G, i) => { const k = (t * .045 + i / 3) % 1, e = Math.min(1, Math.sin(k * PI) * 3.2); xoan(k, G.position); G.rotation.set(.25, t * .5 + i, .2); G.scale.setScalar(G.userData.r * e + .001); });
   J.ngan19.forEach((G, i) => { const { x, y, z } = G.userData; G.position.set(x + .06 * Math.sin(t * .5 + i * 2), y + .08 * Math.sin(t * .7 + i * 1.7), z); G.children[0].rotation.z = t * (.35 + .08 * i); });
   J.gio19.position.y = .035; J.gio19.rotation.y = t * .14; J.gio19.material.opacity = .88 + .08 * Math.sin(t * 1.3);
+}
+// Vạn Kiếp Hồi Quy: nâng hai tay trước ngực, dang rộng, gom lại rồi khép hai lòng bàn tay, bung nhẹ lúc nổ, từ từ hạ về ôm đồng hồ
+export function ult19(J, t, c5) {
+  const N = c5 ? NHIP19R : NHIP19; if (t > N.het) { J.tu19 = null; return false; } const w = em(t / .4) * (1 - em((t - N.het + .65) / .62)), dang = em((t - N.dang + .3) / .5), gom = em((t - N.tu + .1) / .4), khep = em((t - N.khep) / .3), no = em((t - N.no) / .16), h = Math.sin(t * 2.2) * .025;
+  for (const e of [-1, 1]) { const p = V(e * .3, 2.08 + h, .74).lerp(V(e * 1.3, 2.14 + h, .42), dang).lerp(V(e * .55, 2.3 + h, .72), gom).lerp(V(e * .1, 2.02 + h, .76), khep).lerp(V(e * .66, 2.26 + h, .74), no); tay(J, e, p, w, .7); }
+  J.head.rotation.x += (-.2 * dang * (1 - khep) + .02 * khep) * w; J.head.rotation.y *= 1 - w; J.body.position.y = .1 * em(t / .9) * w; J.suoi.rotation.x += (.1 * dang + .03 * Math.sin(t * 3)) * w;
+  // đồng hồ rời tay bay lên (phần bay do vfx-hoi-quy.js vẽ), tới lúc về tay mới hiện lại; kim đứng yên để lúc về khớp chỗ cũ
+  if (J.dong) J.dong.visible = t < N.dong || t >= N.toi; if (!(t > J.tu19)) J.kim0 = J.kim19; J.kim19 = J.kim0; J.tu19 = t;
+  if (J.so19) { J.so19.rotation.z += 1.6 * em((t - N.nguoc) / 1.6) + t * .4; J.sang19.material.opacity = Math.min(1, .62 + .3 * w * dang); }
+  ru19(J, t, w * (.35 + .25 * dang), 1 - w, 1); return true;
 }

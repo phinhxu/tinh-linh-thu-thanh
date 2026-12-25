@@ -149,6 +149,8 @@ export class Sim {
   pull(e, d, t) { e.pull = { to: Math.max(0, d), t }; }
   boost(u) { return 1 + u.buff; }
   // chỗ con quái sẽ đi tới sau t giây, để chiêu chậm rơi trúng đầu
+  // tua con quái ngược dọc đường về mốc to trong T giây, êm ở hai đầu (Hồi Quy)
+  tuaVe(e, to, T) { e.pull = { d0: e.d, to, t: T, T }; }
   don(e, t) { const p = this.path.at(Math.min(this.path.len, e.d + (e.pull ? 0 : e.k.spd * (1 - (e.slow || 0)) * Math.max(0, t - Math.max(0, e.stunT))))); return { x: p.x, z: p.z }; }
   // Tung tuyệt chiêu. Trả về câu báo lỗi, hoặc null nếu thành công
   castUlt(id) {
@@ -255,7 +257,7 @@ export class Sim {
       if (e.k.heal && e.stunT <= 0 && (e.healT -= dt) <= 0) { e.healT = 1.2; this.emit('heal', { e }); for (const o of this.enemies) if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 8) o.hp = Math.min(o.max, o.hp + o.max * e.k.heal * (o.k.boss ? .15 : 1)); }
       if ((e.slowT -= dt) <= 0) e.slow = 0;
       e.stunT -= dt; if (e.stunT <= 0) e.mong = 0;
-      if (e.pull) { e.d += (e.pull.to - e.d) * Math.min(1, dt * 5); if ((e.pull.t -= dt) <= 0) e.pull = null; } else if (e.stunT <= 0) e.d += e.k.spd * (1 - e.slow) * dt;
+      if (e.pull?.T) { const k = Math.min(1, 1 - (e.pull.t - dt) / e.pull.T); e.d = e.pull.d0 + (e.pull.to - e.pull.d0) * k * k * (3 - 2 * k); if ((e.pull.t -= dt) <= 0) { e.d = e.pull.to; e.pull = null; } } else if (e.pull) { e.d += (e.pull.to - e.d) * Math.min(1, dt * 5); if ((e.pull.t -= dt) <= 0) e.pull = null; } else if (e.stunT <= 0) e.d += e.k.spd * (1 - e.slow) * dt;
       Object.assign(e, this.path.at(e.d));
       if (e.d >= this.path.len) {
         e.dead = e.leaked = true; this.lives = Math.max(0, this.lives - (e.k.boss ? 10 : 1)); this.emit('leak', { e });

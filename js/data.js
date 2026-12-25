@@ -39,7 +39,7 @@ export const UNITS = [
   U(16,'Huyền Âm Nhạc Sư','SR','support','#8cc4f4',230,0,1,5,{haste:.18,skill:'Khúc Nhạc Tăng Tốc'},'Tiểu thư nhạc sư gảy đàn tranh pha lê, tăng 18% tốc độ đánh cho đồng đội trong tầm.'),
   U(17,'Tí Hon','R','single','#9be05a',70,18,1.5,8,{wind:.35},'Tiên Quang: phóng viên đạn bụi tiên bay nhanh vào 1 mục tiêu, trúng cả quái bay.'),
   U(18,'Lưu Ly','SR','chain','#4fc79a',170,30,1.6,8,{n:3,phan:.6,wind:.35,kieu:'Phản xạ'},'Kính Quang Phản Xạ: bắn đạn ngọc vào 1 con, tia sáng bật sang tối đa 2 con gần đó với 60% sát thương.'),
-  U(19,'Hồi Quy','SSR','splash','#a78bd0',260,30,2.2,6,{r:1.8,push:1.6},'Đẩy lùi quái về quãng đường cũ.'),
+  U(19,'Hồi Quy','SSR','splash','#a78bd0',260,65,1.5,12,{r:2.5,wind:.7,don:true},'Thời Khắc Đảo Chiều: tạo vòng thời gian trước lòng bàn tay, phóng luồng năng lượng tím trắng làm quanh mục tiêu tua ngược rồi nổ thành vòng xung kích, trúng mọi quái trong vùng, cả quái bay.'),
   U(20,'Dạ Điệp','SR','single','#b79bff',150,30,1.5,9,{wind:.6},'Mộng Điệp: thả một con bướm đen tím bay tới 1 mục tiêu, trúng cả quái bay.'),
   U(21,'Tiểu Flan','R','support','#ff9ab5',140,0,1,4.2,{buff:.05,even:true,tiec:true,skill:'Tiệc Ngọt Sức Mạnh'},'Nữ hoàng pudding tí hon, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: 5% mỗi cấp, cấp 5 là 25%.'),
   U(22,'Khổng Lồ','SR','splash','#35d6b8',190,40,1.9,4.4,{r:2.2,air:false,wind:.4},'Nắm đấm đá nện nứt đất, đau cả quái đứng gần.'),

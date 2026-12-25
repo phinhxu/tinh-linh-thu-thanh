@@ -1,4 +1,5 @@
 // Hiệu ứng chiêu. Mỗi nhân vật có một mục riêng trong CAST (theo số thứ tự).
+import { daoChieu, vanKiep, tuaVe, songSao } from './vfx-hoi-quy.js';
 import { vuLua, thienMon } from './vfx-xuyen-thau.js';
 import { DUOI } from './duoi.js';
 import * as THREE from 'three';
@@ -129,6 +130,8 @@ export class Vfx {
   ult(id, o, eye) { this.eye = eye; this.big = true; ULTFX[id]?.(this, o); this.wait(3.5, () => { this.big = false; }); }
   cotDa(o) { cotDa(this, o); }
   phongLuan(o) { phongLuan(this, o); }
+  tuaVe(o) { tuaVe(this, o); }
+  songSao(o) { songSao(this, o); }
   songThan(o) { songThan(this, o); }
   niuChan(o) { niuChan(this, o); }
   phanXa(o) { phanXa(this, o); }
@@ -156,7 +159,7 @@ const CAST = {
   15: (F, a, b, c, r, to, u) => mongQuang(F, a, b, u, to[0]),
   17: (F, a, b, c, r, to, u) => tienQuang(F, a, b, u, to[0]),
   18: (F, a, b, c, r, to, u) => kinhQuang(F, a, b, u, to[0]),
-  19: (F, a, b, c, r) => { for (let i = 0; i < 4; i++) F.wait(i * .09, () => F.add('ring', i % 2 ? '#ffffff' : c, .55, m => m.position.set(b.x, .3, b.z), (m, k) => { m.scale.setScalar(r * (1 - ease(k)) + .1); m.rotation.y += .1; m.material.opacity = .9 * Math.min(1, k * 4); })); F.twist(b, r * .8, c, { h: 4, n: 5, T: .8, dir: -1, wide: 0 }); F.suck(b, r, '#e8d8ff', 8, .6); },
+  19: (F, a, b, c, r, to, u) => daoChieu(F, a, b, r, u, to[0]),
   20: (F, a, b, c, r, to, u) => mongDiep(F, a, b, u, to[0]),
   22: (F, a, b, c, r, to, u) => damDat(F, a, b, r, u),
   23: (F, a, b, c, r, to, u) => vuLua(F, a, b, u, to[0]),
@@ -192,7 +195,7 @@ const ULTFX = {
     for (let i = 0; i < 14; i++) F.add('box', i > 11 ? '#ffffff' : '#ffe08a', 3, () => {}, (m, k) => { const q = i > 11 ? -Math.min(k, .22) * (i === 12 ? 26 : 5) : i / 12 * 6.283, l = i > 11 ? (i === 12 ? .3 : .2) * R : 1, r = i > 11 ? l / 2 : R * .37; m.position.copy(p); face(m); m.rotateZ(q); m.translateX(r); m.translateZ(.2); m.scale.set(l, i > 11 ? .4 : .28, .1); m.material.opacity = Math.min(1, (1 - k) * 4) * Math.min(1, k * 7); }, 1);
     for (const e of some(foes)) F.add('box', '#9fc4ff', 3, m => m.position.set(e.x, e.fly ? 4.6 : 1.3, e.z), (m, k) => { m.scale.setScalar(2.5); m.rotation.y = .4; m.material.opacity = .45 * Math.min(1, (1 - k) * 6); }, .45, () => F.burst(V(e.x, 1.5, e.z), '#9fc4ff', 7, 5)); },
   12: (F, { foes, c, dome }) => { F.add('box', '#ffffff', .8, () => {}, (m, k) => { m.position.set(c.x - dome * .7 + dome * 1.4 * k, 4, c.z); m.scale.set(3, 8, dome); m.material.opacity = .85 * (1 - k * k); }, .85); F.wait(.55, () => { for (const e of some(foes)) for (let i = 0; i < 9; i++) F.add('box', i % 2 ? '#ffffff' : '#b06bff', rnd(.6, 1.4), () => {}, (m, k) => { m.position.set(e.x + (i % 3 - 1) * .9, (e.fly ? 3.4 : .3) + Math.floor(i / 3) * .9 + k * 4, e.z); m.scale.setScalar(.85 * (1 - k)); }, .95); }); },
-  19: (F, { c, dome, foes }) => { for (let i = 0; i < 7; i++) F.wait(i * .12, () => F.add('ring', i % 2 ? '#ffffff' : '#a78bd0', .9, m => m.position.set(c.x, .3 + i * .05, c.z), (m, k) => { m.scale.setScalar(dome * .8 * (1 - ease(k)) + .1); m.material.opacity = .9 * Math.min(1, k * 4); })); F.twist(c, 10, '#c9b0ff', { h: 14, n: 10, T: 1.5, dir: -1 }); for (const e of some(foes)) for (let i = 0; i < 3; i++) F.wait(i * .15, () => F.add('arc', '#e8d8ff', .7, m => m.position.set(e.x, 1.5, e.z), (m, k) => { m.lookAt(F.eye); m.rotateZ(k * 9); m.scale.setScalar(2.2 * (1 - k * .4)); m.material.opacity = 1 - k; }, 1)); },
+  19: (F, o) => vanKiep(F, o),
   23: (F, o) => thienMon(F, o),
   27: (F, { a, R }) => { for (let i = 0; i < 5; i++) F.wait(.25 + i * .5, () => { F.ring(a, R, '#ffffff', .7); F.ring(a, R * .85, '#9fc4ff', .8); F.dome(a, R * .7, '#9fc4ff', .6, .3); for (let j = 0; j < 4; j++) F.note(V(a.x + rnd(-5, 5), 0, a.z + rnd(-4, 4)), j % 2 ? '#ffffff' : '#ffe9a8', 6); }); },
   29: (F, o) => acMong(F, o),
