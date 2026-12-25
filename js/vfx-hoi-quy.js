@@ -75,7 +75,7 @@ export function vanKiep(F, { u, c: at, R: tam = 20 }) {
   // vòng sóng tím lan từ tâm ra
   N.song.forEach((q, i) => F.wait(q, () => { const T = .8; vong(F, T, { vach: 24, dat: 1, order: 3 }, (t, m) => { const k = t / T; m.position.set(c.x, .26 + i * .01, c.z); m.scale.setScalar(1 + 12 * ease(k)); return .6 * em(k * 5) * (1 - em((k - .3) / .7)); }); }));
   // bóng quá khứ của quái trong vùng: hiện rồi trượt lùi, lớp sau chồng lớp trước; lớp cuối bị hút về tâm
-  const L = (F.ds?.() || []).filter(o => Math.hypot(o.x - u.x, o.z - u.z) <= tam).sort((p, q) => Math.hypot(p.x - c.x, p.z - c.z) - Math.hypot(q.x - c.x, q.z - c.z)).slice(0, 9);
+  const L = (F.ds?.() || []).filter(o => Math.hypot(o.x - u.x, o.z - u.z) <= tam || Math.hypot(o.x - c.x, o.z - c.z) <= N.r).sort((p, q) => Math.hypot(p.x - c.x, p.z - c.z) - Math.hypot(q.x - c.x, q.z - c.z)).slice(0, 9);
   N.bong.forEach((q, i) => F.wait(q, () => L.forEach((o, j) => F.wait(j % 3 * .05, () => bongLui(F, o.uid, i < N.bong.length - 1 ? .75 : N.no - q - .12, 1.6 + i * .5, i < N.bong.length - 1 ? {} : { tu: Math.max(.1, N.co - q), C: LOI })))));
   // vệt sáng cong bay ngược về tâm
   F.wait(N.tu, () => { const T = N.no - N.tu; for (let i = 0; i < 8; i++) { const g0 = i / 8 * TAU, R = 6.5 + 2 * (i % 2); F.wait(i % 4 * .05, () => F.ribbon(T - .2, .26, i % 2 ? '#b5a4ff' : '#ffffff', .22, k => { const z = em(k), g = g0 + z * 2.6, q = R * (1 - z); return V(c.x + Math.cos(g) * q, mix(.6, LOI.y, z), c.z - Math.sin(g) * q); }, .85, 18)); } });
