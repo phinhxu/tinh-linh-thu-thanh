@@ -97,7 +97,7 @@ export class View {
   }
   attackFx({ u, to }) {
     const o = this.uv.get(u.uid); if (!o) return; o.atk = 0;
-    const V = (p, y) => new THREE.Vector3(p.x, y ?? (p.fly ? 4.6 : 1.2), p.z), from = V(u, (u.id === 1 ? 3.3 : 2.2) + (u.y0 || 0)), c = u.d.color, first = V(to[0]);
+    const V = (p, y) => new THREE.Vector3(p.x, y ?? (p.fly ? 4.6 : 1.2), p.z), from = V(u, (u.id === 1 ? 2.7 : 2.2) + (u.y0 || 0)), c = u.d.color, first = V(to[0]);
     o.face = Math.atan2(first.x - u.x, first.z - u.z); o.side *= -1; u.ben = o.side; u.trung = to[0].trung; o.muc = to[0].uid; o.J.xa = Math.hypot(first.x - u.x, first.z - u.z) / o.body.scale.x;
     this.vfx.cast(u, from, to.map(t => Object.assign(V(t), { uid: t.uid })), this.cam.position); if (this.matOng.k > .5 && this.matOng.ban?.some(b => b.uid === u.uid)) this.vfx.wait((u.d.wind || 0) * .6, () => vetMat(this.vfx, from, first)); if (this.nhip.co.get(u.uid)?.k > .5) this.vfx.wait((u.d.wind || 0) * .6, () => vetNhanh(this.vfx, this.nhip, o, first));
     if (!this.demo) sfx(u.d.kind);

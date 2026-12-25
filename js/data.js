@@ -21,7 +21,7 @@ export const RANGE_SCALE = 2.3, SPEED_SCALE = 1.9;
 const U = (id, name, rarity, kind, color, cost, dmg, cd, range, x, desc) =>
   ({ id, name, rarity, kind, color, cost, dmg, cd, range, air: true, ...x, desc });
 export const UNITS = [
-  U(1,'Phong Linh','SR','line','#a9cf7a',160,17,1.1,6.2,{wind:.22},'Nữ thần gió lơ lửng, vung tay phóng lưỡi gió hình lưỡi liềm xuyên cả hàng quái.'),
+  U(1,'Phong Linh','SR','line','#7cc8f4',160,17,1.1,6.2,{wind:.22},'Tinh linh bão bằng mây khói bạc, vung tay phóng lưỡi gió hình lưỡi liềm xuyên cả hàng quái.'),
   U(2,'Thần Ảnh','SSR','single','#8a5cff',260,95,1.5,6,{crit:.3},'Đòn đơn cực mạnh, 30% chí mạng gấp đôi.'),
   U(3,'Thủy Triều','SSR','line','#5cc8ff',270,65,1.4,11,{xuyen:2,wind:.6,kieu:'Xuyên 2 mục tiêu'},'Thủy Lưu: xoắn nước thành mũi nhọn phóng thẳng, xuyên tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),
   U(4,'Vũ Thuật','R','splash','#7fb4ff',120,11,1.2,5.6,{r:1.7,wind:.55,don:true},'Gọi đám mây nhỏ bay tới trút mưa lên nhóm quái.'),

@@ -1,67 +1,102 @@
-// Model Phong Linh (id 1): nữ thần gió theo tranh gốc của chủ game. Mái tóc dài vuốt ngược ra sau rồi cuộn quanh người xuống tận đất.
-// Khối đầu và chiều cao thân bằng Cung Thủ. Khớp riêng: "coil" suối tóc, "gust" gió xoáy dưới chân.
+// Model Phong Linh (id 1): tinh linh bão bằng mây khói bạc. Đầu khối, sừng cong, tóc khói bốc thẳng lên, mắt hổ phách; tay có khuỷu và móng dài; từ ngực trở xuống là cột mây cuộn thon dần thành đuôi khói.
+// Khối đầu và chiều cao bằng Cung Thủ. Khớp: "toc" tóc khói, "el" "er" cẳng tay, "may" cột mây, "coil" các vệt gió quanh thân, "gust" gió xoáy dưới đuôi.
 import * as THREE from 'three';
-export const PIVOT1 = { body: [0, 0, 0], head: [0, 2.32, 0], la: [-.64, 2.06, 0], ra: [.64, 2.06, 0], ll: [-.24, .98, 0], rl: [.24, .98, 0], coil: [0, 0, 0], gust: [0, 0, 0] };
-const SKIN = '#c6d59c', SKIN2 = '#aebd84', LIGHT = '#f5f8d2', CREAM = '#e3edb6', BASE = '#cddb9f', MID = '#b0c186', SHADE = '#8c996a', DARK = '#66704a', MINT = '#e4f8bb', FOG = '#bcc8bd', PI = Math.PI;
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-
-// đường đi của suối tóc: từ đỉnh đầu vòng cao ra sau lưng, rồi cuộn ba vòng rộng quanh người
-const PATH = (() => {
-  const p = [V(-.05, 3.02, .12), V(.12, 3.34, -.35), V(.55, 3.48, -.78), V(1.08, 3.2, -1.05), V(1.46, 2.62, -1.02), V(1.6, 2.02, -.78)], y0 = 1.4, turns = 2.4;
-  for (let i = 0; i <= 26; i++) { const k = i / 26, a = 1.72 - k * turns * 2 * PI, r = 1.42 + Math.sin(k * 9) * .13 - k * .16, y = y0 - k * 1.3 + Math.sin(a + 1.2) * .17 * (1 - k * .75); p.push(V(Math.sin(a) * r, Math.max(.08, y), Math.cos(a) * r)); }
-  return new THREE.CatmullRomCurve3(p, false, 'centripetal');
-})();
-// một lọn tóc: ống thon dần chạy song song với đường chính
-function strand(ph, spread, thick, from, to, wave) {
-  const N = 76, S = 6, rings = [], up = V(0, 1, 0);
-  for (let i = 0; i <= N; i++) {
-    const k = i / N, t = from + (to - from) * k, c = PATH.getPoint(t), d = PATH.getTangent(t), side = d.clone().cross(up).normalize(), top = side.clone().cross(d).normalize(), body = Math.min(1.2, .75 + t * 5) * (1 - Math.max(0, Math.min(1, (t - .1) / .3)) * .42) * (1 - Math.max(0, t - .5) / .5 * .55), end = Math.min(1, (1 - k) * 7) ** .8 * Math.min(1, .5 + k * 6);
-    const a = ph + t * wave, o = c.addScaledVector(top, Math.sin(a) * spread * body).addScaledVector(side, Math.cos(a) * spread * .5 * body), r = thick * body * end + .006, ring = [];
-    for (let j = 0; j < S; j++) { const q = j / S * 2 * PI; ring.push(o.clone().addScaledVector(top, Math.sin(q) * r).addScaledVector(side, Math.cos(q) * r * .8)); } ring.forEach(v => { v.y = Math.max(.012, v.y); }); rings.push(ring);
-  }
-  const P = []; for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) { const a = rings[i][j], b = rings[i][(j + 1) % S], c = rings[i + 1][j], d = rings[i + 1][(j + 1) % S]; for (const v of [a, c, b, b, c, d]) P.push(v.x, v.y, v.z); }
-  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-}
-export const GUSTS = { hair0: strand(0, 0, .2, 0, .97, 0) }; const TONE = [MID];
-[[BASE, .19, .125], [LIGHT, .2, .105], [MID, .2, .12], [CREAM, .19, .115], [SHADE, .2, .085], [LIGHT, .2, .09], [BASE, .19, .12], [MINT, .2, .1]].forEach(([c, s, w], i) => { GUSTS['hair' + (i + 1)] = strand(i * .785, s, w, .005 * i, 1 - (i * 37 % 8) * .012, 7); TONE.push(c); });
-
+import { Mat } from './mong-du.js';
+import { lam, mau, DAU, T as GIAY } from './vfx-mong-du.js';
+import { muot } from './vfx-co-moc.js';
+export const KHUYU = -.46, PIVOT1 = { body: [0, 0, 0], head: [0, 2.32, 0], la: [-.46, 2.02, 0], ra: [.46, 2.02, 0], el: [0, KHUYU, 0, 'la'], er: [0, KHUYU, 0, 'ra'], ll: [-.1, .6, 0], rl: [.1, .6, 0], toc: [0, .42, 0, 'head'], may: [0, 0, 0], coil: [0, 0, 0], gust: [0, 0, 0] };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, TAU = PI * 2, mix = (a, b, k) => a + (b - a) * k, em = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const bam = i => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5; return s - Math.floor(s); };
+const nhon = (w, d = .25, goc = .55) => t => w * (t < d ? goc + (1 - goc) * em(t / d) : Math.max(.01, 1 - ((t - d) / (1 - d)) ** 1.35));
+/* ---- khối đầu bo góc. K = tọa độ chuẩn hóa ---- */
+const DAUK = (() => { const b = .1, s = new THREE.Shape(); [[-.41, .02], [.41, .02], [.41, .82], [-.41, .82]].forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); const g0 = new THREE.ExtrudeGeometry(s, { depth: .78 - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 5 }).translate(0, 0, -(.78 - b * 2) / 2), p = g0.attributes.position, n = p.count, F = [], O = new Map(), a = V(0, 0, 0), c = V(0, 0, 0), e = V(0, 0, 0), key = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 400)).join();
+  for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(p, i); c.fromBufferAttribute(p, i + 1).sub(a); e.fromBufferAttribute(p, i + 2).sub(a); const u = V(0, 0, 0).crossVectors(c, e), w = u.clone().normalize(); F.push(w); for (let k = 0; k < 3; k++) { const q = key(i + k); O.has(q) || O.set(q, []); O.get(q).push([u, w]); } }
+  const N = new Float32Array(n * 3), K = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const w = F[Math.floor(i / 3)], q = V(0, 0, 0); for (const [u, v] of O.get(key(i))) if (v.dot(w) > .55) q.add(u); q.normalize().toArray(N, i * 3); K.set([p.getX(i) / .41, (p.getY(i) - .42) / .4, p.getZ(i) / .39], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', p); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('k', new THREE.BufferAttribute(K, 3)); return g; })();
+/* ---- thân trên: cổ và vai thon, chìm dần vào mây. K = (dọc, quanh, 0) ---- */
+const ong = (M, L, m = 22, pha = 0) => { const o = M.n, n = L.length - 1; L.forEach(([y, a, b, x = 0, z = 0], i) => { for (let j = 0; j <= m; j++) { const g = j / m * TAU; M.P.push(x + Math.sin(g) * a, y, z + Math.cos(g) * b); M.K.push(i / n, j / m, pha); } }); M.luoi(o, n, m); };
+const THAN = (() => { const M = new Mat(); ong(M, [[2.38, .15, .14], [2.26, .16, .15], [2.17, .17, .15], [2.1, .24, .17], [2.0, .32, .2], [1.86, .36, .24], [1.7, .36, .24], [1.5, .3, .22], [1.3, .3, .24]]); return M.geo(); })();
+/* ---- tay: bắp tay, cẳng tay ngắn mập, bàn tay trắng năm ngón, chỉ đầu móng xám. K.z = 1 ở ngón ---- */
+const BAP = (() => { const M = new Mat(); ong(M, [[.06, .01, .01], [.03, .09, .09], [-.06, .15, .15], [-.24, .15, .15], [-.44, .135, .135], [-.53, .08, .08]], 18); return M.geo(); })();
+const CANG = [-1, 1].map(e => { const M = new Mat(); ong(M, [[.08, .07, .07], [.0, .135, .135], [-.12, .15, .15], [-.26, .135, .13], [-.35, .115, .1], [-.44, .135, .085], [-.53, .145, .075], [-.6, .12, .06], [-.63, .04, .03]], 20);
+  for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .072, l = [.25, .33, .32, .25][i], xo = x * 1.9; M.dai([[x, -.52, 0], [mix(x, xo, .4), -.57 - l * .4, .015], [mix(x, xo, .8), -.57 - l * .8, .045], [xo, -.57 - l * 1.12, .1]], t => t < .7 ? mix(.045, .038, t / .7) : mix(.038, .004, ((t - .7) / .3) ** 1.5), { n: 18, m: 9, det: .85, pha: 1 }); }
+  M.dai([[-e * .09, -.36, .02], [-e * .19, -.45, .05], [-e * .24, -.57, .08], [-e * .23, -.68, .12]], t => t < .7 ? mix(.05, .04, t / .7) : mix(.04, .004, ((t - .7) / .3) ** 1.5), { n: 16, m: 9, det: .85, pha: 1 }); return M.geo(); });
+/* ---- lông vũ: K = (dọc, ngang, 2 + số) ---- */
+const longV = L => { const M = new Mat(); L.forEach(([p, w, ra = V(0, 0, 1)], i) => M.dai(p, t => w * (t < .42 ? .55 + .45 * em(t / .42) : Math.max(.01, Math.max(0, 1 - (t - .42) / .58) ** .8)), { n: 18, m: 9, det: .24, pha: 2 + i % 7, ra })); return M.geo(); };
+const L_THAN = (() => { const L = []; // áo lông năm tầng, tầng trên cùng là vành cổ ngắn trắng
+  for (const [n, y, r, l, w, so] of [[14, 1.72, .46, .54, .12, .5], [14, 1.88, .44, .58, .12, 0], [14, 2.03, .39, .56, .11, .5], [12, 2.15, .31, .5, .1, 0], [14, 2.22, .23, .24, .07, .5]]) for (let i = 0; i < n; i++) { const g = (i + so) / n * TAU, s = Math.sin(g), c = Math.cos(g), d0 = 1 + .06 * (i % 2), d = (r * .66 + .03) * d0, dl = l * (.92 + .16 * bam(i + y * 9)), x = s * r * d0, z = c * d; L.push([[[x * .82, y + .07, z * .82], [x, y - dl * .25, z * 1.04], [x * 1.1, y - dl * .65, z * 1.14], [x * 1.16, y - dl, z * 1.2]], w, V(s, .15, c)]); }
+  // vai: chùm lông xòe quạt vểnh lên
+  for (const e of [-1, 1]) for (const [g, l, z, w] of [[.18, .5, -.1, .1], [.5, .62, -.04, .11], [.82, .66, -.12, .115], [1.14, .6, -.02, .11], [1.45, .52, -.1, .1], [.66, .44, .08, .09], [1.02, .42, .1, .09]]) { const s = Math.sin(g), c = Math.cos(g); L.push([[[e * .36, 1.98, z], [e * (.36 + s * l * .4), 2.0 + c * l * .4, z - .03], [e * (.36 + s * l * .78), 2.03 + c * l * .74, z - .08], [e * (.36 + s * l * 1.12), 2.07 + c * l * 1.12, z - .15]], w, V(0, .1, 1)]); } return longV(L); })();
+// khuỷu: chùm lông dài xòe ra ngoài và xuống dưới (gắn ở cuối bắp tay)
+const L_KHUYU = [-1, 1].map(e => { const L = []; for (const [g, l, z, w] of [[-.75, .4, -.02, .09], [-.42, .52, -.08, .1], [-.1, .62, 0, .11], [.24, .66, -.08, .115], [.58, .62, 0, .11], [.92, .52, -.07, .1], [1.25, .42, 0, .09], [.05, .42, .1, .09], [.45, .44, .11, .09]]) { const s = Math.sin(g) * e, c = Math.cos(g); L.push([[[s * .03, -.26, z], [s * l * .4, -.3 - c * l * .4, z - .02], [s * l * .8, -.3 - c * l * .78, z - .06], [s * l * 1.14, -.3 - c * l * 1.12, z - .12]], w, V(0, 0, 1)]); } return longV(L); });
+const L_DAU = (() => { const L = []; for (const e of [-1, 1]) { // tai lông: ba lá mỗi bên
+    for (const [y, x2, y2, w, z] of [[.68, .82, 1.02, .1, .2], [.46, .76, .74, .09, .18], [.26, .66, .44, .075, .2]]) L.push([[[e * .34, y - .04, z + .06], [e * .5, y - .02, z], [e * mix(.5, x2, .62), mix(y, y2, .45), z - .1], [e * x2, y2, z - .24]], w, V(e * .5, 0, .8)]);
+    // tóc mai dài buông sau má
+    for (const [x, z, y2, w] of [[.42, .06, -.02, .11], [.47, -.08, -.12, .13], [.5, -.22, -.2, .13], [.45, .16, .1, .08]]) L.push([[[e * x * .9, .72, z - .04], [e * (x + .08), .5, z], [e * (x + .12), .2, z], [e * (x + .07), y2, z + .06]], w, V(e, 0, .3)]); }
+  // vương miện lửa: hai hàng lá to, hai bên cao và xòe rộng
+  for (const [x, h, ng, w, z] of [[.41, .56, .3, .115, .16], [-.41, .58, .3, .115, .16], [.32, .52, .19, .12, .24], [-.32, .49, .19, .12, .24], [.2, .44, .11, .13, .3], [-.21, .47, .11, .13, .3], [.07, .4, .03, .12, .33], [-.07, .37, .03, .12, .33], [.37, .36, .22, .1, .3], [-.37, .34, .22, .1, .3], [.26, .3, .1, .1, .36], [-.27, .32, .1, .1, .36], [.13, .27, .05, .095, .39], [-.14, .29, .05, .095, .39], [0, .3, 0, .095, .4]]) { const e = x < 0 ? -1 : 1; L.push([[[x * .96, .7, z], [x * 1.08, .84, z + .035], [x + e * ng * .5, .84 + h * .52, z - .02], [x + e * ng, .84 + h, z - .14]], w, V(e * .25, .1, 1)]); }
+  L.push([[[0, .57, .39], [0, .68, .415], [0, .8, .42], [0, .92, .4]], .05, V(0, 0, 1)]); return longV(L); })();
+/* ---- sừng: gốc to, cong ra ngoài rồi cuộn xuống, gân ngang rất nhẹ ---- */
+const SUNG = (() => { const M = new Mat(); for (const e of [-1, 1]) M.dai([[e * .22, .92, -.08], [e * .44, 1.12, -.08], [e * .7, 1.2, -.06], [e * .93, 1.08, -.03], [e, .86, 0], [e * .93, .67, .04], [e * .76, .6, .07]], t => .165 * Math.max(.02, 1 - t ** 1.7) * (1 + .018 * Math.sin(t * 66)), { n: 90, m: 18, det: .95, pha: 0, ra: V(0, 0, 1) }); return M.geo(); })();
+/* ---- tóc ngọn lửa: lọn bản to cong chữ S, giữa cao nhất, thấp dần ra hai bên và ra sau ---- */
+const TOC = (() => { const M = new Mat(); let q = 0; const lua = (x, z, h, ng, w, s = .1, sau = .1) => M.dai([[x * .7, .2, z], [x, .42 + h * .1, z], [x + s * .9, .42 + h * .36, z - sau * .3], [x + ng * .45 - s * .6, .42 + h * .68, z - sau * .7], [x + ng * .8 - s * .1, .42 + h * .88, z - sau], [x + ng, .42 + h, z - sau * 1.1]], t => w * (t < .3 ? .72 + .28 * em(t / .3) : Math.max(.01, Math.max(0, 1 - (t - .3) / .7) ** .92)), { n: 34, m: 12, det: .5, pha: 10 + q++ % 9, ra: V(x * .8, .1, 1) });
+  { const o = M.n, a = 12, b = 32; for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) { const u = i / a * PI * .6, g = j / b * TAU; M.P.push(Math.sin(g) * Math.sin(u) * .46, .2 + Math.cos(u) * .34, Math.cos(g) * Math.sin(u) * .43 - .07); M.K.push(.12, j / b, 9); } M.luoi(o, a, b); }
+  for (const a of [[-.02, -.16, 1.62, -.16, .2, .1, .16], [.16, -.2, 1.34, .08, .18, -.09, .16], [-.22, -.2, 1.3, -.16, .18, .09, .16], [.32, -.18, 1.06, .16, .16, -.08, .14], [-.36, -.18, 1.02, -.2, .16, .08, .14], [.44, -.16, .74, .22, .13, -.06, .12], [-.45, -.16, .72, -.24, .13, .06, .12],
+    [.06, -.02, 1.2, .04, .17, -.1, .14], [-.12, 0, 1.12, -.1, .17, .09, .14], [.24, -.02, .92, .12, .15, -.08, .12], [-.29, 0, .88, -.14, .15, .08, .12], [.38, 0, .64, .2, .12, -.05, .1], [-.4, 0, .62, -.2, .12, .05, .1], [0, .12, .84, -.02, .15, .08, .12], [.16, .12, .72, .08, .13, -.06, .1], [-.18, .12, .7, -.09, .13, .06, .1],
+    [0, -.3, 1.24, -.02, .2, .08, .1], [.2, -.32, 1, .1, .18, -.07, .1], [-.2, -.32, 1.02, -.12, .18, .07, .1], [.36, -.3, .74, .2, .15, -.05, .08], [-.36, -.3, .74, -.2, .15, .05, .08]]) lua(...a);
+  // tóc sau gáy: suối tóc thẳng bản mềm, dài tới cổ
+  for (let i = 0; i < 15; i++) { const g = (i / 14 - .5) * PI * 1.12 + PI, s = Math.sin(g), c = Math.cos(g); M.dai([[s * .16, .5, c * .14 - .04], [s * .42, .34, c * .42], [s * .53, .06, c * .52], [s * .54, -.24, c * .53], [s * .5, -.5 - .05 * (i % 3), c * .5]], t => .15 * (t < .55 ? .75 + .45 * t : Math.max(.01, 1 - ((t - .55) / .45) ** 1.8)), { n: 24, m: 9, det: .3, pha: 10 + i % 9, ra: V(s, .1, c) }); } return M.geo(); })();
+/* ---- cột mây: xương sống uốn nhẹ, phồng ở trên rồi thon thành đuôi nhọn vểnh sang bên. K = (1 trên .. 0 đuôi, số cụm, sáng tối) ---- */
+const song = k => { const y = mix(1.44, -.24, k), r = k < .26 ? mix(.46, .7, em(k / .26)) : mix(.7, .05, ((k - .26) / .74) ** .95); return [.1 * Math.sin(k * 3.6) - .74 * k ** 2.3, y, .05 * Math.sin(k * 5 + 1), r]; };
+const MAY = (() => { const M = new Mat(), CAU = [], CUA = []; let id = 0; const cum = (x, y, z, r, k, n = 11, m = 16) => { const o = M.n, q = ++id; CAU.push([x, y, z, r]); for (let i = 0; i < (n + 1) * (m + 1); i++) CUA.push(id); for (let i = 0; i <= n; i++) { const b = i / n * PI; for (let j = 0; j <= m; j++) { const a = j / m * TAU, X = Math.sin(b) * Math.sin(a), Y = Math.cos(b), Z = Math.sin(b) * Math.cos(a); M.P.push(x + X * r, y + Y * r * .88, z + Z * r); M.K.push(1 - k, bam(q), .5 + .5 * Y); } } M.luoi(o, n, m); }, doi = (o, k, s) => { for (let i = o * 3; i < M.K.length; i += 3) { M.K[i] = 1 - k; M.K[i + 2] = s; } };
+  for (let i = 0; i < 16; i++) { const k = i / 15, [x, y, z, r] = song(k); cum(x, y, z, r * .8, k); }
+  for (let i = 0; i < 92; i++) { const k = ((i + .5) / 92) ** .95, [x, y, z, r] = song(k), g = i * 2.39996, s = r * mix(.3, .48, bam(i + 3)), d = r * mix(.68, .9, bam(i + 50)); cum(x + Math.sin(g) * d, y + (bam(i) - .5) * .1, z + Math.cos(g) * d, s, k); }
+  for (let i = 0; i < 7; i++) { const g = i / 7 * TAU + .3; cum(Math.sin(g) * .34, 1.5 + .06 * (i % 2), Math.cos(g) * .3, .23, 0); }
+  // cuộn xoắn ốc nổi trên mặt mây
+  [[.14, -.25, 1], [.1, .75, -1], [.1, 2.3, -1], [.16, 4.3, 1], [.3, 1.25, -1], [.28, 3.3, 1], [.33, 5.4, -1], [.46, .1, 1], [.48, 2.2, -1], [.5, 4.1, 1], [.62, 1.1, -1], [.63, 3.2, 1], [.66, 5.2, -1], [.78, .3, 1], [.79, 2.8, -1], [.86, 4.6, 1]].forEach(([k, g, e]) => { const [x, y, z, r] = song(k), s = Math.sin(g), c = Math.cos(g), R = .25 * r / .7 + .03, P = []; for (let i = 0; i <= 26; i++) { const t = i / 26, a = -1.9 + t * 8.2, q = R * (1.25 - 1.12 * t), u = Math.cos(a) * q * e, v = Math.sin(a) * q, d = r * (.97 + .17 * em(t)) - u * u / r * .3; P.push([x + s * d + c * u, y + v, z + c * d - s * u]); } const o = M.n; M.dai(P, t => R * .46 * (t < .45 ? .1 + .9 * em(t / .45) : mix(1, .7, (t - .45) / .55)), { n: 64, m: 12, det: .8, pha: 0, ra: V(s, 0, c) }); doi(o, k, .72); });
+  // dải mây quét ngang ôm quanh thân, hai đầu nhọn
+  [[.5, 3.4, 2.0], [.58, 5.9, 2.2], [.7, 2.2, 2.6], [.74, 4.9, 2.4], [.88, .6, 3]].forEach(([k0, g0, dg]) => { const P = []; for (let i = 0; i <= 16; i++) { const t = i / 16, k = k0 + .07 * Math.sin(t * PI) - .05 * t, [x, y, z, r] = song(k), g = g0 + dg * t, d = r * (1 + .16 * Math.sin(t * PI) + .22 * t ** 4); P.push([x + Math.sin(g) * d, y, z + Math.cos(g) * d]); } const o = M.n; M.dai(P, t => .1 * song(k0)[3] / .6 * Math.max(.015, Math.sin(PI * Math.min(1, t * .97 + .02)) ** .8), { n: 50, m: 12, det: 1, pha: 0, ra: V(0, 1, 0) }); doi(o, k0, .66); });
+  // chót đuôi nhọn
+  { const [x, y, z] = song(.93), o = M.n; M.dai([[x + .16, y + .12, z], [x, y + .02, z], [x - .14, y - .04, z], [x - .32, y - .06, z]], t => .1 * Math.max(.02, 1 - t ** 1.3), { n: 20, m: 12, det: .9, pha: 0, ra: V(0, 0, 1) }); doi(o, .97, .55); }
+  // kẽ giữa các cụm tối dần: đo khoảng cách từng đỉnh tới các cụm khác, ghi vào K.y
+  for (let i = 0; i < M.n; i++) { const x = M.P[i * 3], y = M.P[i * 3 + 1], z = M.P[i * 3 + 2], c = CUA[i] || 0; let a = 1; for (let j = 0; j < CAU.length; j++) { if (j + 1 === c) continue; const [X, Y, Z, R] = CAU[j], d = (Math.hypot(x - X, (y - Y) / .88, z - Z) - R) / (.42 * R + .02); if (d < a) a = d; } a = Math.max(0, a); M.K[i * 3 + 1] = c ? a : .22 + .78 * a; } return M.geo(); })();
+// sợi mây mảnh vểnh ra hai bên
+const SOI = (() => { const M = new Mat(); [[.1, 1.75], [.22, 4.6], [.36, 1.45], [.44, 4.9], [.58, 1.7], [.7, 4.5]].forEach(([k, g], i) => { const [x, y, z, r] = song(k), P = []; for (let j = 0; j <= 8; j++) { const t = j / 8, a = g + (i % 2 ? -1 : 1) * (t - .5) * .9, d = r * (.95 + .42 * Math.sin(t * PI * .8)); P.push([x + Math.sin(a) * d, y - .24 + t * .52, z + Math.cos(a) * d]); } M.dai(P, nhon(.055, .35, .3), { n: 26, m: 8, det: .6, pha: 40 + i, ra: V(Math.sin(g), 0, Math.cos(g)) }); }); return M.geo(); })();
+/* ---- vệt gió mảnh: hai vệt quanh cột mây và các nét xoáy trên mặt đất dưới đuôi. K = (dọc, ngang, 30) ---- */
+const net = (M, P, w) => { const C = new THREE.CatmullRomCurve3(P.map(p => V(...p))), o = M.n, n = 80, m = 4; for (let i = 0; i <= n; i++) { const t = i / n, p = C.getPointAt(t), T = C.getTangentAt(t), x = -T.z, z = T.x, l = Math.hypot(x, z) || 1, q = w * Math.sin(PI * t) ** .7 + .001; for (let j = 0; j <= m; j++) { const v = j / m - .5; M.P.push(p.x + x / l * v * q, p.y, p.z + z / l * v * q); M.K.push(t, j / m, 30); } } M.luoi(o, n, m); };
+const cung = (R0, R1, a0, a1, y = 0) => Array.from({ length: 13 }, (_, i) => { const t = i / 12, a = mix(a0, a1, t), r = mix(R0, R1, t); return [Math.sin(a) * r, y * (t - .5), Math.cos(a) * r]; });
+const VONG = [[.92, .98, 4.2, .05], [.7, .8, 3.8, .045]].map(([a, b, g, w]) => { const M = new Mat(); net(M, cung(a, b, 0, g, .3), w); return M.geo(); });
+const DAT = (() => { const M = new Mat(); net(M, cung(.34, .5, 0, 5.4), .07); net(M, cung(.52, .8, 1.2, 6.6), .06); net(M, cung(.78, 1.12, 3, 7.2), .05); net(M, cung(.92, 1.24, .2, 3.4), .045); net(M, cung(1.16, 1.3, 4.6, 6.8), .035); for (const g of [.6, 3.6]) net(M, [...cung(1.05, 1.42, g, g + 1.1), ...[0, 1, 2, 3, 4, 5].map(i => { const a = g + 1.1, q = i * 1.05 - .4, r = .17 * (1 - i * .13); return [Math.sin(a) * 1.3 + Math.sin(a + q) * r, 0, Math.cos(a) * 1.3 + Math.cos(a + q) * r]; })], .04); return M.geo(); })();
+/* ---- chất liệu ---- */
+const N0 = 'vec3 N = normalize(nn), W = normalize(cameraPosition - w); if (dot(N,W) < 0.) N = -N; float d = max(dot(N,W),0.), f = pow(1. - d, 2.2), l = clamp(.45 + .5*dot(N, normalize(vec3(-.4,.75,.55))), 0., 1.);';
+let CL; const chatLieu = () => CL ||= {
+  da: muot(lam(`${N0} vec3 c = mix(${mau('#6c6f82')}, ${mau('#fbfafa')}, smoothstep(.2,.95,l)); if (K.z > .5) c = mix(c, ${mau('#73757f')}, smoothstep(.86,.95,K.x)); gl_FragColor = vec4(c, 1.);`, DAU)),
+  dau: muot(lam(`${N0} vec3 q = abs(K); float tr = step(.9,N.z), vi = max(q.x, q.y)*tr; vec3 c = mix(${mau('#797c8e')}, ${mau('#eeedef')}, smoothstep(.2,.74,l)); c *= 1. - .1*smoothstep(.72,1.,vi) - .05*smoothstep(-.2,-1.,K.y)*tr; gl_FragColor = vec4(c, 1.);`, DAU)),
+  // lông: gốc và mép xám, sống giữa sáng, có tia lông rất mảnh
+  long: muot(lam(`${N0} float mep = smoothstep(.55,.98,f), s = .5 + .5*sin(K.y*44. + K.z); vec3 c = mix(${mau('#686b7e')}, ${mau('#f7f6f8')}, clamp(smoothstep(.15,1.,l)*.7 + s*.1 + K.x*.3 - .06, 0., 1.)); c = mix(c, ${mau('#5d6073')}, clamp(smoothstep(.5,.0,K.x)*.55 + mep*.3 + pow(abs(cos(K.y*6.2832)), 5.)*.42*(1. - K.x*.5), 0., .85)); gl_FragColor = vec4(c, 1.);`, DAU, .015)),
+  sung: muot(lam(`${N0} float v = .5 + .5*sin(K.x*66. - .4), g = nhieu(vec2(K.x*40., K.y*9.)); vec3 c = mix(${mau('#2f323d')}, ${mau('#9194a2')}, smoothstep(.15,1.,l)); c *= .84 + .16*v + .12*(g - .5); c = mix(c, ${mau('#5a5d69')}, smoothstep(.75,1.,K.x)*.4); gl_FragColor = vec4(c, 1.);`, DAU)),
+  toc: muot(lam(`${N0} float s = .5 + .5*sin(K.y*31. + K.z*3. + K.x*3.); vec3 c = mix(${mau('#6b6e80')}, ${mau('#faf8f7')}, clamp(smoothstep(.15,1.,l)*.68 + s*.17 + K.x*.24 - .06, 0., 1.)); c = mix(c, ${mau('#5f6275')}, clamp(smoothstep(.45,.0,K.x)*.5 + smoothstep(.5,1.,f)*.35 + pow(abs(cos(K.y*6.2832)), 6.)*.3*(1. - K.x*.6), 0., .8)); gl_FragColor = vec4(c, 1.);`, DAU, .05)),
+  // mây: khối tròn mịn, bụng xám tím, lưng trắng, càng về đuôi càng sẫm
+  may: muot(lam(`${N0} float n = nhieu(w.xy*2.2 + vec2(w.z*2., -t*.15)), s = clamp(smoothstep(.1,1.,l)*.62 + (.5 + .5*N.y)*.42 + (n - .5)*.34 - .06 - smoothstep(.55,1.,f)*.2, 0., 1.)*mix(.42, 1., smoothstep(.0,.8,K.y)); vec3 toi = mix(${mau('#3c3f4b')}, ${mau('#6b6e82')}, smoothstep(.05,.7,K.x)), sg = mix(${mau('#a3a4b0')}, ${mau('#fdfcfc')}, smoothstep(.05,.6,K.x)); vec3 c = mix(toi, sg, smoothstep(.1,.98,s)); gl_FragColor = vec4(c, 1.);`, DAU)),
+  vong: lam(`float v = 1. - abs(K.y - .5)*2., d = smoothstep(0.,.18,K.x)*smoothstep(1.,.75,K.x); gl_FragColor = vec4(mix(${mau('#c4d8ee')}, vec3(1.), v), d*(.35 + .6*v));`, { transparent: true, depthWrite: false }) };
 export function phongLinh(f) {
-  f.joint = PIVOT1;
-  // lông tơ: hình chóp dài, chỉ theo hướng cho trước
-  const plume = (j, c, p, d, l, w) => { const v = V(...d).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), v); f.p(j, 'pyr', c, V(...p).addScaledVector(v, l / 2).toArray(), [w, l, w * .55], [q.x, q.y, q.z, q.w]); };
-  const curl = (j, c, pts, w, n = 12) => { const p = new THREE.CatmullRomCurve3(pts.map(v => V(...v))).getSpacedPoints(n); for (let i = 0; i < n; i++) { const d = p[i + 1].clone().sub(p[i]), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), s = w(i / n); f.p(j, 'box', c, p[i].clone().add(p[i + 1]).multiplyScalar(.5).toArray(), [s, l * 1.25, s * .8], [q.x, q.y, q.z, q.w]); } };
-
-  TONE.forEach((c, i) => f.p('coil', 'hair' + i, c, [0, 0, 0], 1));
-  // vài lọn tách khỏi suối tóc
-  curl('coil', SHADE, [[.3, 3.42, -.6], [.9, 3.72, -1], [1.62, 3.3, -1.15], [2.02, 2.5, -1]], t => .12 * (1 - t) + .015); curl('coil', BASE, [[.2, 3.3, -.5], [.5, 3.2, -1.2], [.7, 2.5, -1.5], [.55, 1.9, -1.45]], t => .13 * (1 - t) + .015); curl('coil', LIGHT, [[1.5, 2.2, -.8], [1.86, 1.7, -.85], [1.8, 1.15, -.55]], t => .1 * (1 - t) + .015, 8);
-
-  /* ---- thân, váy quấn ---- */
-  f.p('body', 'box', SKIN, [0, 2.06, 0], [.9, .24, .5]).p('body', 'cyl', SKIN2, [0, 2.24, 0], [.34, .24, .34]);
-  f.p('body', 'box', CREAM, [0, 1.74, 0], [.96, .56, .58]).p('body', 'box', LIGHT, [-.12, 1.82, .29], [.86, .16, .06], [0, 0, .22]).p('body', 'box', BASE, [.04, 1.66, .3], [.92, .13, .06], [0, 0, .3]).p('body', 'box', MID, [.1, 1.52, .3], [.8, .07, .06], [0, 0, .24]);
-  f.p('body', 'box', BASE, [0, 1.4, 0], [.84, .24, .52]).p('body', 'box', MID, [0, 1.3, .02], [.9, .09, .57], [0, 0, -.06]).p('body', 'box', LIGHT, [.3, 1.22, .3], [.36, .3, .08], [0, 0, -.5]);
-  f.p('body', 'bell', CREAM, [0, .94, 0], [1.36, .74, 1.14]).p('body', 'cyl', BASE, [0, .56, 0], [1.3, .1, 1.08], [0, 0, .06]); for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI, s = Math.sin(a), c = Math.cos(a); f.p('body', 'box', i % 3 === 0 ? MID : i % 2 ? LIGHT : MINT, [s * .47, .95, c * .39], [.1, .78, .07], [-c * .22, a * 0, s * .24]); plume('body', i % 2 ? CREAM : MID, [s * .56, .58, c * .46], [s * .5, -1, c * .5], .3 + (i * 5 % 3) * .07, .3); }
-  /* ---- chùm lông ở cổ và vai ---- */
-  for (const k of [-1, 1]) { plume('body', LIGHT, [k * .3, 2.2, .2], [k * .5, .9, .1], .42, .16); plume('body', CREAM, [k * .22, 2.18, .27], [-k * .15, -1, .35], .42, .15); plume('body', FOG, [k * .34, 2.2, -.12], [k * .9, .6, -.6], .5, .17); }
-  f.both((k, a, l) => {
-    f.p(a, 'box', SKIN, [0, -.34, 0], [.3, .8, .34]).p(a, 'box', SKIN2, [0, -.6, 0], [.31, .06, .35]).p(a, 'box', SKIN, [0, -.84, 0], [.28, .28, .3]).p(a, 'box', SKIN2, [-k * .17, -.8, .06], [.08, .16, .12]);
-    [[LIGHT, .02, .62, .2], [CREAM, -.12, .68, .22], [BASE, -.26, .62, .2], [LIGHT, -.4, .5, .17]].forEach(([c, y, len, w], i) => plume(a, c, [k * .1, y, -.12], [k * .62, -.45 - i * .1, -.85], len, w));
-    f.p(l, 'box', SKIN, [0, -.44, 0], [.27, .74, .3]).p(l, 'box', SKIN, [0, -.9, .07], [.29, .14, .46]).p(l, 'box', SKIN2, [0, -.955, .28], [.27, .05, .07]); plume(l, LIGHT, [k * .1, -.72, -.1], [k * .5, .5, -.8], .34, .15); plume(l, CREAM, [k * .1, -.78, -.12], [k * .7, .1, -.8], .3, .13);
-  });
-
-  /* ---- đầu: gương mặt trầm tĩnh, tóc vuốt ngược, lọn râu cong trước trán ---- */
-  f.p('head', 'box', SKIN, [0, .42, 0], [.82, .8, .78]);
-  for (const k of [-1, 1]) f.p('head', 'box', '#f7f9de', [k * .2, .4, .395], [.21, .13, .02]).p('head', 'box', '#6f8a4e', [k * .19, .395, .405], [.12, .13, .02]).p('head', 'box', '#39452a', [k * .19, .39, .415], [.06, .09, .02]).p('head', 'box', '#ffffff', [k * .19 + .03, .43, .425], [.035, .035, .02]).p('head', 'box', DARK, [k * .205, .475, .405], [.25, .045, .03], [0, 0, -k * .08]).p('head', 'box', SKIN2, [k * .2, .52, .395], [.21, .05, .02]).p('head', 'box', DARK, [k * .21, .62, .398], [.2, .03, .02], [0, 0, -k * .08]).p('head', 'box', '#dfe3a6', [k * .3, .24, .394], [.14, .07, .02]);
-  f.p('head', 'box', SKIN2, [0, .31, .4], [.07, .05, .04]).p('head', 'box', '#7f8c58', [0, .175, .395], [.15, .035, .02]).p('head', 'box', '#97a56d', [0, .145, .395], [.1, .03, .02]);
-  f.p('head', 'box', MID, [0, .84, -.08], [.88, .16, .74]).p('head', 'box', BASE, [0, .5, -.38], [.9, .78, .16]); for (const k of [-1, 1]) f.p('head', 'box', BASE, [k * .42, .6, -.14], [.07, .46, .52]);
-  // gáy và đỉnh đầu: từng lọn gom về suối tóc
-  [[-.36, .06], [-.22, .02], [-.08, .06], [.06, .02], [.2, .06], [.34, .03]].forEach(([x, y], i) => curl('head', [MID, LIGHT, BASE, SHADE, CREAM, MID][i], [[x, y, -.44], [x * 1.02, .36, -.54], [x * .9 + .06, .74, -.58], [x * .5 + .26, 1.02, -.62], [.5, 1.14, -.74]], t => .19 - t * .03, 9));
-  [[-.42, .5, LIGHT], [-.4, .72, SHADE], [-.3, .9, CREAM], [-.12, .94, BASE], [.08, .95, LIGHT], [.26, .92, MID], [.4, .8, CREAM], [.42, .56, BASE]].forEach(([x, y, c]) => curl('head', c, [[x, y, .04], [x * 1.03, y + .06, -.18], [x * .8 + .08, y * .5 + .54, -.44], [.36 + x * .2, 1.08, -.66], [.56, 1.16, -.82]], t => .2 - t * .03, 9));
-  // từng lọn vuốt từ chân tóc ra sau
-  for (let i = 0; i < 7; i++) { const x = (i - 3) * .125; plume('head', [LIGHT, MID, CREAM, SHADE, CREAM, MID, LIGHT][i], [x, .8, .36], [x * .3, .2, -1], 1.0, .2); }
-  for (const k of [-1, 1]) [[CREAM, .7, .5], [MID, .54, .3], [LIGHT, .38, .02], [BASE, .24, -.25]].forEach(([c, y, dy], i) => plume('head', c, [k * .4, y, .2 - i * .06], [k * .1 + .12, dy * .6, -1], .86 - i * .06, .22));
-  [[-.24, .4, BASE], [-.12, .56, SHADE], [0, .64, MID], [.12, .52, DARK], [.24, .4, LIGHT]].forEach(([x, h, c]) => curl('head', c, [[x, .84, .22], [x * 1.1, .84 + h * .55, .12], [x * 1.2 + .05, .84 + h * .9, -.14], [x * 1.2 + .16, .84 + h, -.46]], t => .085 * (1 - t) + .012, 9));
-  curl('head', SHADE, [[-.04, .84, .36], [-.1, 1.06, .56], [-.12, 1.06, .78], [-.1, .88, .86], [-.08, .78, .8]], t => .085 * (1 - t * .55), 9);
-
-  /* ---- gió xoáy sát đất ---- */
-  for (const [r, y, a, c] of [[.75, .05, 0, LIGHT], [1.05, .1, 2.1, MINT], [.9, .17, 4.2, FOG]]) curl('gust', c, [0, .4, .8, 1.2, 1.6, 2].map(t => [Math.sin(a + t) * r * (.7 + t * .2), y + t * .02, Math.cos(a + t) * r * (.7 + t * .2)]), t => .1 * Math.sin((t * .9 + .1) * PI) + .012, 10);
+  f.joint = PIVOT1; const X = '#b9bac4';
+  // lõi đặc bên trong (cũng là hình bóng lúc đang chọn chỗ đặt)
+  f.p('head', 'box', X, [0, .42, 0], [.7, .68, .66]).p('body', 'cyl', X, [0, 1.86, 0], [.5, .4, .3]); for (const k of [.1, .3, .55, .8]) { const [x, y, z, r] = song(k); f.p('may', 'ball2', X, [x, y, z], r * 1.2); } for (const [a, b] of [['la', 'el'], ['ra', 'er']]) f.p(a, 'box', X, [0, -.2, 0], [.13, .4, .13]).p(b, 'box', X, [0, -.24, 0], [.1, .4, .1]);
+  // mắt hổ phách, mi trên đậm có đuôi, chân mày khối xám, mũi và môi nhỏ
+  for (const e of [-1, 1]) { const D = [0, 0, e * .14]; f.p('head', 'box', '#2c2e37', [e * .2, .487, .386], [.255, .036, .022], D).p('head', 'box', '#2c2e37', [e * .325, .497, .386], [.05, .05, .02], D).p('head', 'box', '#2c2e37', [e * .352, .532, .385], [.03, .03, .018], D); f.g('head', 'box', '#f59a12', [e * .2, .437, .387], [.215, .078, .02], D); f.g('head', 'box', '#ffbe2e', [e * .175, .432, .394], [.085, .07, .02], D); f.p('head', 'box', '#7a3a08', [e * .2, .443, .399], [.03, .056, .02], D); f.g('head', 'box', '#fff1c4', [e * .2 + .034, .452, .402], [.018, .026, .02]); f.p('head', 'box', '#8b8e9b', [e * .21, .585, .39], [.26, .046, .026], [0, 0, e * .2]); }
+  f.p('head', 'box', '#9a9ca8', [0, .3, .392], [.046, .09, .026]).p('head', 'box', '#4c4e59', [0, .178, .39], [.155, .03, .02]).p('head', 'box', '#a3a5b0', [0, .15, .388], [.1, .03, .02]);
+}
+export function haoQuang1(J) {
+  const C = chatLieu(), gan = (k, g, m, o = 0, bong = 1) => { const q = new THREE.Mesh(g, m); q.raycast = () => {}; q.castShadow = !!bong; q.renderOrder = o; q.frustumCulled = false; J[k].add(q); return q; };
+  gan('head', DAUK, C.dau); gan('head', L_DAU, C.long); gan('head', SUNG, C.sung); gan('toc', TOC, C.toc); gan('body', THAN, C.da); gan('body', L_THAN, C.long); gan('may', MAY, C.may); gan('may', SOI, C.long, 0, 0);
+  ['la', 'ra'].forEach((a, i) => { gan(a, BAP, C.da); gan(a, L_KHUYU[i], C.long); gan(i ? 'er' : 'el', CANG[i], C.da).scale.setScalar(.88); });
+  J.vong1 = VONG.map(g => gan('coil', g, C.vong, 5, 0)); J.xoay1 = gan('gust', DAT, C.vong, 1, 0);
+}
+const LECH = .36;   // thân nâng lên chừng này
+export function nen1(J, t) {
+  GIAY.value = t; const n = Math.sin(t * 1.4), h = Math.sin(t * 1.4 - .9), k = Math.sin(t * .7); J.body.position.set(0, LECH + n * .07, 0); J.body.rotation.set(.03, k * .08, h * .025); J.head.rotation.set(.03 + h * .03, k * .1, -.02 + n * .02); J.toc.rotation.set(h * .03, 0, n * .035); J.may.rotation.set(0, Math.sin(t * .9) * .12, h * .03); J.ll.rotation.set(0, 0, 0); J.rl.rotation.set(0, 0, 0);
+  // hai tay co lên ngang vai, ngón xòe
+  J.la.rotation.set(-.2 + h * .03, 0, -.52 - n * .03); J.ra.rotation.set(-.2 - n * .03, 0, .52 + h * .03); J.el.rotation.set(-2.25 + n * .05, 0, -.06); J.er.rotation.set(-2.25 + h * .05, 0, .06);
+  J.coil.rotation.set(0, 0, 0); J.gust.rotation.set(0, 0, 0); J.gust.position.set(-.35, .03 - J.body.position.y, 0); if (!J.vong1) return;
+  J.vong1.forEach((m, i) => { const [x, y, z] = song([.45, .78][i]); m.position.set(x, y, z); m.rotation.set(.1, i * 2.4 + t * (1.1 + i * .3), 0); }); J.xoay1.rotation.y = t * .9;
 }
