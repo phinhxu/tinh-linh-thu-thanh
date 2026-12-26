@@ -302,10 +302,30 @@ begin
   return '{"loi":"viec-la"}';
 end $$;
 
+/* ================= PHẦN 5: DANH SÁCH PHÒNG ĐANG MỞ ================= */
+-- chỉ có phòng công khai đang chờ, chủ phòng báo lại mỗi 8 giây. Quá 25 giây không báo thì coi như đã đóng. Vào trận là phòng rời khỏi danh sách
+create table if not exists rieng.phong (ma text primary key, id text not null references rieng.tai_khoan(id) on delete cascade, ten text not null, w int not null, n text not null, so int not null, toi int not null default 3, luc timestamptz not null default now());
+alter table rieng.phong enable row level security;
+create or replace function public.phong(q jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare viec text := q->>'viec'; v_id text := lower(trim(coalesce(q->>'id', ''))); v_the text := coalesce(q->>'the', ''); v_ma text := coalesce(q->>'ma', ''); v_n text := coalesce(q->>'n', ''); v_w int; v_so int; v_toi int;
+begin
+  if viec = 'ds' then return jsonb_build_object('ok', true, 'ds', coalesce((select jsonb_agg(jsonb_build_object('ma', x.ma, 'ten', x.ten, 'w', x.w, 'n', x.n, 'so', x.so, 'toi', x.toi)) from (select * from rieng.phong where luc > now() - interval '25 seconds' and so < toi order by so desc, luc desc limit 40) x), '[]')); end if;
+  if v_the = '' or not exists (select 1 from rieng.tai_khoan where id = v_id and the = rieng.bam_the(v_the) and not cam) then return '{"loi":"het-phien"}'; end if;
+  if viec = 'bo' then delete from rieng.phong where ma = v_ma and id = v_id; return '{"ok":true}'; end if;
+  if viec <> 'giu' then return '{"loi":"viec-la"}'; end if;
+  v_w := (q->>'w')::int; v_so := (q->>'so')::int; v_toi := coalesce((q->>'toi')::int, 3); if v_ma !~ '^[A-Z0-9]{5}$' or v_w is null or v_w not between 0 and 2 or v_n !~ '^([0-9]|inf)$' or v_so is null or v_so not between 1 and 3 or v_toi not between 1 and 3 then return '{"loi":"phong-sai"}'; end if;
+  if not rieng.con_han('phong ' || v_id, 1500) then return '{"loi":"ban"}'; end if;
+  delete from rieng.phong where id = v_id and ma <> v_ma or luc < now() - interval '5 minutes';
+  insert into rieng.phong as p (ma, id, ten, w, n, so, toi) values (v_ma, v_id, coalesce(nullif(left(regexp_replace(coalesce(q->>'ten', ''), '[<>&"''`]', '', 'g'), 14), ''), 'Bạn'), v_w, v_n, v_so, v_toi)
+    on conflict (ma) do update set id = excluded.id, ten = excluded.ten, w = excluded.w, n = excluded.n, so = excluded.so, toi = excluded.toi, luc = now() where p.id = excluded.id or p.luc < now() - interval '12 seconds';      -- chủ phòng cũ rời thì người thay mới nhận được phòng
+  return '{"ok":true}';
+end $$;
+
 revoke all on all tables in schema rieng from public, anon, authenticated;
 revoke all on all functions in schema rieng from public, anon, authenticated;
-revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb), public.tin(), public.quan_tri_tin(jsonb) from public, anon, authenticated;
-grant execute on function public.tai_khoan(jsonb), public.cau_hinh(), public.tin() to anon, authenticated;
+revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb), public.tin(), public.quan_tri_tin(jsonb), public.phong(jsonb) from public, anon, authenticated;
+grant execute on function public.tai_khoan(jsonb), public.cau_hinh(), public.tin(), public.phong(jsonb) to anon, authenticated;
 grant execute on function public.quan_tri(jsonb), public.quan_tri_chinh(jsonb), public.quan_tri_tin(jsonb) to authenticated;
 
 -- Người chơi quên mã số: chép riêng dòng dưới ra một ô mới, bỏ hai gạch đầu dòng, thay ID và mã mới (6 tới 12 số) rồi chạy.
