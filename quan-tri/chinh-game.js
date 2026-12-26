@@ -2,7 +2,7 @@
 import { UNITS, byId } from '../js/data.js';
 import { WORLDS, makeStage, DOT } from '../js/worlds.js';
 import { BAN_SAN } from './ban-san.js';
-import { ULT } from '../js/ult.js';
+import { ULT, SO_CHIEU } from '../js/ult.js';
 import { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, NGHI_GOC, QUAI_1, QUAI_2, QUAI_3, TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU } from '../js/cau-hinh.js';
 import { oCua, gioiHan, hopLe, loc } from '../js/chinh.js';
 import { KHOA_NHAP } from '../js/chinh-xa.js';
@@ -11,7 +11,7 @@ const C = { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, QUAI: [QUAI_1, QU
 const goc = k => k === 'c.nghi' ? NGHI_GOC : oCua(k, C)?.[2], BAC = ['R', 'SR', 'SSR', 'UR'], TRUM = ['trumPhu', 'boss'];
 let H, dang = null, nen = 0, nhap = {}, muc = 'kho', w = 0, man = 0, may = null, kq = {}, lich = null;      // dang: bản đang chạy, nen: số của nó, nhap: bản nháp, kq: kết quả máy chơi thử theo world
 export const noi = h => { H = h; };
-const gt = (ch, k) => ch[k] ?? goc(k), ptram = k => /\.(mau|khien|buff|haste|k|slow|stun|crit|lan)$/.test(k) || /^w\.\d\.(toc|vang)$/.test(k) || k.startsWith('t.tiLe'), tron = v => +(+v).toFixed(6), hien = (k, v) => tron(ptram(k) ? v * 100 : v), chu = (k, v) => String(tron(hien(k, v))).replace('.', ',') + (ptram(k) ? '%' : '');
+const gt = (ch, k) => ch[k] ?? goc(k), ptram = k => /\.(mau|khien|buff|haste|k|slow|stun|crit|lan)$/.test(k) || /^w\.\d\.(toc|vang)$/.test(k) || k.startsWith('t.tiLe'), tron = v => +(+v).toFixed(6), laK = k => /^x\.\d+\.k$/.test(k), he = k => laK(k) ? SO_CHIEU[k.split('.')[1]] : ptram(k) ? 100 : 1, hien = (k, v) => laK(k) ? +(v * he(k)).toFixed(1) : tron(v * he(k)), chu = (k, v) => String(hien(k, v)).replace('.', ',') + (ptram(k) ? '%' : '');      // tuyệt chiêu (x.id.k) lưu dạng tỉ lệ nhưng hiện và nhập đúng con số ghi trong mô tả
 const khac = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => goc(k) !== undefined && Math.abs(gt(a, k) - gt(b, k)) > 1e-9), doi = () => dang ? khac(nhap, dang) : [];
 const giu = () => { const T = BAC.map(b => `t.tiLe.${b}`), kh = T.some(k => Math.abs(gt(nhap, k) - goc(k)) > 1e-9); for (const k of T) if (kh) nhap[k] = gt(nhap, k); else delete nhap[k];      // tỉ lệ triệu hồi luôn ghi đủ bốn bậc
   try { localStorage.setItem(KHOA_NHAP, JSON.stringify({ nen, ch: nhap })); } catch { /* máy không cho lưu thì chơi thử sẽ không có bản nháp */ } };
@@ -55,7 +55,7 @@ const xep = () => [...UNITS].sort((a, b) => BAC.indexOf(b.rarity) - BAC.indexOf(
 function unit() {
   const L = xep(), t = oTen, c = (u, a) => a.map(k => `<td>${k === 'x.k' && !u.dmgUlt ? '' : o(k[0] === 'x' ? `x.${u.id}.${k.slice(2)}` : `u.${u.id}.${k}`)}</td>`).join(''), A = L.filter(u => u.dmg).map(u => ({ ...u, dmgUlt: ![15, 27, 36].includes(u.id) })), B = L.filter(u => !u.dmg);
   return `<div class="bang cuon"><table><thead><tr><th>Nhân vật</th><th>Giá đặt</th><th>Sát thương</th><th>Giây mỗi đòn</th><th>Tầm (ô)</th><th>Hồi tuyệt chiêu (giây)</th><th>Sát thương tuyệt chiêu (%)</th></tr></thead><tbody>${A.map(u => `<tr>${t(u)}${c(u, ['cost', 'dmg', 'cd', 'range', 'x.cd', 'x.k'])}</tr>`).join('')}</tbody></table></div>
-    <h3 class="cach">Hỗ trợ và tạo vàng</h3><div class="bang cuon"><table><thead><tr><th>Nhân vật</th><th>Giá đặt</th><th>Tầm (ô)</th><th>Tăng sát thương (%)</th><th>Tăng tốc đánh (%)</th><th>Vàng mỗi đợt</th><th>Hồi tuyệt chiêu (giây)</th></tr></thead><tbody>${B.map(u => `<tr>${t(u)}${c(u, ['cost', 'range', 'buff', 'haste', 'gold', 'x.cd'])}</tr>`).join('')}</tbody></table></div><p class="nho">Mọi số là ở cấp 1, 0 sao. Cấp và sao nhân lên như cũ.</p>`;
+    <h3 class="cach">Hỗ trợ và tạo vàng</h3><div class="bang cuon"><table><thead><tr><th>Nhân vật</th><th>Giá đặt</th><th>Tầm (ô)</th><th>Tăng sát thương (%)</th><th>Tăng tốc đánh (%)</th><th>Vàng mỗi đợt</th><th>Hồi tuyệt chiêu (giây)</th></tr></thead><tbody>${B.map(u => `<tr>${t(u)}${c(u, ['cost', 'range', 'buff', 'haste', 'gold', 'x.cd'])}</tr>`).join('')}</tbody></table></div><p class="nho">Mọi số là ở cấp 1, 0 sao. Cấp và sao nhân lên như cũ. Sát thương tuyệt chiêu là đúng con số ghi trong mô tả: đang 600, muốn thêm 150 thì gõ 750, mô tả trong game đổi thành 750%. Số khác của cùng chiêu (cấp cao, từng nhát) đổi theo cùng tỉ lệ.</p>`;
 }
 function hieu() {
   const doi2 = (u, a, b, don) => `<td><span class="cap">${o(`u.${u.id}.${a}`)}<i>${don}</i>${o(`u.${u.id}.${b}`)}<i>giây</i></span></td>`;
@@ -101,7 +101,7 @@ export function dan(e) {
   O.forEach((x, i) => { x.value = S[i]; sua({ target: x }); }); H.bao(`Đã dán ${V.length} đợt`);
 }
 export function sua(e) {      // đang gõ trong một ô số
-  const k = e.target.dataset.k; if (!k) return false; const v = tron(ptram(k) ? e.target.value / 100 : +e.target.value), hop = e.target.closest('.os'), dung = e.target.value !== '' && hopLe(k, v), g = gioiHan(k); hop.classList.toggle('hong', !dung);
+  const k = e.target.dataset.k; if (!k) return false; const v = laK(k) ? e.target.value / he(k) : tron(e.target.value / he(k)), hop = e.target.closest('.os'), dung = e.target.value !== '' && hopLe(k, v), g = gioiHan(k); hop.classList.toggle('hong', !dung);
   if (!dung) { hop.querySelector('small').textContent = `từ ${chu(k, g[0])} tới ${chu(k, g[1])}${g[2] ? ', số tròn' : ''}`; return true; } if (Math.abs(v - goc(k)) < 1e-9) delete nhap[k]; else nhap[k] = v; hop.classList.toggle('k0', !v); hop.classList.toggle('moi', Math.abs(v - gt(dang, k)) > 1e-9); hop.querySelector('small').textContent = `đang là ${chu(k, gt(dang, k))}`;
   if (k.startsWith('t.tiLe')) { const p = document.querySelector('#tongtl'); p.textContent = chuTL(); p.className = Math.abs(tongTL() - 1) > 1e-6 ? 'loi' : 'nho'; } giu(); veThanh(); return true;
 }

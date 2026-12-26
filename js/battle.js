@@ -39,6 +39,7 @@ import { DauTrang, NhatNguyetDoi, DauCho } from './vfx-da-nguyet.js';
 import { SongSinh, ult35, ult36 } from './song-sinh.js';
 import { ult8 } from './lao-thoi-gian.js';
 import { dauBai, doQuai } from './vfx-xoa-so.js';
+import { BangCham } from './vfx-bang.js';
 import { chayMau } from './chay-mau.js';
 import { ult23 } from './xuyen-thau.js';
 import { ult30 } from './bao-cat.js';
@@ -88,7 +89,7 @@ export class View {
     this.canvas = canvas; this.overlay = overlay; this.ctx = overlay.getContext('2d'); this.map = hooks.map; this.keys = new Set(); this.stick = { x: 0, y: 0 };
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
     r.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches ? 1.5 : 2, devicePixelRatio)); r.shadowMap.enabled = true;
-    this.scene = new THREE.Scene(); this.vfx = new Vfx(this.scene); this.matOng = new MatOng(this.scene); this.nhip = new NhipNhanh(this.scene); this.hoaChuc = new HoaChuc(this.scene); this.congHuong = new CongHuong(this.scene); this.songSinh = new SongSinh(this.scene); this.nhatNguyet = new NhatNguyetDoi(this.scene); this.dauTrang = new DauTrang(this.scene); this.dauCho = new DauCho(this.scene); this.dauNang = new DauNang(this.scene); this.rung = new QuaiRung(this.vfx); this.vfx.cao = (x, z) => this.sim.cao?.(x, z) || 0; this.vfx.may = () => this.cam.quaternion; this.vfx.eyeN = () => this.cam.position; this.vfx.cam = this.cam; this.vfx.camN = () => this.cam; this.vfx.noi = uid => this.uv?.get(uid)?.J; this.vfx.quai = uid => this.ev?.get(uid); this.vfx.ds = () => this.sim.enemies.filter(e => !e.dead).slice(0, 24).map(e => ({ uid: e.uid, x: e.x, z: e.z, fly: e.k.fly })); this.vfx.nguoi = pid => pid === this.sim.me ? this.player?.pos : this.friends?.get(pid)?.p.pos; this.vfx.quake = t => { this.shake = Math.max(this.shake, t); }; this.cam = new THREE.PerspectiveCamera(58, 1, .3, 900);
+    this.scene = new THREE.Scene(); this.vfx = new Vfx(this.scene); this.matOng = new MatOng(this.scene); this.bang = new BangCham(this.scene); this.nhip = new NhipNhanh(this.scene); this.hoaChuc = new HoaChuc(this.scene); this.congHuong = new CongHuong(this.scene); this.songSinh = new SongSinh(this.scene); this.nhatNguyet = new NhatNguyetDoi(this.scene); this.dauTrang = new DauTrang(this.scene); this.dauCho = new DauCho(this.scene); this.dauNang = new DauNang(this.scene); this.rung = new QuaiRung(this.vfx); this.vfx.cao = (x, z) => this.sim.cao?.(x, z) || 0; this.vfx.may = () => this.cam.quaternion; this.vfx.eyeN = () => this.cam.position; this.vfx.cam = this.cam; this.vfx.camN = () => this.cam; this.vfx.noi = uid => this.uv?.get(uid)?.J; this.vfx.quai = uid => this.ev?.get(uid); this.vfx.ds = () => this.sim.enemies.filter(e => !e.dead).slice(0, 24).map(e => ({ uid: e.uid, x: e.x, z: e.z, fly: e.k.fly })); this.vfx.nguoi = pid => pid === this.sim.me ? this.player?.pos : this.friends?.get(pid)?.p.pos; this.vfx.quake = t => { this.shake = Math.max(this.shake, t); }; this.cam = new THREE.PerspectiveCamera(58, 1, .3, 900);
   }
   nheHinh() {                      // chọn mức chi tiết theo cỡ đang thấy, và vẽ lại bóng đổ tối đa 30 lần mỗi giây
     const h = this.r.domElement.height, c = this.cam; for (const L of [this.uv, this.ev]) for (const o of L.values()) if (o.lod) { const p = o.g.position; chon(o.lod, diemAnh(c, h, p.x, p.y + 1.5, p.z)); }
@@ -175,10 +176,9 @@ export class View {
     const dt = Math.min(this.hooks.live?.() ? .3 : .05, (now - this.last) / 1000); this.last = now; this.frame(dt);
   }
   status(g) {
-    const stun = new THREE.Group(), ice = new THREE.Group(), mat = c => { this.sm ||= {}; return this.sm[c] ||= new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .85 }); };
+    const stun = new THREE.Group(), mat = c => { this.sm ||= {}; return this.sm[c] ||= new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .85 }); };
     for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(G.star, mat('#ffe14d')), a = i / 3 * 6.283; m.position.set(Math.cos(a) * .6, 0, Math.sin(a) * .6); m.scale.setScalar(.16); stun.add(m); }
-    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(G.star, mat('#9fdcff')), a = i / 5 * 6.283; m.position.set(Math.cos(a) * .6, .12, Math.sin(a) * .6); m.scale.set(.2, .34, .2); ice.add(m); }
-    stun.visible = ice.visible = false; g.add(stun, ice); return { stun, ice };
+    stun.visible = false; g.add(stun); return { stun };
   }
   // Hư Không và Hi Vọng đứng cách nhau không quá 8 mét thì kết đôi: thiên thể sau lưng quay về nhau, giữa hai người hiện thiên thể hợp nhất. Chỉ là hình ảnh
   chiEm(dt) {
@@ -207,12 +207,12 @@ export class View {
       const lui = e.tg && !(e.tg.cho > 0) && !e.k.boss; if (o.can > 0) { o.can = Math.max(0, o.can - gdt); const q = Math.sin((1 - o.can / .32) * Math.PI) * .9; o.g.position.x -= e.dx * q * .5; o.g.position.z -= e.dz * q * .5; o.g.position.y += q * .35; } if (o.quay && (o.quay.t -= gdt) <= 0) o.quay = null; let d = (o.quay ? o.quay.a : Math.atan2(lui ? e.dz : -e.dz, lui ? -e.dx : e.dx)) - o.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.g.rotation.y += d * .2;
       if (rg) { const J = o.J, giam = (k, T) => { J[k + 'T'] = Math.max(0, (J[k + 'T'] || 0) - gdt); const x = J[k + 'T'] / T; return x; }; J.dn = Math.max(0, (J.dn || 0) - gdt * 6); if (e.k.khien) J.kh = e.shield / (e.max * e.k.khien); J.ph = e.ph; if (e.k.shield) J.giap = Math.ceil(5 * e.shield / e.k.shield); J.niem = Math.sin(Math.min(1, giam('niem', .7)) * Math.PI); J.phun = Math.sin(Math.min(1, giam('phun', .55)) * Math.PI); const g = giam('gam', 1.7); J.gam = g > 0 ? Math.min(1, g * 5, (1 - g) * 9 + .15) : 0; const dp = giam('dap', .95); J.dap = dp > 0 ? 1 - dp : 0; if (!ng) diRung(J, e.k.art, t, still || e.tg?.cho > 0 || e.nghi > 0, this.time + o.bob); } else if (!ng) walk(o.J, e.k.art, t, still || e.tg?.cho > 0, e.k.fly); if (o.bubble) { o.bubble.visible = e.shield > 0; o.bubble.material.opacity = .12 + e.shield * .06; }
     }
-    for (const e of this.sim.enemies) {   // choáng: sao xoay, chậm: băng dưới chân, độc: bong bóng xanh
+    for (const e of this.sim.enemies) {   // choáng: sao xoay, chậm: băng mọc quanh chân (js/vfx-bang.js)
       const o = this.ev.get(e.uid); if (!o) continue; const s = o.s ||= this.status(o.g), y = 1.45, t = this.time;
-      const ngu = e.stunT > 0 && o.ngu > this.time; o.gat = (o.gat || 0) + ((ngu ? 1 : 0) - (o.gat || 0)) * Math.min(1, gdt * 6); if (o.gat > .01 && !(o.cuon > 0)) { o.g.rotation.z = o.gat * (.2 + .04 * Math.sin(t * 2.4 + e.uid)); if (e.k.fly) o.g.position.y -= o.gat * .5; } else if (o.gat) { o.gat = 0; o.g.rotation.z = 0; } s.stun.visible = e.stunT > 0 && !ngu && !(o.ngT > t); s.ice.visible = e.slow > 0 && e.slowT > 0 && !(o.vang > t); if (s.stun.visible) { s.stun.position.y = y; s.stun.rotation.y = t * 6; }
+      const ngu = e.stunT > 0 && o.ngu > this.time; o.gat = (o.gat || 0) + ((ngu ? 1 : 0) - (o.gat || 0)) * Math.min(1, gdt * 6); if (o.gat > .01 && !(o.cuon > 0)) { o.g.rotation.z = o.gat * (.2 + .04 * Math.sin(t * 2.4 + e.uid)); if (e.k.fly) o.g.position.y -= o.gat * .5; } else if (o.gat) { o.gat = 0; o.g.rotation.z = 0; } s.stun.visible = e.stunT > 0 && !ngu && !(o.ngT > t); if (e.slow > 0 && e.slowT > 0 && !(o.vang > t)) this.bang.them(e.uid, o, e, doQuai); if (s.stun.visible) { s.stun.position.y = y; s.stun.rotation.y = t * 6; }
       const mon = e.dots.has('anMon'); if (mon || o.nut) vetAnMon(o, mon, gdt); const ri = e.dots.has('riMau'); if (ri || o.dauA) dauBai(o, ri, gdt); const vet = e.dots.has('nguyet'), mau = e.dots.has('mau'), chay = ri || vet || mau; if (chay || o.mauA) chayMau(o, chay, gdt, doQuai); if (o.anT != null) { o.g.visible = !(o.anT > 0); o.anT = o.anT > 0 ? o.anT - gdt : null; } if (e.dots.size > +mon + +ri + +mau + +e.dots.has('nguyet') + +e.dots.has('nang') && (o.dt = (o.dt || 0) - gdt) <= 0) { o.dt = .3; const p = o.g.position; this.vfx.rise({ x: p.x, z: p.z }, .8, '#9be86a', { n: 1, geo: 'ball', s: .2, h: e.k.fly ? 5.5 : 3, T: .8 }); }
     }
-    GIO.value = this.time; if (this.rung.moi) this.rung.update(this.ev, this.uv, this.time, gdt, this.cam, u => this.caoCua(u)); this.dauNang.update(this.ev, this.time, this.cam.position, gdt); this.dauTrang.update(this.ev, this.vfx.dem, this.time, this.cam.position, gdt);
+    this.bang.update(gdt, this.time); GIO.value = this.time; if (this.rung.moi) this.rung.update(this.ev, this.uv, this.time, gdt, this.cam, u => this.caoCua(u)); this.dauNang.update(this.ev, this.time, this.cam.position, gdt); this.dauTrang.update(this.ev, this.vfx.dem, this.time, this.cam.position, gdt);
     for (const [id, o] of this.ev) if (!live.has(id)) { this.scene.remove(o.g); this.ev.delete(id); }
     // Tiểu Flan: ánh mật ong trên đồng đội trong tầm trong lúc có quái, khung xem chiêu thì mở tiệc lại mỗi 6 giây
     const flan = this.sim.units.some(u => u.d.tiec), an = flan && (this.sim.active || this.demo); if (flan && this.demo && (this.keTiec = (this.keTiec ?? .4) - gdt) <= 0) { this.keTiec = 6; this.moTiec(); } if (!flan) this.keTiec = undefined;
