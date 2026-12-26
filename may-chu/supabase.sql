@@ -264,11 +264,44 @@ begin
   return jsonb_build_object('ok', true, 'so', moi);
 end $$;
 
+/* ================= PHẦN 4: THÔNG BÁO VÀ BẢO TRÌ ================= */
+-- hien: tự mở ra khi người chơi vào sảnh, không thì chỉ nằm ở dòng tin. tu, den: hiện từ lúc nào tới lúc nào (den trống là không hết hạn)
+create table if not exists rieng.thong_bao (so int generated always as identity primary key, luc timestamptz not null default now(), email text not null, tieu_de text not null, noi_dung text not null, hien boolean not null default false, tu timestamptz not null default now(), den timestamptz, go boolean not null default false);
+-- tối đa một dòng: không có dòng nào là game đang mở. den trống là bảo trì tới khi có người mở lại
+create table if not exists rieng.bao_tri (id int primary key default 1 check (id = 1), tu timestamptz not null, den timestamptz, loi_nhan text not null, email text not null);
+alter table rieng.thong_bao enable row level security; alter table rieng.bao_tri enable row level security;
+create or replace function public.tin() returns jsonb language sql stable security definer set search_path = '' as
+$$ select jsonb_build_object('gio', rieng.ms(now()), 'so', coalesce((select max(so) from rieng.cau_hinh), 0),
+  'tb', coalesce((select jsonb_agg(jsonb_build_object('so', x.so, 'tieu_de', x.tieu_de, 'noi_dung', x.noi_dung, 'hien', x.hien, 'tu', rieng.ms(x.tu)) order by x.tu desc, x.so desc) from (select * from rieng.thong_bao where not go and tu <= now() and (den is null or den > now()) order by tu desc, so desc limit 8) x), '[]'),
+  'bt', (select jsonb_build_object('tu', rieng.ms(tu), 'den', rieng.ms(den), 'loi_nhan', loi_nhan) from rieng.bao_tri where den is null or den > now())) $$;
+create or replace function public.quan_tri_tin(q jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare toi rieng.quan_tri; viec text := q->>'viec'; td text := left(trim(coalesce(q->>'tieu_de', '')), 60); nd text := left(trim(coalesce(q->>'noi_dung', '')), 1000); v_tu timestamptz := coalesce(to_timestamp((q->>'tu')::numeric / 1000), now()); v_den timestamptz := to_timestamp((q->>'den')::numeric / 1000); n int;
+begin
+  select * into toi from rieng.quan_tri where uid = auth.uid(); if not found or toi.vai_tro = 'ho_tro' then return '{"loi":"khong-quyen"}'; end if;
+  if viec = 'ds' then return jsonb_build_object('ok', true, 'gio', rieng.ms(now()), 'bt', public.tin()->'bt', 'ds', coalesce((select jsonb_agg(jsonb_build_object('so', x.so, 'tieu_de', x.tieu_de, 'noi_dung', x.noi_dung, 'hien', x.hien, 'tu', rieng.ms(x.tu), 'den', rieng.ms(x.den), 'go', x.go, 'email', x.email) order by x.so desc) from (select * from rieng.thong_bao order by so desc limit 30) x), '[]')); end if;
+  if viec in ('dang', 'sua') then
+    if length(td) < 2 then return '{"loi":"thieu-tieu-de-tin"}'; end if; if length(nd) < 2 then return '{"loi":"thieu-noi-dung"}'; end if; if v_den is not null and v_den <= greatest(v_tu, now()) then return '{"loi":"gio-sai"}'; end if;
+    if viec = 'dang' then insert into rieng.thong_bao (email, tieu_de, noi_dung, hien, tu, den) values (toi.email, td, nd, coalesce((q->>'hien')::boolean, false), v_tu, v_den) returning so into n;
+    else update rieng.thong_bao set tieu_de = td, noi_dung = nd where so = (q->>'so')::int and not go returning so into n; if n is null then return '{"loi":"khong-co"}'; end if; end if;
+    insert into rieng.nhat_ky (email, viec, ly_do, chi_tiet) values (toi.email, case viec when 'dang' then 'dang_tin' else 'sua_tin' end, '', jsonb_build_object('so', n, 'tieu_de', td)); return jsonb_build_object('ok', true, 'so', n);
+  end if;
+  if viec = 'go' then update rieng.thong_bao set go = true where so = (q->>'so')::int and not go returning so, tieu_de into n, td; if n is null then return '{"loi":"khong-co"}'; end if; insert into rieng.nhat_ky (email, viec, ly_do, chi_tiet) values (toi.email, 'go_tin', '', jsonb_build_object('so', n, 'tieu_de', td)); return '{"ok":true}'; end if;
+  if viec in ('bao_tri', 'mo_game') and toi.vai_tro <> 'chu' then return '{"loi":"khong-quyen"}'; end if;
+  if viec = 'bao_tri' then
+    if v_den is not null and v_den <= greatest(v_tu, now()) then return '{"loi":"gio-sai"}'; end if; if length(nd) < 2 then return '{"loi":"thieu-noi-dung"}'; end if;
+    insert into rieng.bao_tri (id, tu, den, loi_nhan, email) values (1, v_tu, v_den, left(nd, 300), toi.email) on conflict (id) do update set tu = excluded.tu, den = excluded.den, loi_nhan = excluded.loi_nhan, email = excluded.email;
+    insert into rieng.nhat_ky (email, viec, ly_do, chi_tiet) values (toi.email, 'bao_tri', left(nd, 200), jsonb_build_object('tu', rieng.ms(v_tu), 'den', rieng.ms(v_den))); return '{"ok":true}';
+  end if;
+  if viec = 'mo_game' then delete from rieng.bao_tri where id = 1; insert into rieng.nhat_ky (email, viec, ly_do, chi_tiet) values (toi.email, 'mo_game', '', '{}'); return '{"ok":true}'; end if;
+  return '{"loi":"viec-la"}';
+end $$;
+
 revoke all on all tables in schema rieng from public, anon, authenticated;
 revoke all on all functions in schema rieng from public, anon, authenticated;
-revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb) from public, anon, authenticated;
-grant execute on function public.tai_khoan(jsonb), public.cau_hinh() to anon, authenticated;
-grant execute on function public.quan_tri(jsonb), public.quan_tri_chinh(jsonb) to authenticated;
+revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb), public.tin(), public.quan_tri_tin(jsonb) from public, anon, authenticated;
+grant execute on function public.tai_khoan(jsonb), public.cau_hinh(), public.tin() to anon, authenticated;
+grant execute on function public.quan_tri(jsonb), public.quan_tri_chinh(jsonb), public.quan_tri_tin(jsonb) to authenticated;
 
 -- Người chơi quên mã số: chép riêng dòng dưới ra một ô mới, bỏ hai gạch đầu dòng, thay ID và mã mới (6 tới 12 số) rồi chạy.
 -- update rieng.tai_khoan set ma = extensions.crypt('123456', extensions.gen_salt('bf', 10)), the = '', so_lan_sai = 0, khoa_toi = null where id = 'id_nguoi_choi';

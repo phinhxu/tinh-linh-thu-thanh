@@ -10,7 +10,8 @@ import { MO_TA, NOI_TAI } from './mo-ta.js';
 import { ganSan, tatSan } from './san-ur.js';
 import { giaSao, tangDuoc, tangSao, nhanTrung } from './trung-lap.js';
 import * as AD from './admin.js';
-import { coBanMoi } from './chinh-xa.js';
+import { banDang, NHAP } from './chinh-xa.js';
+import { TIN, hoiTin, baoTri, chuaDoc, danhDau, gioMay, gioChu, demNguoc } from './tin.js';
 import * as TK from './tai-khoan.js';
 import { doc, fresh, ghi as ghiMay, maSaoLuu, docMa, sangNgay, nhanDuoc, homNay, cap } from './luu.js';
 import { Net, clean, COLORS, MAX_PLAYERS } from './net.js';
@@ -31,7 +32,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', battle = null, stage = null, world = 0, mode = 'tour', auto = false, filter = 'all', toastT, net = null, matchId = '', joining = false, codeIn = clean(new URLSearchParams(location.search).get('phong'));
 if (codeIn) tab = 'room';
 const stars = n => '★'.repeat(n) + '☆'.repeat(MAX_STAR - n);
-const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
+const toast = (m, lau = 2200) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), lau); };
 const hieu = b => `<em class="hieu h-${b}" title="${b} ${RARITY[b].name}"></em>`, vien = b => b === 'UR' ? '<span class="vien"></span>' : '';   // ký hiệu và viền theo phẩm chất, dùng chung cho mọi màn hình
 const luoiAnh = id => ava(id).replace('<img', '<img loading="lazy" decoding="async"'), card = (id, extra = "") => { const u = byId[id]; return `${luoiAnh(id)}<b>${u.name}</b>${extra}${hieu(u.rarity)}${vien(u.rarity)}`; }, mau = id => `--c:${RARITY[byId[id].rarity].color}`;
 const FULL = new URLSearchParams(location.search).has('full') || ADMIN;   // thêm ?full vào link để mở hết màn khi thử game
@@ -39,9 +40,29 @@ const starOf = (w, n) => save.cleared[`${w}-${n}`] || 0;
 const worldOpen = w => FULL || w === 0 || starOf(w - 1, 4) > 0;      // thắng màn 5 của thế giới trước là mở thế giới sau
 const open = (w, n) => worldOpen(w) && (FULL || n === 0 || starOf(w, n - 1) > 0);
 
-// người quản trị vừa áp dụng bản chỉnh số mới: tải lại trang lúc đang ở sảnh, không bao giờ cắt ngang trận
-const ranh = () => !battle && !net && !dangGoi && !dangNhan && !$('#dialog').open, xemBanMoi = () => { if (ranh()) coBanMoi().then(m => m && ranh() && location.reload()); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) xemBanMoi(); });
+/* ---------- Thông báo, bảo trì, bản chỉnh số mới (js/tin.js) ---------- */
+const ranh = () => !battle && !net && !dangGoi && !dangNhan && !$('#dialog').open, KHOI = ADMIN;      // chế độ thử không bị bảo trì chặn, vì không lưu gì
+const khoaBT = () => !KHOI && baoTri() === 'dang';
+function coTin() {      // vừa hỏi máy chủ xong
+  // có bản chỉnh số mới: tải lại trang lúc đang ở sảnh, không bao giờ cắt ngang trận. Mỗi bản chỉ tải lại một lần
+  if (!NHAP && TIN.so >= 0 && TIN.so !== banDang() && ranh()) { let da; try { da = sessionStorage.getItem('tl-ban'); if (da !== String(TIN.so)) sessionStorage.setItem('tl-ban', TIN.so); } catch { da = String(TIN.so); } if (da !== String(TIN.so)) return location.reload(); }
+  veTin();
+}
+const xemTin = cach => hoiTin(cach).then(r => r && coTin());
+const moTin = () => { $('#dialog').innerHTML = `<div class="tin"><h2 tabindex="-1" autofocus>Thông báo</h2>${TIN.tb.map(t => `<article><h3>${esc(t.tieu_de)}</h3><small>${gioChu(t.tu)}</small><p>${esc(t.noi_dung)}</p></article>`).join('') || '<p>Chưa có thông báo nào.</p>'}<button class="cta" data-close>Đã đọc</button></div>`; $('#dialog').showModal(); $('#dialog').scrollTo(0, 0); danhDau(); veTin(); };
+let nhac = 99, truocBT = '';
+function veTin() {
+  if (KHOI) return; const k = baoTri(), b = TIN.bt, o = $('#tin'), con = k === 'sap' ? b.tu - gioMay() : 0;
+  if (battle) { const p = Math.ceil(con / 6e4), m = [10, 5, 1].find(x => p === x); if (k === 'sap' && m && nhac !== m) { nhac = m; toast(`Còn ${m} phút nữa game bảo trì`, 5000); } if (k === 'dang' && truocBT !== 'dang') toast('Game bắt đầu bảo trì. Bạn cứ chơi nốt trận này', 6000); truocBT = k; return; } truocBT = k;
+  let m = $('#baotri'); if (k !== 'dang') { if (m) { m.remove(); $('#lobby').inert = !!$('#cua'); hoiTin(3000).then(coTin); } } else {
+    if (!m) { if ($('#dialog').open) $('#dialog').close(); m = document.createElement('section'); m.id = 'baotri'; m.setAttribute('role', 'alert'); document.body.append(m); $('#lobby').inert = true; }
+    const h = `<h1>Tinh Linh Thủ Thành</h1><div><h2>Game đang bảo trì</h2><p>${esc(b.loi_nhan)}</p>${b.den ? `<p class="mo">Mở lại lúc <b>${gioChu(b.den)}</b><span>còn ${demNguoc(b.den - gioMay())}</span></p>` : '<p class="mo">Game sẽ mở lại ngay khi xong</p>'}<small>Ngọc và nhân vật của bạn vẫn còn nguyên. Trang này tự mở khi bảo trì xong.</small></div>`; if (m.dataset.h !== h) { m.innerHTML = h; m.dataset.h = h; }
+  }
+  const moi = chuaDoc(), t = TIN.tb[0], h = `${k === 'sap' ? `<p class="sapbt"><b>Bảo trì lúc ${gioChu(b.tu)}</b><span>còn ${demNguoc(con)}. ${b.den ? `Mở lại lúc ${gioChu(b.den)}. ` : ''}${esc(b.loi_nhan)}</span></p>` : ''}${t && tab === 'home' ? `<button data-tin>${moi.length ? '<i class="cham"></i>' : ''}<b>${esc(t.tieu_de)}</b><span>${TIN.tb.length > 1 ? `Xem ${TIN.tb.length} thông báo` : 'Xem thông báo'}</span></button>` : ''}`;
+  if (o.dataset.h !== h) { o.innerHTML = h; o.dataset.h = h; }
+  if (k !== 'dang' && tab === 'home' && !$('#cua') && ranh() && moi.some(q => q.hien)) moTin();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) xemTin(2e4); }); setInterval(() => { if (!document.hidden || battle) xemTin(baoTri() === 'dang' ? 2e4 : 9e4); if (TIN.bt) veTin(); }, 1000);
 
 /* ---------- Sảnh ---------- */
 function lobby() {
@@ -65,7 +86,7 @@ function lobby() {
       ${thanhQuai(W)}</section>${team}`;
   }
   if (tab === 'units') trangNV();
-  ganSan();
+  veTin(); ganSan();
 }
 /* ---------- Trang nhân vật: kho bên trái, thẻ nhân vật đang chọn bên phải, đội hình ghim ở đáy ---------- */
 let chonNV = 0, timNV = '', xepNV = 'bac'; const khongDau = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase(), le = v => String(Math.round(v * (v >= 10 ? 10 : 100)) / (v >= 10 ? 10 : 100)).replace('.', ',');
@@ -166,7 +187,7 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'cuaform') return; e.preventDefault(); const moi = kieuCua === 'tao', id = TK.chuanId($('#tkid').value), ma = $('#tkma').value.trim(), L = t => { $('.loicua').textContent = t; }, n = e.target.querySelector('.cta'); if (n.disabled) return;
   if (!TK.idDung(id)) return L(TK.LOI['id-sai']); if (!TK.maDung(ma)) return L(TK.LOI['ma-sai-dang']); if (moi && $('#tkma2').value.trim() !== ma) return L('Hai lần nhập mã số chưa giống nhau'); L(''); n.disabled = true; n.textContent = 'Đang kết nối...';
   const r = moi ? await TK.tao(id, ma, save) : await TK.vao(id, ma, save, !loiNhan && coBan); if (r.loi) { n.disabled = false; n.textContent = moi ? 'Tạo tài khoản' : 'Vào chơi'; return L(r.loi); }
-  if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); lobby(); layThu(); toast(`Chào ${save.name}`);
+  if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); layThu(); toast(`Chào ${save.name}`); lobby();
 });
 function caiDat() {
   $('#dialog').innerHTML = `<div class="result back"><h2>Cài đặt</h2><label>Tên của bạn<input id="tenmoi" maxlength="14" autocomplete="nickname" value="${esc(save.name)}" placeholder="Ví dụ: Tín"></label><div class="row"><button class="ghost" id="mute">${save.muted ? 'Bật tiếng' : 'Tắt tiếng'}</button>${TK.bat || ADMIN ? '' : '<button class="ghost" id="backup">Sao lưu tiến trình</button>'}</div>${TK.dangVao() && !ADMIN ? `<div class="tkcd"><p>ID <b>${TK.dangVao().id}</b><small id="tkluc">${lucLuu()}</small></p><button class="ghost" data-dangxuat>Đăng xuất</button></div>` : ''}${DT && !daCai() ? `<p class="caimh"><b>Chơi toàn màn hình, không vướng thanh trình duyệt:</b> ${IOS ? 'bấm nút Chia sẻ của Safari, chọn Thêm vào Màn hình chính, rồi mở game từ biểu tượng đó. ' + (TK.bat ? 'Lần đầu mở, bạn đăng nhập lại đúng ID của mình là có đủ tiến trình.' : 'Bản này lưu tiến trình riêng, nên hãy bấm Sao lưu tiến trình và chép mã trước để nhập lại.') : 'mở menu trình duyệt, chọn Thêm vào màn hình chính, rồi mở game từ biểu tượng đó.'}</p>` : ''}<button class="cta" data-luuten>Xong</button></div>`; if (!$('#dialog').open) $('#dialog').showModal();
@@ -273,6 +294,7 @@ addEventListener('storage', e => { if (ADMIN || e.key !== 'tinh-linh-thu-thanh-v
 /* ---------- Trận đấu ---------- */
 const paidOut = () => save.last.includes(matchId), nid = () => Math.random().toString(36).slice(2, 12), meCard = () => ({ name: save.name || 'Bạn', stars: save.owned });
 function start(w, n) {
+  if (khoaBT()) return battle ? quit() : lobby();
   if (!save.team.length) return toast('Hãy thêm nhân vật vào đội trước'); khoaNgang();
   if (net && !net.host) return toast('Chủ phòng sẽ chọn màn');
   if (net) net.start(w, n, nid()); enter(w, n, net ? net.playing.id : nid()); if (net && battle) { for (const m of net.list) battle.sim.join(m.pid, m.stars); battle.sim.heads = net.online; net.announce(); }
@@ -325,6 +347,7 @@ async function connect(code, back) {
 }
 function leave() { net?.close(); net = null; hooks.status(''); const q = new URLSearchParams(location.search); q.delete('phong'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); if (battle) { battle.destroy(); battle = null; } $('#dialog').close(); tab = 'home'; lobby(); }
 async function resume() {
+  if (khoaBT()) return lobby();
   const m = readMatch(); if (!m) return lobby(); khoaNgang(); if (!m.code) return enter(m.w, m.n, m.id, m.s);
   if (!await connect(m.code, true) || !net.host) return;                       // còn người giữ phòng: họ sẽ gửi trận mới nhất
   net.start(m.w, m.n, m.id); m.s.P[net.pid] ||= { money: makeStage(m.w, m.n).vang, stars: save.owned, ults: {} }; enter(m.w, m.n, m.id, m.s); if (battle) { battle.sim.heads = net.online; net.announce(); }
@@ -416,7 +439,7 @@ const tuGoi = () => { if (battle && auto && !battle.sim.remote && !battle.sim.ac
 const speed = () => { if (net && !net.host) return toast('Chủ phòng chỉnh tốc độ'); battle.speed = battle.speed % 3 + 1; hud(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const D = b.dataset; if (ADMIN && AD.bam(D)) return; if (battle) b.blur();
-  if (D.tab) { tab = D.tab; lobby(); xemBanMoi(); if ((tab === 'quest' || tab === 'home') && Date.now() - lucThu > 15e3) layThu(); scrollTo(0, 0); $('#page').scrollTop = 0; } else if (D.mode) { mode = D.mode; lobby(); } else if (D.world) { world = +D.world; lobby(); } else if (D.n) start(world, D.n === 'inf' ? 'inf' : +D.n); else if (D.next) { const [w, n] = D.next.split(',').map(Number); world = w; quit(() => start(w, n)); } else if (D.info) { veKq = 'kq' in D ? 'kq' : 'tupool' in D ? 'pool' : ''; info(+D.info); } else if (D.step) step(+D.step);  else if (D.filter) { filter = D.filter; lobby(); }
+  if ('tin' in D) return moTin(); if (D.tab) { tab = D.tab; lobby(); xemTin(6e4); if ((tab === 'quest' || tab === 'home') && Date.now() - lucThu > 15e3) layThu(); scrollTo(0, 0); $('#page').scrollTop = 0; } else if (D.mode) { mode = D.mode; lobby(); } else if (D.world) { world = +D.world; lobby(); } else if (D.n) start(world, D.n === 'inf' ? 'inf' : +D.n); else if (D.next) { const [w, n] = D.next.split(',').map(Number); world = w; quit(() => start(w, n)); } else if (D.info) { veKq = 'kq' in D ? 'kq' : 'tupool' in D ? 'pool' : ''; info(+D.info); } else if (D.step) step(+D.step);  else if (D.filter) { filter = D.filter; lobby(); }
   else if (D.pull) pull(+D.pull); else if ('diemdanh' in D) { if (!nhanDuoc(save)) return; const g = DIEM_DANH[save.dd.so]; save.gems += g; save.dd = { so: (save.dd.so + 1) % DIEM_DANH.length, cuoi: homNay() }; store(); sfx('coin'); lobby(); toast(`Nhận ${g} ngọc điểm danh`); } else if (D.thu) nhanThu(+D.thu); else if (D.nhan) { const q = NHIEM_VU.find(q => q.ma === D.nhan); if (!q || !xongNV(q) || save.ngay.nhan[q.ma]) return; save.ngay.nhan[q.ma] = 1; save.gems += q.gem; store(); sfx('coin'); lobby(); toast(`Nhận ${q.gem} ngọc`); } else if ('close' in D) $('#dialog').close(); else if (D.vao) { const [w, n] = D.vao.split(',').map(Number); world = w; start(w, n); } else if ('boqua' in D) { $('#dialog .kq').classList.remove('dien', 'vao'); buoc?.(); } else if ('pool' in D) poolDay(); else if ('luat' in D) luat(); else if ('lichsu' in D) lichSu(); else if ('tailai' in D) { loiGoi = ''; pool = null; lobby(); } else if (D.sao) { if (tangSao(save, +D.sao)) { store(); net?.refresh(meCard()); sfx('up'); toast(`${byId[+D.sao].name} lên ${save.owned[+D.sao]} sao`); } lobby(); if ($('#dialog[open] .ct')) info(+D.sao); } else if ('tanghet' in D) { let c = 0; for (const id of Object.keys(save.owned)) while (tangSao(save, +id)) c++; store(); net?.refresh(meCard()); sfx('up'); lobby(); toast(`Đã tăng ${c} sao`); } else if ('caidat' in D) caiDat(); else if ('luuten' in D) { save.name = $('#tenmoi').value.trim().slice(0, 14); store(); net?.refresh(meCard()); $('#dialog').close(); lobby(); } else if ('again' in D) quit(() => start(stage.w, stage.n)); else if ('home' in D) quit();
   else if (D.chon) xemNV(+D.chon); else if (D.doi) { save.doi[save.doiSo] = [...save.team]; save.doiSo = +D.doi; save.team = [...save.doi[save.doiSo]]; store(); net?.refresh(meCard()); lobby(); toast(save.team.length ? `Đang dùng Đội ${save.doiSo + 1}` : `Đội ${save.doiSo + 1} đang trống, hãy thêm nhân vật`); } else if ('botdoi' in D) { save.team = []; store(); net?.refresh(meCard()); lobby(); } else if (D.team) { const id = +D.team, i = save.team.indexOf(id); if (i >= 0) save.team.splice(i, 1); else if (save.team.length >= TEAM) return toast(`Đội đã đủ ${TEAM}, hãy bỏ bớt một nhân vật`); else save.team.push(id); store(); net?.refresh(meCard()); lobby(); if ($('#dialog[open] .ct')) info(id); }
   else if ('create' in D) connect(); else if ('leave' in D) leave(); else if ('invite' in D) invite(); else if ('resume' in D) resume(); else if ('forget' in D) { dropMatch(); lobby(); }
@@ -448,7 +471,7 @@ if (TK.bat && !ADMIN) {
   TK.noi({ layLuu: () => save, coThu: n => { if (n !== thu.length) setTimeout(layThu); }, doi: () => { const e = $('#tkluc'); if (e) e.textContent = lucLuu(); }, hetPhien: () => { dangTai = false; kieuCua = 'vao'; if (net) leave(); if (battle) quit(); save = fresh(); thu = []; ghiMay(save); dropMatch(); lobby(); cua('Phiên chơi đã hết, thường là do tài khoản vừa đăng nhập ở máy khác. Hãy đăng nhập lại'); } });
   dangTai = !!TK.dangVao(); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mã số một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); });
 }
-if (loiNhan) toast(loiNhan);
+if (loiNhan) toast(loiNhan); xemTin(0);
 /* ---------- Điện thoại chơi ngang: cầm dọc thì hiện màn che, trận vẫn chạy ---------- */
 batXoay(k => {
   if (!battle) return; battle.keys.clear(); battle.stick = { x: 0, y: 0 };

@@ -15,5 +15,5 @@ async function lay() {
   const cu = doc(NHO), tai = taiBan().then(o => { if (o) try { localStorage.setItem(NHO, JSON.stringify(o)); } catch { /* hết chỗ thì thôi */ } return o; }), o = await Promise.race([tai, new Promise(r => setTimeout(r, cu ? 1500 : 4000))]) || cu; ban = o?.so ?? -1; return o?.ch;
 }
 export const CH = loc(await lay());
-// đang mở game lâu mà có bản chỉnh mới hơn: trả về true để tải lại trang
-let luc = Date.now(); export async function coBanMoi() { if (!W || NHAP || Date.now() - luc < 3e5) return false; luc = Date.now(); const o = await taiBan(); return !!o && o.so !== ban; }
+// số của bản đang chạy trên trang này (-1 là chưa lấy được), js/main.js so với số máy chủ báo để biết có bản mới
+export const banDang = () => ban;
