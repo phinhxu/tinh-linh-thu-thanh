@@ -1,4 +1,5 @@
 // Hiệu ứng chiêu. Mỗi nhân vật có một mục riêng trong CAST (theo số thứ tự).
+import { nguyetNhan, nguyetDa, nguyetCan, nguyetNo, nhatThuc } from './vfx-da-nguyet.js';
 import { tamQuang, thienKhai } from './vfx-hi-vong.js';
 import { khuyetDiem, khuyetLan, quyKhong, songHong } from './vfx-hu-khong.js';
 import { thoiLuan, thoiKhong } from './vfx-thoi-gian.js';
@@ -141,6 +142,9 @@ export class Vfx {
   songThan(o) { songThan(this, o); }
   niuChan(o) { niuChan(this, o); }
   phanXa(o) { phanXa(this, o); }
+  nguyetCan(o) { nguyetCan(this, o); }
+  nguyetNo(o) { nguyetNo(this, o); }
+  nhatThuc(o) { nhatThuc(this, o); }
   thienKhai(o, lay) { thienKhai(this, o, lay); }
   khuyet(o) { khuyetLan(this, o); }
   songHong(o) { songHong(this, o); }
@@ -179,7 +183,7 @@ const CAST = {
   28: (F, a, b, c, r, to, u) => xaKich(F, a, b, u),
   29: (F, a, b, c, r, to, u) => mongAnh(F, a, b, r, u, to[0].y > 3),
   30: (F, a, b, c, r, to, u) => saTien(F, a, b, u, to[0]),
-  31: (F, a, b, c, r) => { F.shoot(a, V(b.x, 5.5, b.z), '#1a0c30', { s: .9, T: .25, end: () => { F.add('ball', '#12071f', .5, () => {}, (m, k) => { m.position.set(b.x, 5.5 * (1 - k * k) + .4, b.z); m.scale.setScalar(1.1 + k * .5); }, .95, () => { F.dome(b, r, '#1a0c30', .8, .75); F.ring(b, r, c, .8); F.spikes(b, r, '#2b1450', 9, 4, .9, .4); F.rise(b, r * .8, c, { n: 10, s: .22, h: 4.5 }); }); F.add('arc', '#cbb8ff', .55, m => m.position.set(b.x, 6.8, b.z), (m, k) => { m.lookAt(F.eye); m.scale.setScalar(1.8); m.material.opacity = 1 - k; }, 1); } }); },
+  31: (F, a, b, c, r, to, u) => nguyetNhan(F, a, b, u, to[0]),
   32: (F, a, b, c, r, to) => { F.add('ball', '#fff3b0', .5, m => m.position.set(a.x, a.y + 3.6, a.z), (m, k) => { m.scale.setScalar(1.1 * hump(Math.min(1, k + .1))); }, 1); const s = V(a.x, a.y + 3.6, a.z); let p = s; to.forEach((t, i) => { const q = p; F.wait(i * .045, () => { F.beam(q, t, c, .5, .35); F.beam(q, t, '#ffffff', .18, .35); F.pillar(t, 1, c, 13, .55, .6); F.ring(t, 1.7, '#fff3b0', .45); F.rise(t, .8, '#fff3b0', { n: 3, s: .16, h: 2.6, T: .6 }); }); p = t; }); },
   33: (F, a, b, c, r, to, u) => kiemSongXa(F, a, b, u.ben || 1),
   34: (F, a, b, c, r) => danhDiaChan(F, a, b, r),
@@ -207,7 +211,7 @@ const ULTFX = {
   23: (F, o) => thienMon(F, o),
   27: (F, o) => giaoHuong(F, o),
   29: (F, o) => acMong(F, o),
-  31: (F, { c, dome, foes }) => { const p = V(c.x, 15, c.z - 4); F.add('ball', '#ffdf9a', 3.4, m => m.position.copy(p), (m, k) => { m.scale.setScalar(4.9 * Math.min(1, k * 6)); m.material.opacity = Math.min(1, (1 - k) * 4); }, 1); F.add('ball', '#07020d', 3.4, () => {}, (m, k) => { m.position.copy(F.eye).sub(p).setLength(5).add(p); m.position.x += 9 * Math.max(0, 1 - k * 3); m.scale.setScalar(4.3 * Math.min(1, k * 6)); m.material.opacity = Math.min(1, (1 - k) * 4); }, 1); F.dome(c, dome, '#12061f', 3.2, .6); F.wait(.7, () => { for (const e of some(foes)) { F.pillar(e, 1.6, '#2b1450', 16, 1.6, .85); F.spikes(e, 2, '#1a0c30', 5, 4, 1.2, .4); F.rise(e, 1.4, '#8a5cff', { n: 4, s: .3, h: 6, T: 1.4 }); } }); },
+  31: (F, { u, W }) => nguyetDa(F, { u, demo: W === 18 }),
   32: (F, { c }) => { const g = V(c.x, 2, c.z), top = V(c.x - 14, 34, c.z - 12); for (const [s, col, o] of [[6.4, '#ff9a1f', .35], [5, '#ffc93d', .7], [3.8, '#fff6c9', 1]]) F.add('ball', col, .95, () => {}, (m, k) => { m.position.lerpVectors(top, g, k * k); m.scale.setScalar(s * Math.min(1, k * 4)); }, o); F.wait(.9, () => { for (const [r, col, t, o] of [[14, '#fff6c9', .7, .9], [18, '#ffb020', 1.1, .6], [22, '#ff6a1f', 1.5, .4]]) F.dome(c, r, col, t, o); F.ring(c, 26, '#fff6c9', 1); F.pillar(c, 8, '#ffe08a', 40, 1.1, .7); F.burst(g, '#ffb020', 30, 14); F.quake?.(1.1); }); },
   33: (F, o) => ultSongXa(F, o),
   34: (F, o) => o.u.level >= 5 ? ultDiaTich(F, o) : ultDiaChan(F, o),
