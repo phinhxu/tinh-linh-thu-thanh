@@ -190,7 +190,7 @@ function autoUlt() {
 }
 const castUlt = id => ask('ult', id);
 setInterval(() => { if (battle && battle.selected && !$('#panel').hidden) cool(); }, 150);
-function cool() { const b = $('#panel .cool'), u = battle.selected; if (!b || !u) return; const t = battle.sim.P[u.o]?.ults[u.id] ?? 0; b.style.setProperty('--k', 1 - t / ULT[u.id].cd); b.lastChild.textContent = t > 0 ? Math.ceil(t) : ''; const go = $('#panel [data-ult]'); if (go) { go.disabled = t > 0; go.firstChild.textContent = t > 0 ? `Còn ${Math.ceil(t)}s` : 'Tung chiêu'; } }
+function cool() { const b = $('#panel .cool'), u = battle.selected; if (!b || !u) return; const t = battle.sim.P[u.o]?.ults[u.id] ?? 0; b.style.setProperty('--k', Math.max(0, 1 - t / (ULT[u.id].cdU?.(u) ?? ULT[u.id].cd))); b.lastChild.textContent = t > 0 ? Math.ceil(t) : ''; const go = $('#panel [data-ult]'); if (go) { go.disabled = t > 0; go.firstChild.textContent = t > 0 ? `Còn ${Math.ceil(t)}s` : 'Tung chiêu'; } }
 function hud() {
   if (!battle) return; const s = battle.sim;
   $('#money').textContent = `${s.money} vàng`; $('#lives').textContent = `${s.lives}/20`; $('#life').style.setProperty('--k', s.lives / 20); $('#wave').textContent = stage.inf ? `Đợt ${s.wave}` : `Đợt ${s.wave}/${stage.waves}`;

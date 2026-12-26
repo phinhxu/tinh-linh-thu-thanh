@@ -28,7 +28,7 @@ export const UNITS = [
   U(5,'Thanh Đằng','SR','single','#5fbf4a',150,25,1.8,8,{air:false,wind:.4},'Mộc Linh Xuyên Kích: gọi dây leo mọc dưới chân quái, phóng gai gỗ vào 1 mục tiêu mặt đất.'),
   U(6,'Lặng Thinh','SSR','line','#a99be0',250,75,1.5,12,{xuyen:2,wind:.7,kieu:'Xuyên 2 mục tiêu'},'Hắc Quang: tụ ma lực trong lòng bàn tay rồi phóng tia đen tím, xuyên tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),
   U(7,'Bách Hoa','SR','support','#ff8fc0',220,0,1,5,{buff:.05,even:true,skill:'Hoa Vũ Chúc Phúc'},'Xoay một vòng thả cánh hoa bay tới đồng đội trong tầm, tăng sát thương: 5% mỗi cấp, cấp 5 là 25%. Không đánh, không có tuyệt chiêu.'),
-  U(8,'Lão Thời Gian','UR','splash','#5f8dff',420,60,2.0,7,{r:3,slow:.5,slowT:2.5},'Bẻ cong thời gian, làm chậm 50% diện rộng.'),
+  U(8,'Lão Thời Gian','UR','splash','#e6bf74',420,60,2.0,10,{r:2.5,wind:.9,don:true,huyDon:true},'Thời Luân: tạo đồng hồ ma thuật trước lòng bàn tay, phóng viên năng lượng thời gian bay cong tới mục tiêu, để lại vòng đồng hồ xoay nhanh rồi vỡ, trúng mọi quái trong vùng nhỏ, cả quái bay.'),
   U(9,'Lực Sĩ','R','splash','#b8794a',110,42,1.6,4,{r:1.4,air:false,wind:.36},'Vung tạ thép tầm gần, lan nhẹ sang quái sát bên, không đánh quái bay.'),
   U(10,'Vụ Ảnh','SR','single','#c3cbd9',170,15,2,9,{wind:.5,dot:5,dotT:4,anMon:true},'Thực Vụ Ăn Mòn: phóng luồng sương quấn lấy 1 mục tiêu, để lại vết ăn mòn tiếp tục gây sát thương.'),
   U(11,'Lôi Quyền','SR','chain','#28c8ff',180,19,1.2,5,{n:4,wind:.32},'Cú đấm điện nện một con rồi lan sang 3 con gần đó.'),

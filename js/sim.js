@@ -161,7 +161,7 @@ export class Sim {
     // nhắm vào chỗ đông quái nhất, riêng Thần Ảnh và Tí Hon nhắm con nhiều máu nhất
     const c = id === 14 || id === 28 ? all.reduce((a, b) => !a || b.hp > a.hp ? b : a, null) : id === 2 || id === 17 ? this.strongest() : all.map(e => [e, all.filter(o => Math.hypot(o.x - e.x, o.z - e.z) < 10).length]).sort((a, b) => b[1] - a[1])[0]?.[0];
     const at = !c ? { x: u.x, z: u.z } : U.don ? this.don(c, U.don.call ? U.don(u) : U.don) : { x: c.x, z: c.z };
-    this.ults[id] = U.cd; this.emit('ult', { u, U, at, uid: c?.uid, foes: all.map(e => ({ x: e.x, z: e.z, fly: e.k.fly })), allies: this.units.map(o => ({ x: o.x, z: o.z, id: o.id })) });
+    this.ults[id] = U.cdU ? U.cdU(u) : U.cd; this.emit('ult', { u, U, at, uid: c?.uid, foes: all.map(e => ({ x: e.x, z: e.z, fly: e.k.fly })), allies: this.units.map(o => ({ x: o.x, z: o.z, id: o.id })) });
     U.run(this, u, u.s.dmg * this.boost(u), all, c, at); return null;
   }
   startWave() {
@@ -216,7 +216,7 @@ export class Sim {
     const e = this.pick(u, list), d = u.d, dmg = u.s.dmg * this.boost(u), ok = o => !o.dead && trung(d, o);
     let to = [{ x: e.x, z: e.z, ...(d.don && this.don(e, d.wind)), fly: e.k.fly, uid: e.uid }];
     if (d.wind && d.kind === 'splash') {   // đòn chậm: vung tay trước, sát thương rơi đúng lúc chạm đất
-      this.after(d.wind, () => { const tam = d.lan ? { x: e.x, z: e.z } : to[0]; for (const o of [...this.enemies]) if (ok(o) && (o === e || Math.hypot(o.x - tam.x, o.z - tam.z) <= d.r)) this.strike(u, o, o === e ? dmg : dmg * (d.lan || 1)); });
+      const huy = u.huy || 0; this.after(d.wind, () => { if (d.huyDon && (u.huy || 0) !== huy) return; const tam = d.lan ? { x: e.x, z: e.z } : to[0]; for (const o of [...this.enemies]) if (ok(o) && (o === e || Math.hypot(o.x - tam.x, o.z - tam.z) <= d.r)) this.strike(u, o, o === e ? dmg : dmg * (d.lan || 1)); });
     } else if (d.kind === 'splash') {
       for (const o of this.enemies) if (ok(o) && Math.hypot(o.x - to[0].x, o.z - to[0].z) <= d.r) this.strike(u, o, dmg);
     } else if (d.phan) {                    // phản xạ: trúng mục tiêu chính, cùng lúc đó chọn các con gần nhất quanh nó, mỗi con chỉ dính một lần
