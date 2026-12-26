@@ -53,7 +53,8 @@ begin
   return n <= toi_da;
 end $$;
 
-create or replace function public.tai_khoan(q jsonb) returns jsonb
+-- luật tài khoản gốc; cửa cho game gọi là public.tai_khoan ở phần 2
+create or replace function rieng.tk_goc(q jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare
   viec text := q->>'viec'; v_id text := lower(trim(coalesce(q->>'id', ''))); v_ma text := coalesce(q->>'ma', ''); v_the text := coalesce(q->>'the', ''); v_luu text := q->>'luu';
@@ -100,11 +101,155 @@ begin
   end if;
   return '{"loi":"viec-la"}';
 end $$;
+/* ================= PHẦN 2: QUẢN TRỊ ================= */
+alter table rieng.tai_khoan add column if not exists cam boolean not null default false, add column if not exists ly_do_cam text not null default '', add column if not exists tom jsonb not null default '{}';
+-- tóm tắt tiến trình để tìm và xếp nhanh, tự tính lại mỗi lần lưu
+create or replace function rieng.tom_tat(s text) returns jsonb language plpgsql immutable set search_path = '' as $$
+declare d jsonb;
+begin
+  d := (s::jsonb->>'d')::jsonb;
+  return jsonb_build_object('ten', left(coalesce(d->>'name', ''), 14), 'ngoc', coalesce((d->>'gems')::numeric, 0), 'unit', (select count(*) from jsonb_object_keys(d->'owned')), 'man', (select count(*) from jsonb_object_keys(d->'cleared')), 'xp', coalesce((d->>'xp')::numeric, 0));
+exception when others then return '{}'; end $$;
+create or replace function rieng.dat_tom() returns trigger language plpgsql set search_path = '' as $$ begin new.tom := rieng.tom_tat(new.luu); return new; end $$;
+drop trigger if exists dat_tom on rieng.tai_khoan;
+create trigger dat_tom before insert or update of luu on rieng.tai_khoan for each row execute function rieng.dat_tom();
+update rieng.tai_khoan set luu = luu where tom = '{}';
+
+-- người quản trị: chu (toàn quyền), van_hanh (quà, khóa, khôi phục), ho_tro (xem, đặt lại mã số)
+create table if not exists rieng.quan_tri (
+  uid uuid primary key references auth.users(id) on delete cascade,
+  email text not null, vai_tro text not null check (vai_tro in ('chu', 'van_hanh', 'ho_tro')), luc_tao timestamptz not null default now()
+);
+create table if not exists rieng.thu (
+  so bigint generated always as identity primary key,
+  ma uuid not null unique,                            -- mã chống gửi trùng khi bấm hai lần hoặc mạng chập chờn
+  tieu_de text not null, noi_dung text not null default '', qua jsonb not null, tat_ca boolean not null, luc timestamptz not null default now(), het timestamptz not null,
+  email text not null, ly_do text not null, thu_hoi boolean not null default false
+);
+create table if not exists rieng.thu_toi (thu bigint references rieng.thu(so) on delete cascade, id text references rieng.tai_khoan(id) on delete cascade, luc_nhan timestamptz, primary key (thu, id));
+create index if not exists thu_toi_cho on rieng.thu_toi (id) where luc_nhan is null;
+create table if not exists rieng.nhat_ky (so bigint generated always as identity primary key, luc timestamptz not null default now(), email text not null, viec text not null, id text, ly_do text not null default '', chi_tiet jsonb not null default '{}');
+create index if not exists nhat_ky_id on rieng.nhat_ky (id, so desc);
+alter table rieng.quan_tri enable row level security;
+alter table rieng.thu enable row level security;
+alter table rieng.thu_toi enable row level security;
+alter table rieng.nhat_ky enable row level security;
+
+-- cửa duy nhất cho game: luật tài khoản, cộng khóa tài khoản và hộp thư. Quà chỉ được đánh dấu đã nhận khi bản lưu có quà đó về tới máy chủ, nên không mất quà và không nhận hai lần
+create or replace function public.tai_khoan(q jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare r jsonb; viec text := q->>'viec'; v_id text := lower(trim(coalesce(q->>'id', ''))); o rieng.tai_khoan; da bigint[];
+begin
+  if viec = 'thu' then
+    if coalesce(q->>'the', '') = '' or not exists (select 1 from rieng.tai_khoan where id = v_id and the = rieng.bam_the(q->>'the')) then return '{"loi":"het-phien"}'; end if;
+    return jsonb_build_object('ok', true, 'ds', coalesce((select jsonb_agg(jsonb_build_object('so', t.so, 'tieu_de', t.tieu_de, 'noi_dung', t.noi_dung, 'qua', t.qua, 'luc', rieng.ms(t.luc), 'het', rieng.ms(t.het)) order by t.so desc)
+      from rieng.thu_toi g join rieng.thu t on t.so = g.thu where g.id = v_id and g.luc_nhan is null and not t.thu_hoi and t.het > now()), '[]'));
+  end if;
+  r := rieng.tk_goc(q); if r->>'ok' is distinct from 'true' then return r; end if;
+  if viec = 'vao' then
+    select * into o from rieng.tai_khoan where id = v_id;
+    if o.cam then update rieng.tai_khoan set the = '' where id = v_id; return jsonb_build_object('loi', 'cam', 'ly_do', o.ly_do_cam); end if;
+  elsif viec = 'luu' and exists (select 1 from rieng.thu_toi where id = v_id and luc_nhan is null) then
+    begin
+      select array_agg(x::bigint) into da from jsonb_array_elements_text((((q->>'luu')::jsonb->>'d')::jsonb)->'thu') x;
+      update rieng.thu_toi set luc_nhan = now() where id = v_id and luc_nhan is null and thu = any(da);
+    exception when others then null; end;
+  end if;
+  if viec in ('vao', 'tai', 'luu') then r := r || jsonb_build_object('thu', (select count(*) from rieng.thu_toi g join rieng.thu t on t.so = g.thu where g.id = v_id and g.luc_nhan is null and not t.thu_hoi and t.het > now())); end if;
+  return r;
+end $$;
+
+-- cửa duy nhất cho trang quản trị: phải đăng nhập Supabase Auth và có tên trong rieng.quan_tri
+create or replace function public.quan_tri(q jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  toi rieng.quan_tri; viec text := q->>'viec'; v_id text := lower(trim(coalesce(q->>'id', ''))); ly text := left(trim(coalesce(q->>'ly_do', '')), 200);
+  o rieng.tai_khoan; t rieng.thu; b rieng.ban_luu; kq jsonb; ma_moi text; n int; tr int := greatest(0, coalesce((q->>'trang')::int, 0)); tim text := lower(trim(coalesce(q->>'tim', '')));
+  v_qua jsonb; ngoc int; ids text[]; tc boolean; ngay int;
+  TRAN_MOT constant int := 20000;    -- ngọc tối đa trong một thư gửi riêng
+  TRAN_TAT constant int := 2000;     -- ngọc tối đa trong một thư gửi tất cả
+  LAN_TAT constant int := 3;         -- số thư gửi tất cả trong 24 giờ
+begin
+  select * into toi from rieng.quan_tri where uid = auth.uid(); if not found then return '{"loi":"khong-quyen"}'; end if;
+  if viec = 'toi' then return jsonb_build_object('ok', true, 'email', toi.email, 'vai_tro', toi.vai_tro, 'tran_mot', TRAN_MOT, 'tran_tat', TRAN_TAT); end if;
+  if toi.vai_tro = 'ho_tro' and viec not in ('tong', 'ds', 'xem', 'doi_ma', 'thu_ds', 'nhat_ky') or viec = 'sao_luu' and toi.vai_tro <> 'chu' then return '{"loi":"khong-quyen"}'; end if;
+  if viec in ('doi_ma', 'khoa', 'mo_khoa', 'khoi_phuc', 'gui', 'thu_hoi') and length(ly) < 3 then return '{"loi":"thieu-ly-do"}'; end if;
+
+  if viec = 'tong' then
+    return (select jsonb_build_object('ok', true, 'tong', count(*), 'moi', count(*) filter (where luc_tao > now() - interval '24 hours'), 'ngay', count(*) filter (where luc_luu > now() - interval '24 hours'), 'tuan', count(*) filter (where luc_luu > now() - interval '7 days'), 'cam', count(*) filter (where cam)) from rieng.tai_khoan);
+  elsif viec = 'ds' then
+    return jsonb_build_object('ok', true,
+      'tong', (select count(*) from rieng.tai_khoan where (tim = '' or position(tim in id) > 0 or position(tim in lower(tom->>'ten')) > 0) and (not coalesce((q->>'cam')::boolean, false) or cam)),
+      'ds', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'tom', x.tom, 'cam', x.cam, 'tao', rieng.ms(x.luc_tao), 'choi', rieng.ms(x.luc_luu)) order by x.stt) from (
+        select *, row_number() over (order by case when q->>'xep' = 'ngoc' then (tom->>'ngoc')::numeric when q->>'xep' = 'man' then (tom->>'man')::numeric when q->>'xep' = 'tao' then extract(epoch from luc_tao) else extract(epoch from luc_luu) end desc nulls last, id) stt
+        from rieng.tai_khoan where (tim = '' or position(tim in id) > 0 or position(tim in lower(tom->>'ten')) > 0) and (not coalesce((q->>'cam')::boolean, false) or cam) order by stt limit 50 offset tr * 50) x), '[]'));
+  elsif viec = 'nhat_ky' then
+    return jsonb_build_object('ok', true, 'ds', coalesce((select jsonb_agg(jsonb_build_object('luc', rieng.ms(x.luc), 'email', x.email, 'viec', x.viec, 'id', x.id, 'ly_do', x.ly_do, 'chi_tiet', x.chi_tiet) order by x.so desc) from (select * from rieng.nhat_ky where v_id = '' or id = v_id order by so desc limit 50 offset tr * 50) x), '[]'));
+  elsif viec = 'thu_ds' then
+    return jsonb_build_object('ok', true, 'ds', coalesce((select jsonb_agg(jsonb_build_object('so', x.so, 'tieu_de', x.tieu_de, 'noi_dung', x.noi_dung, 'qua', x.qua, 'tat_ca', x.tat_ca, 'luc', rieng.ms(x.luc), 'het', rieng.ms(x.het), 'email', x.email, 'ly_do', x.ly_do, 'thu_hoi', x.thu_hoi,
+      'toi', (select count(*) from rieng.thu_toi g where g.thu = x.so), 'nhan', (select count(*) from rieng.thu_toi g where g.thu = x.so and g.luc_nhan is not null), 'ai', (select jsonb_agg(y.id) from (select g.id from rieng.thu_toi g where g.thu = x.so and not x.tat_ca order by g.id limit 5) y)) order by x.so desc) from (select * from rieng.thu order by so desc limit 50 offset tr * 50) x), '[]'));
+  elsif viec = 'thu_hoi' then
+    update rieng.thu set thu_hoi = true where so = (q->>'so')::bigint and not thu_hoi returning * into t; if not found then return '{"loi":"khong-co"}'; end if;
+    insert into rieng.nhat_ky (email, viec, ly_do, chi_tiet) values (toi.email, viec, ly, jsonb_build_object('so', t.so, 'tieu_de', t.tieu_de)); return '{"ok":true}';
+  elsif viec = 'gui' then
+    if exists (select 1 from rieng.thu where thu.ma = (q->>'ma')::uuid) then return '{"ok":true,"da_gui":true}'; end if;
+    tc := coalesce((q->>'tat_ca')::boolean, false); v_qua := q->'qua'; ngoc := coalesce((v_qua->>'ngoc')::int, 0); ngay := least(90, greatest(1, coalesce((q->>'ngay')::int, 30)));
+    if length(trim(coalesce(q->>'tieu_de', ''))) < 2 then return '{"loi":"thieu-tieu-de"}'; end if;
+    if ngoc < 0 or ngoc > (case when tc then TRAN_TAT else TRAN_MOT end) then return '{"loi":"qua-tran"}'; end if;
+    if exists (select 1 from jsonb_each_text(coalesce(v_qua->'manh', '{}')) where key !~ '^[0-9]{1,2}$' or value !~ '^[0-9]{1,3}$' or value::int = 0) or exists (select 1 from jsonb_each_text(coalesce(v_qua->'unit', '{}')) where key !~ '^[0-9]{1,2}$' or value !~ '^[1-9]$') then return '{"loi":"qua-sai"}'; end if;
+    v_qua := jsonb_build_object('ngoc', ngoc, 'manh', coalesce(v_qua->'manh', '{}'), 'unit', coalesce(v_qua->'unit', '{}'));
+    if ngoc = 0 and v_qua->'manh' = '{}' and v_qua->'unit' = '{}' then return '{"loi":"qua-trong"}'; end if;
+    if tc then
+      perform pg_advisory_xact_lock(771); if (select count(*) from rieng.thu where tat_ca and luc > now() - interval '24 hours') >= LAN_TAT then return '{"loi":"het-luot-tat-ca"}'; end if;
+      select array_agg(id) into ids from rieng.tai_khoan;
+    else
+      select array_agg(distinct lower(trim(x))) into ids from jsonb_array_elements_text(coalesce(q->'toi', '[]')) x where trim(x) <> '';
+      if coalesce(cardinality(ids), 0) not between 1 and 200 then return '{"loi":"thieu-nguoi-nhan"}'; end if;
+      select jsonb_agg(x) into kq from unnest(ids) x where not exists (select 1 from rieng.tai_khoan where id = x); if kq is not null then return jsonb_build_object('loi', 'id-khong-co', 'ds', kq); end if;
+    end if;
+    insert into rieng.thu (ma, tieu_de, noi_dung, qua, tat_ca, het, email, ly_do) values ((q->>'ma')::uuid, left(trim(q->>'tieu_de'), 60), left(trim(coalesce(q->>'noi_dung', '')), 500), v_qua, tc, now() + ngay * interval '1 day', toi.email, ly) on conflict (ma) do nothing returning * into t;
+    if not found then return '{"ok":true,"da_gui":true}'; end if;
+    insert into rieng.thu_toi (thu, id) select t.so, unnest(ids); get diagnostics n = row_count;
+    insert into rieng.nhat_ky (email, viec, id, ly_do, chi_tiet) values (toi.email, viec, case when not tc and n = 1 then ids[1] end, ly, jsonb_build_object('so', t.so, 'tieu_de', t.tieu_de, 'qua', t.qua, 'tat_ca', tc, 'toi', n));
+    return jsonb_build_object('ok', true, 'toi', n);
+  elsif viec = 'sao_luu' then
+    if tr = 0 then insert into rieng.nhat_ky (email, viec) values (toi.email, viec); end if;
+    return jsonb_build_object('ok', true, 'ds', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'luu', x.luu, 'luc_tao', x.luc_tao, 'luc_luu', x.luc_luu, 'cam', x.cam) order by x.id) from (select * from rieng.tai_khoan order by id limit 200 offset tr * 200) x), '[]'));
+  end if;
+
+  -- các việc trên một người chơi
+  select * into o from rieng.tai_khoan where id = v_id for update; if not found then return '{"loi":"khong-co"}'; end if;
+  if viec = 'xem' then
+    return jsonb_build_object('ok', true, 'id', o.id, 'luu', o.luu, 'cam', o.cam, 'ly_do_cam', o.ly_do_cam, 'tao', rieng.ms(o.luc_tao), 'choi', rieng.ms(o.luc_luu), 'vao', rieng.ms(o.luc_vao), 'dang_vao', o.the <> '', 'khoa_toi', case when o.khoa_toi > now() then rieng.ms(o.khoa_toi) end,
+      'ban', coalesce((select jsonb_agg(jsonb_build_object('so', x.so, 'luc', rieng.ms(x.luc), 'tom', rieng.tom_tat(x.luu)) order by x.so desc) from rieng.ban_luu x where x.id = v_id), '[]'),
+      'thu', coalesce((select jsonb_agg(jsonb_build_object('so', x.so, 'tieu_de', x.tieu_de, 'qua', x.qua, 'luc', rieng.ms(x.luc), 'nhan', rieng.ms(x.luc_nhan), 'thu_hoi', x.thu_hoi, 'het', rieng.ms(x.het)) order by x.so desc) from (select u.*, g.luc_nhan from rieng.thu_toi g join rieng.thu u on u.so = g.thu where g.id = v_id order by u.so desc limit 20) x), '[]'));
+  elsif viec = 'doi_ma' then
+    ma_moi := lpad(((('x' || encode(extensions.gen_random_bytes(4), 'hex'))::bit(32)::bigint) % 100000000)::text, 8, '0');
+    update rieng.tai_khoan set ma = extensions.crypt(ma_moi, extensions.gen_salt('bf', 10)), the = '', so_lan_sai = 0, khoa_toi = null where id = v_id;
+    insert into rieng.nhat_ky (email, viec, id, ly_do) values (toi.email, viec, v_id, ly); return jsonb_build_object('ok', true, 'ma', ma_moi);
+  elsif viec in ('khoa', 'mo_khoa') then
+    update rieng.tai_khoan set cam = viec = 'khoa', ly_do_cam = case when viec = 'khoa' then ly else '' end, the = case when viec = 'khoa' then '' else the end where id = v_id;
+    insert into rieng.nhat_ky (email, viec, id, ly_do) values (toi.email, viec, v_id, ly); return '{"ok":true}';
+  elsif viec = 'khoi_phuc' then
+    select * into b from rieng.ban_luu where so = (q->>'so')::bigint and id = v_id; if not found then return '{"loi":"khong-co"}'; end if;
+    insert into rieng.ban_luu (id, luu) values (v_id, o.luu);      -- giữ lại bản hiện tại phòng khi khôi phục nhầm
+    update rieng.tai_khoan set luu = b.luu, luc_luu = now(), the = '' where id = v_id;
+    begin update rieng.thu_toi g set luc_nhan = null where g.id = v_id and g.luc_nhan is not null and not coalesce(((b.luu::jsonb->>'d')::jsonb->'thu') @> to_jsonb(g.thu), false); exception when others then null; end;      -- quà đã nhận mà bản cũ chưa có thì cho nhận lại
+    insert into rieng.nhat_ky (email, viec, id, ly_do, chi_tiet) values (toi.email, viec, v_id, ly, jsonb_build_object('ban_luc', rieng.ms(b.luc), 'truoc', o.tom, 'sau', rieng.tom_tat(b.luu))); return '{"ok":true}';
+  end if;
+  return '{"loi":"viec-la"}';
+end $$;
+
+revoke all on all tables in schema rieng from public, anon, authenticated;
 revoke all on all functions in schema rieng from public, anon, authenticated;
-revoke all on function public.tai_khoan(jsonb) from public;
+revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb) from public, anon, authenticated;
 grant execute on function public.tai_khoan(jsonb) to anon, authenticated;
+grant execute on function public.quan_tri(jsonb) to authenticated;
 
 -- Người chơi quên mã số: chép riêng dòng dưới ra một ô mới, bỏ hai gạch đầu dòng, thay ID và mã mới (6 tới 12 số) rồi chạy.
 -- update rieng.tai_khoan set ma = extensions.crypt('123456', extensions.gen_salt('bf', 10)), the = '', so_lan_sai = 0, khoa_toi = null where id = 'id_nguoi_choi';
+
+-- Thêm người quản trị: tạo người dùng ở Authentication, Users, Add user, rồi chạy dòng dưới với email đó. Vai trò: chu, van_hanh, ho_tro.
+-- insert into rieng.quan_tri (uid, email, vai_tro) select id, email, 'chu' from auth.users where email = 'email_quan_tri';
 
 notify pgrst, 'reload schema';

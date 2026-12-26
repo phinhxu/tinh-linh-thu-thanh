@@ -1,7 +1,7 @@
 // Tài khoản: ID và mã số, tiến trình lưu theo ID trên Supabase (mã máy chủ: may-chu/supabase.sql). Địa chỉ là MAY_CHU trong js/cau-hinh.js.
 import { MAY_CHU, MAY_CHU_CU } from './cau-hinh.js';
 import { dong, moGoi } from './luu.js';
-const KHOA = 'tinh-linh-thu-thanh-tk', CU = 'tinh-linh-thu-thanh-truoc-khi-vao'; let tk = null, hen = 0, dangGui = null, tre = 4000, hetPhien = () => {}, doi = () => {}, layLuu = null;
+const KHOA = 'tinh-linh-thu-thanh-tk', CU = 'tinh-linh-thu-thanh-truoc-khi-vao'; let tk = null, hen = 0, dangGui = null, tre = 4000, hetPhien = () => {}, doi = () => {}, coThu = () => {}, layLuu = null;
 const SB = !!MAY_CHU.url, VER = SB ? 2 : 1; export const bat = SB || !!MAY_CHU_CU; try { tk = JSON.parse(localStorage.getItem(KHOA)); } catch { /* chưa có */ } if (!tk?.id || !tk.the) tk = null;
 // tài khoản đang đăng nhập ở máy chủ cũ: hỏi lại mã số một lần để chuyển sang máy chủ mới, tiến trình trên máy giữ nguyên
 let chuyen = SB && tk && tk.v !== 2 ? tk.id : ''; if (chuyen) tk = null; export const canChuyen = () => chuyen;
@@ -10,9 +10,9 @@ export const dangVao = () => tk; const giu = () => { try { tk ? localStorage.set
 export const LOI = { 'trung-id': 'ID này đã có người dùng, hãy chọn ID khác', 'id-sai': 'ID dài 3 tới 16 ký tự, chỉ gồm chữ không dấu, số và dấu _', 'ma-sai-dang': 'Mã số dài 6 tới 12 chữ số', sai: 'Sai ID hoặc mã số', ban: 'Máy chủ đang bận, hãy thử lại sau ít phút', mang: 'Không kết nối được, hãy kiểm tra mạng rồi thử lại' };
 async function goi(viec, d, o = {}, cu = !SB) {
   const c = new AbortController(), h = setTimeout(() => c.abort(), 25000);
-  try { const q = { viec, ...d }, r = await (cu ? fetch(MAY_CHU_CU, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q), signal: c.signal, ...o }) : fetch(`${MAY_CHU.url.replace(/\/+$/, '')}/rest/v1/rpc/tai_khoan`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MAY_CHU.khoa }, body: JSON.stringify({ q }), signal: c.signal, ...o })); return await r.json(); } catch { return { loi: 'mang' }; } finally { clearTimeout(h); }
+  try { const q = { viec, ...d }, r = await (cu ? fetch(MAY_CHU_CU, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q), signal: c.signal, ...o }) : fetch(`${MAY_CHU.url.replace(/\/+$/, '')}/rest/v1/rpc/tai_khoan`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MAY_CHU.khoa }, body: JSON.stringify({ q }), signal: c.signal, ...o })), k = await r.json(); if (typeof k?.thu === 'number') coThu(k.thu); return k; } catch { return { loi: 'mang' }; } finally { clearTimeout(h); }
 }
-const loiChu = r => r.loi === 'khoa' ? `Sai quá nhiều lần, thử lại sau ${r.phut} phút` : LOI[r.loi] || 'Có lỗi ở máy chủ, hãy thử lại';
+const loiChu = r => r.loi === 'cam' ? `Tài khoản đang bị khóa. Lý do: ${r.ly_do}` : r.loi === 'khoa' ? `Sai quá nhiều lần, thử lại sau ${r.phut} phút` : LOI[r.loi] || 'Có lỗi ở máy chủ, hãy thử lại';
 export const chuanId = t => t.trim().toLowerCase(), idDung = t => /^[a-z0-9_]{3,16}$/.test(t), maDung = t => /^\d{6,12}$/.test(t);
 // tạo tài khoản: tiến trình đang có trên máy đi theo tài khoản mới
 export async function tao(id, ma, save) { const r = await goi('tao', { id, ma, luu: dong(save) }); if (!r.ok) return { loi: loiChu(r) }; tk = { id: r.id, the: r.the, luc: r.luc, no: 0, v: VER }; chuyen = ''; giu(); return { ok: 1 }; }
@@ -31,7 +31,9 @@ export async function moLai(lanh) {
   const r = await Promise.race([goi('tai', tk), new Promise(r => setTimeout(() => r({ loi: 'mang' }), 9000))]); if (r.loi === 'het-phien') { xong(); thoat(); return null; } if (!r.ok) { if (lanh) xong(); else return moLai(lanh); return null; }
   const s = moGoi(r.luu); if (s) { tk.luc = r.luc; tk.no = 0; giu(); } xong(); return s;
 }
-export function noi(o) { hetPhien = o.hetPhien; doi = o.doi; layLuu = o.layLuu; }
+export function noi(o) { hetPhien = o.hetPhien; doi = o.doi; layLuu = o.layLuu; coThu = o.coThu; }
+// thư quà đang chờ nhận. Máy chủ chỉ đánh dấu đã nhận khi bản lưu có số thư đó về tới nơi
+export const thu = () => tk && SB ? goi('thu', tk) : Promise.resolve({ loi: 'mang' });
 const thoat = () => { try { localStorage.setItem(CU, dong(layLuu())); } catch { /* hết chỗ thì bỏ qua */ } tk = null; clearTimeout(hen); giu(); hetPhien(); };
 export function canLuu() { if (!tk || cho) return; if (!tk.no) { tk.no = 1; giu(); } clearTimeout(hen); hen = setTimeout(gui, tre); }
 export async function gui() {

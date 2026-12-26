@@ -13,9 +13,18 @@ Khóa **secret** và **service_role** mở được toàn bộ dữ liệu: khô
 
 Không phải làm gì. Người chơi nhập ID và mã số như cũ, game tự hỏi máy chủ cũ rồi mang tiến trình sang. Giữ bản triển khai Apps Script chạy tới khi mọi người đã đăng nhập lại, sau đó xóa địa chỉ ở dòng `MAY_CHU_CU`.
 
+## Trang quản trị
+
+Địa chỉ: `/quan-tri/` ngay sau địa chỉ game. Thêm người quản trị:
+
+1. Supabase, **Authentication**, **Users**, **Add user**, **Create new user**. Nhập email, mật khẩu mạnh, đánh dấu **Auto Confirm User**.
+2. SQL Editor: chạy dòng cuối của `supabase.sql` với email đó. Vai trò: `chu` toàn quyền, `van_hanh` gửi quà, khóa, khôi phục, `ho_tro` chỉ xem và đặt lại mã số.
+
+Mức trần quà nằm ở ba dòng `TRAN_MOT`, `TRAN_TAT`, `LAN_TAT` trong `supabase.sql`.
+
 ## Việc hay gặp
 
-- Người chơi quên mã số: xem dòng cuối của `supabase.sql`.
+- Người chơi quên mã số: trang quản trị, mở hồ sơ, **Đặt lại mã số**.
 - Xem người chơi: **Table Editor**, chọn schema `rieng`, bảng `tai_khoan`.
 - Khôi phục bản lưu cũ: bảng `rieng.ban_luu` giữ 10 bản gần nhất của mỗi người, cách nhau ít nhất 6 giờ.
 - Gói miễn phí tự tạm dừng dự án sau 7 ngày ít hoạt động: vào trang Supabase bấm **Resume project**.
