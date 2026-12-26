@@ -1,4 +1,5 @@
 // Hiệu ứng chiêu. Mỗi nhân vật có một mục riêng trong CAST (theo số thứ tự).
+import { tamQuang, thienKhai } from './vfx-hi-vong.js';
 import { khuyetDiem, khuyetLan, quyKhong, songHong } from './vfx-hu-khong.js';
 import { thoiLuan, thoiKhong } from './vfx-thoi-gian.js';
 import { phienBai, troChoi } from './vfx-xoa-so.js';
@@ -140,6 +141,7 @@ export class Vfx {
   songThan(o) { songThan(this, o); }
   niuChan(o) { niuChan(this, o); }
   phanXa(o) { phanXa(this, o); }
+  thienKhai(o, lay) { thienKhai(this, o, lay); }
   khuyet(o) { khuyetLan(this, o); }
   songHong(o) { songHong(this, o); }
   nguGat(o) { nguGat(this, o); }
@@ -182,6 +184,7 @@ const CAST = {
   33: (F, a, b, c, r, to, u) => kiemSongXa(F, a, b, u.ben || 1),
   34: (F, a, b, c, r) => danhDiaChan(F, a, b, r),
   35: (F, a, b, c, r, to, u) => khuyetDiem(F, a, b, u, to[0]),
+  36: (F, a, b, c, r, to, u) => tamQuang(F, a, b, u, to[0]),
 };
 const AURA = {
   7: () => {}, // HoaChuc trong vfx-bach-hoa.js
@@ -190,11 +193,11 @@ const AURA = {
     F.wait(1.6, () => { F.add('ball', '#fff3b8', .35, m => m.position.set(p.x, 5.2, p.z), (m, k) => { m.scale.setScalar(.3 + k * .9); m.material.opacity = 1 - k; }); F.rise(V(p.x, 0, p.z), .8, '#ffc22e', { n: 4, geo: 'hex', s: .4, h: 5.6, T: .7, spin: 9 }); }); },
   16: () => {}, // khucNhac trong vfx-huyen-am.js
   21: () => {}, // tiecNgot trong vfx-flan.js, battle.js gọi đầu mỗi đợt quái
-  36: (F, p, c) => F.rise(p, 2.2, '#ffd3e4', { n: 9, s: .13, h: 3.2, T: 1.3, spin: 2 }),
 };
 // Tuyệt chiêu: o = { a: vị trí tung chiêu, c: tâm, foes, allies, W: nửa chiều rộng sân, dome: bán kính phủ sân }
 const some = l => l.slice(0, 14);
 const ULTFX = {
+  36: () => {}, // vẽ trong thienKhai, gọi khi biết đồng minh nào được chọn
   2: (F, o) => ultThanAnh(F, o),
   3: (F, o) => haiUyen(F, o),
   6: (F, o) => vanThu(F, o),

@@ -70,11 +70,11 @@ export class Sim {
     const o = { l: this.lives, w: this.wave, a: +this.active, v: this.over, i: this.uid, k: this.kills, g: this.pool, h: this.heads, P: this.P,
       u: this.units.map(u => [u.uid, u.id, u.x, u.z, u.level, r2(u.t), u.spent, u.target, Math.round(u.dealt), u.o, r2(u.frenzy || 0), r2(Math.max(0, u.vkT || 0)), u.vkH || 0, u.vkD || 0]),
       e: this.enemies.filter(e => !e.dead).map(e => [e.uid, e.type, r2(e.hp), r2(e.max), r2(e.d), r2(e.slow), r2(Math.max(0, e.slowT)), r2(Math.max(0, e.stunT)), r2(e.healT), e.shield, r2(e.immune || 0), r2(e.pushCd || 0), [...e.dots].map(([k, q]) => [k, r2(q.dps), r2(q.t), q.u?.uid || 0])]) };
-    if (this.capSS) { o.c = this.capSS; o.cs = r2(Math.max(0, this.ssHoi || 0)); } if (full) { o.q = this.queue; o.t = this.wait; } return o;
+    if (this.capSS) { o.c = this.capSS; o.cs = r2(Math.max(0, this.ssHoi || 0)); o.ct = r2(Math.max(0, this.ssHoi2 || 0)); } if (full) { o.q = this.queue; o.t = this.wait; } return o;
   }
   load(o) {
     const U = new Map(this.units.map(u => [u.uid, u])), E = this.known ||= new Map(); for (const e of this.enemies) E.set(e.uid, e);
-    Object.assign(this, { lives: o.l, wave: o.w, active: !!o.a, over: o.v, uid: o.i, kills: o.k, pool: o.g, heads: o.h, P: o.P, capSS: o.c || null, ssHoi: o.cs || 0 }); if (o.q) { this.queue = o.q; this.wait = o.t; } if (!this.P[this.me]) this.join(this.me);
+    Object.assign(this, { lives: o.l, wave: o.w, active: !!o.a, over: o.v, uid: o.i, kills: o.k, pool: o.g, heads: o.h, P: o.P, capSS: o.c || null, ssHoi: o.cs || 0, ssHoi2: o.ct || 0 }); if (o.q) { this.queue = o.q; this.wait = o.t; } if (!this.P[this.me]) this.join(this.me);
     this.units = o.u.map(q => q.map((v, i) => i === 7 || i === 9 ? String(v) : +v)).filter(q => byId[q[1]]).map(([uid, id, x, z, level, t, spent, target, dealt, own, frenzy, vkT = 0, vkH = 0, vkD = 0]) => Object.assign(U.get(uid) || {}, { uid, id, d: byId[id], x, z, level, t, spent, target, dealt, o: own, frenzy, vkT, vkH, vkD }));
     this.refresh(); const byUid = new Map(this.units.map(u => [u.uid, u]));
     this.enemies = o.e.filter(q => this.stage.foes[q[1]]).map(([uid, type, hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd, dots]) => { const e = Object.assign(E.get(uid) || { uid, type, k: this.stage.foes[type] }, { hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd }, this.path.at(d)); e.dots = new Map(dots.map(([k, dps, t, u]) => [k, { dps, t, u: byUid.get(u) }])); E.set(uid, e); return e; });
@@ -83,7 +83,7 @@ export class Sim {
   // Song Sinh Nguyên Thủy: cả trận chỉ một cặp Hư Không, Hi Vọng được công nhận (cặp đầu tiên đủ điều kiện), ghi trong capSS và không bao giờ đổi. Trả về cặp đang cộng hưởng hoặc null
   duSong(A, B) { return A && B && A.level >= SONG_SINH.cap && B.level >= SONG_SINH.cap && Math.hypot(A.x - B.x, A.z - B.z) <= SONG_SINH.xa; }
   capSong() { if (!this.capSS) return null; const A = this.units.find(u => u.uid === this.capSS[0]), B = this.units.find(u => u.uid === this.capSS[1]); return this.duSong(A, B) ? { A, B, c5: A.level >= 5 && B.level >= 5 } : null; }
-  tinhSong(dt) { if (this.ssHoi > 0) this.ssHoi -= dt; if (this.capSS) return; const L = this.units.filter(u => u.id === 35 && u.level >= SONG_SINH.cap); if (!L.length) return; let m = null, g = 1e9; for (const A of L) for (const B of this.units) if (B.id === 36 && this.duSong(A, B)) { const l = Math.hypot(A.x - B.x, A.z - B.z); if (l < g) { g = l; m = [A.uid, B.uid]; } } if (m) { this.capSS = m; this.emit('songSinh', { cap: m }); } }
+  tinhSong(dt) { if (this.ssHoi > 0) this.ssHoi -= dt; if (this.ssHoi2 > 0) this.ssHoi2 -= dt; if (this.capSS) return; const L = this.units.filter(u => u.id === 35 && u.level >= SONG_SINH.cap); if (!L.length) return; let m = null, g = 1e9; for (const A of L) for (const B of this.units) if (B.id === 36 && this.duSong(A, B)) { const l = Math.hypot(A.x - B.x, A.z - B.z); if (l < g) { g = l; m = [A.uid, B.uid]; } } if (m) { this.capSS = m; this.emit('songSinh', { cap: m }); } }
   // máy khách chỉ đoán trước chuyển động, mọi con số do chủ phòng quyết định
   ghost(dt) {
     if (this.over) return; if (this.active) for (const k in this.ults) this.ults[k] = Math.max(0, this.ults[k] - dt);
@@ -165,7 +165,7 @@ export class Sim {
     // nhắm vào chỗ đông quái nhất, riêng Thần Ảnh và Tí Hon nhắm con nhiều máu nhất
     const c = id === 14 || id === 28 ? all.reduce((a, b) => !a || b.hp > a.hp ? b : a, null) : id === 2 || id === 17 ? this.strongest() : all.map(e => [e, all.filter(o => Math.hypot(o.x - e.x, o.z - e.z) < 10).length]).sort((a, b) => b[1] - a[1])[0]?.[0];
     const at = !c ? { x: u.x, z: u.z } : U.don ? this.don(c, U.don.call ? U.don(u) : U.don) : { x: c.x, z: c.z };
-    this.ults[id] = U.cdU ? U.cdU(u) : U.cd; this.emit('ult', { u, U, at, uid: c?.uid, foes: all.map(e => ({ x: e.x, z: e.z, fly: e.k.fly })), allies: this.units.map(o => ({ x: o.x, z: o.z, id: o.id })) });
+    this.ults[id] = U.cdU ? U.cdU(u) : U.cd; (this.my.da ||= {})[id] = 1; this.emit('ult', { u, U, at, uid: c?.uid, foes: all.map(e => ({ x: e.x, z: e.z, fly: e.k.fly })), allies: this.units.map(o => ({ x: o.x, z: o.z, id: o.id })) });
     U.run(this, u, u.s.dmg * this.boost(u), all, c, at); return null;
   }
   startWave() {
