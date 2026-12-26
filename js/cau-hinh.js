@@ -103,5 +103,5 @@ export const TRUNG = {
   ngocDuSao: { R: 10, SR: 20, SSR: 60, UR: 200 },    // trùng khi đã đủ mảnh cho 5 sao
   moiSao: { danh: .12, hoTro: .06 },                 // sức mạnh thêm mỗi sao: nhân vật đánh, nhân vật hỗ trợ hoặc kiếm vàng
 };
-/* ---------- Tài khoản: dán URL ứng dụng web Apps Script vào đây, cách cài ở may-chu/HUONG-DAN.md. Để trống thì game chưa bắt đăng nhập ---------- */
-export const MAY_CHU = '';
+/* ---------- Tài khoản: dán URL ứng dụng web Apps Script vào đây, cách cài ở may-chu/HUONG-DAN.md. Để trống thì game không bắt đăng nhập ---------- */
+export const MAY_CHU = 'https://script.google.com/macros/s/AKfycbzpCdLkhixA2g4rU0acisNzUKpnO-_WKG20pv-Aizfg_5iU_wZ3wn-xtKuaBcuncdpF/exec';
