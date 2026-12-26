@@ -304,15 +304,24 @@ end $$;
 
 /* ================= PHẦN 5: DANH SÁCH PHÒNG ĐANG MỞ ================= */
 -- chỉ có phòng công khai đang chờ, chủ phòng báo lại mỗi 8 giây. Quá 25 giây không báo thì coi như đã đóng. Vào trận là phòng rời khỏi danh sách
-create table if not exists rieng.phong (ma text primary key, id text not null references rieng.tai_khoan(id) on delete cascade, ten text not null, w int not null, n text not null, so int not null, toi int not null default 3, luc timestamptz not null default now());
-alter table rieng.phong enable row level security;
+create table if not exists rieng.phong (ma text primary key, id text not null references rieng.tai_khoan(id) on delete cascade, ten text not null, w int not null, n text not null, so int not null, toi int not null default 3, moi timestamptz, luc timestamptz not null default now());
+-- lần gần nhất mỗi người mời toàn server, để giữ khoảng cách 3 phút. phong.moi: phòng đang mời từ lúc nào, lời mời hiện trong 45 giây
+create table if not exists rieng.loi_moi (id text primary key references rieng.tai_khoan(id) on delete cascade, luc timestamptz not null);
+alter table rieng.phong enable row level security; alter table rieng.loi_moi enable row level security;
 create or replace function public.phong(q jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare viec text := q->>'viec'; v_id text := lower(trim(coalesce(q->>'id', ''))); v_the text := coalesce(q->>'the', ''); v_ma text := coalesce(q->>'ma', ''); v_n text := coalesce(q->>'n', ''); v_w int; v_so int; v_toi int;
+declare viec text := q->>'viec'; v_id text := lower(trim(coalesce(q->>'id', ''))); v_the text := coalesce(q->>'the', ''); v_ma text := coalesce(q->>'ma', ''); v_n text := coalesce(q->>'n', ''); v_w int; v_so int; v_toi int; v_luc timestamptz;
 begin
   if viec = 'ds' then return jsonb_build_object('ok', true, 'ds', coalesce((select jsonb_agg(jsonb_build_object('ma', x.ma, 'ten', x.ten, 'w', x.w, 'n', x.n, 'so', x.so, 'toi', x.toi)) from (select * from rieng.phong where luc > now() - interval '25 seconds' and so < toi order by so desc, luc desc limit 40) x), '[]')); end if;
+  if viec = 'loi_moi' then return jsonb_build_object('ok', true, 'ds', coalesce((select jsonb_agg(jsonb_build_object('ma', x.ma, 'ten', x.ten, 'w', x.w, 'n', x.n, 'so', x.so, 'toi', x.toi, 'moi', rieng.ms(x.moi))) from (select * from rieng.phong where moi > now() - interval '45 seconds' and luc > now() - interval '25 seconds' and so < toi order by moi desc limit 5) x), '[]')); end if;
   if v_the = '' or not exists (select 1 from rieng.tai_khoan where id = v_id and the = rieng.bam_the(v_the) and not cam) then return '{"loi":"het-phien"}'; end if;
   if viec = 'bo' then delete from rieng.phong where ma = v_ma and id = v_id; return '{"ok":true}'; end if;
+  if viec = 'moi' then
+    if not exists (select 1 from rieng.phong where ma = v_ma and id = v_id and so < toi and luc > now() - interval '25 seconds') then return '{"loi":"khong-co"}'; end if;
+    insert into rieng.loi_moi as l (id, luc) values (v_id, now()) on conflict (id) do update set luc = now() where l.luc <= now() - interval '3 minutes' returning luc into v_luc;
+    if v_luc is null then return jsonb_build_object('loi', 'cho', 'con', (select ceil(extract(epoch from luc + interval '3 minutes' - now()))::int from rieng.loi_moi where id = v_id)); end if;
+    update rieng.phong set moi = now() where ma = v_ma; return '{"ok":true,"con":180}';
+  end if;
   if viec <> 'giu' then return '{"loi":"viec-la"}'; end if;
   v_w := (q->>'w')::int; v_so := (q->>'so')::int; v_toi := coalesce((q->>'toi')::int, 3); if v_ma !~ '^[A-Z0-9]{5}$' or v_w is null or v_w not between 0 and 2 or v_n !~ '^([0-9]|inf)$' or v_so is null or v_so not between 1 and 3 or v_toi not between 1 and 3 then return '{"loi":"phong-sai"}'; end if;
   if not rieng.con_han('phong ' || v_id, 1500) then return '{"loi":"ban"}'; end if;

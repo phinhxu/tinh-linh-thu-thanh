@@ -201,7 +201,8 @@ export class Sim {
   }
   // lane: lối vào thứ mấy, qua: quái do trùm gọi ra thì không cho vàng
   spawn(type, d = 0, lane = 0, goi) {
-    const k = this.stage.foes[type], hs = this.stage.goc ? k.boss ? this.stage.trumK(this.wave) : this.stage.hpAt(this.wave) : this.stage.hpAt(this.wave) * (k.boss ? this.stage.bossHp : 1), hp = (this.stage.goc ? Math.round(hs * k.hp) : hs * k.hp) * (1 + .75 * (this.heads - 1));
+    const k = this.stage.foes[type], hs = this.stage.goc ? k.boss ? this.stage.trumK(this.wave) : this.stage.hpAt(this.wave) : this.stage.hpAt(this.wave) * (k.boss ? this.stage.bossHp : 1), hp = (this.stage.goc ? Math.round(hs * k.hp) : hs * k.hp) * (this.stage.inf ? 1 + .75 * (this.heads - 1) : 1);      // chỉ vô tận mới trâu thêm theo số người, đi cảnh giữ nguyên
+   
     const e = { uid: ++this.uid, type, k, hp, max: hp, d, slow: 0, slowT: 0, stunT: 0, healT: 1, shield: k.khien ? Math.round(hp * k.khien) : k.shield || 0, dots: new Map(), ...(lane && this.path2 || this.path).at(d) }; if (lane && this.path2) e.lane = 1; if (goi) e.qua = 1; if (k.to) e.t1 = 1.5; if (k.pha) { e.ph = 1; e.goi = 0; e.hk = k.pha.kn[0].map(q => q.hoi * .5); }
     this.enemies.push(e); this.emit('spawn', { e });
   }

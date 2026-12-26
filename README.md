@@ -30,7 +30,7 @@ Game thủ thành 3D chạy trên trình duyệt (PC và điện thoại), làm 
 2. Để **Công khai** thì ai cũng thấy phòng trong mục **Chơi với bạn**, để **Riêng tư** thì chỉ vào bằng mã hoặc link mời.
 3. Mọi người bấm **Sẵn sàng**, chủ phòng bấm **Bắt đầu**. Vào trận rồi thì phòng khóa, rớt mạng coi như rời trận. Chủ phòng chọn được số người tối đa 1, 2 hoặc 3 và mời người khác ra.
 
-- Mỗi người có đội hình, số sao, vàng và tuyệt chiêu riêng. Thêm mỗi người thì quái trâu thêm 75%.
+- Mỗi người có đội hình, số sao, vàng và tuyệt chiêu riêng. Đi cảnh giữ nguyên độ khó dù đông người, chỉ vô tận mới trâu thêm 75% cho mỗi người.
 - Chủ phòng thoát hoặc rớt mạng: một người khác tự lên thay, trận tiếp tục.
 - Các máy nối thẳng với nhau, dùng máy chủ công cộng miễn phí của PeerJS để tìm nhau. Một số mạng công ty hoặc trường học có thể chặn, khi đó hãy đổi sang 4G.
 
