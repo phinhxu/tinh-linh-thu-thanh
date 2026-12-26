@@ -1,8 +1,8 @@
 // Phụ kiện của avatar theo ảnh mẫu của chủ game. Cánh gắn vào khớp cl, cr sau lưng nên vỗ nhẹ được.
-import { toi } from './avatar-nan.js';
+import { toi, sang } from './avatar-nan.js';
 const tron = (a, b, k) => a + (b - a) * k;
 export const PHU_KIEN = [
-  { ma: 'canh', ten: 'Đôi cánh lông vũ', ve(f) { const C = ['#cfd5f3', '#dde2f8', '#eaedfc', '#f8f9ff'];
+  { ma: 'canh', ten: 'Đôi cánh lông vũ', khung: [1.75, 4, Math.PI - .35], ve(f) { const C = ['#cfd5f3', '#dde2f8', '#eaedfc', '#f8f9ff'];
     // khung xương cánh: gốc lưng, vòng lên khuỷu, tới đỉnh. Mọi tọa độ tính từ gốc cánh, k là bên trái hay phải
     const X = [[0, 0], [.14, .08], [.27, .2], [.31, .44], [.33, .68], [.44, .88]], O = [0, 0, 6], tren = u => { const s = Math.min(X.length - 1.001, u * (X.length - 1)), i = Math.floor(s), g = s - i; return [tron(X[i][0], X[i + 1][0], g), tron(X[i][1], X[i + 1][1], g)]; };
     // đầu mút lông dài nhất, từ sát lưng ra đỉnh cánh
@@ -10,4 +10,19 @@ export const PHU_KIEN = [
     f.hai((k, a) => { const j = k < 0 ? 'cl' : 'cr'; for (const [t, n, dai, w, z, u0] of [[0, 10, 1, .25, 0, .04], [1, 9, .66, .22, -.035, .06], [2, 8, .4, .17, -.06, .1]]) for (let i = 0; i < n; i++) { const g = i / (n - 1), q = g * (M.length - 1), b = Math.min(M.length - 2, Math.floor(q)), T = [tron(M[b][0], M[b + 1][0], q - b), tron(M[b][1], M[b + 1][1], q - b)], [x, y] = tren(tron(u0, .97, g ** .8)), ex = tron(x, T[0], dai), ey = tron(y, T[1], dai), cong = .1 * dai * (1 - g * .4), xa = Math.hypot(ex, ey);
       for (const m of t ? [1, -1] : [0]) f.lon(j, [[k * x, y, -.02 + m * z], [k * (tron(x, ex, .35) + cong * .6), tron(y, ey, .3) + cong * .5, -.05 * xa + m * z], [k * (tron(x, ex, .72) + cong), tron(y, ey, .68) + cong * .3, -.12 * xa + m * z], [k * ex, ey, -.2 * xa + m * z * .5]], w * (t ? 1 : .9 + g * .2), i % 2 ? C[t] : toi(C[t], .97), { day: .16, tam: O, bong: [], dam: .9, dau: .5, nhon: .5, doan: 11 }); }
       f.lon(j, X.map(([x, y], i) => [k * x, y + .02, -.03 - i * .006]), .15, C[3], { day: .75, tam: O, bong: [], dam: .92, dau: .9, nhon: .9, tron: 1, doan: 16 }); f.cau(j, C[3], [k * .02, 0, -.02], .1, .8); f.cau(j, C[3], [k * .45, .89, -.06], .075, .8); }); } },
+  // trượng riêng của game: trục y chạy dọc thân trượng, gốc ở tay trên, đầu trượng phía +y. cam: chỗ hai bàn tay nắm, tính theo thân người
+  { ma: 'truong', ten: 'Trượng Hoa Đào', cam: { la: [-.44, 1.9, .56], ra: [.44, 1.3, .55] }, ve(f) { const j = 'truong', G = '#efe3d2', V = '#d9ab55', V2 = '#f3d48b', N = '#8a5a55', X = '#7fd0c3', H = ['#fff4f6', '#ffd0dd', '#f79dba'], PI = Math.PI;
+    const vong = (y, L) => f.tien(j, L.map(([a, r, c]) => [y + a, r, r, c]), { n: 2, seg: 18 });
+    vong(0, [[-1.8, .034, G], [-1.2, .042, G], [0, .044, G], [.62, .038, G]]); for (let i = 0; i < 2; i++) { const D = []; for (let q = 0; q <= 26; q++) { const a = q / 26 * PI * 5 + i * PI; D.push([Math.cos(a) * .047, .2 + q / 26 * .44, Math.sin(a) * .047]); } f.lon(j, D, .02, i ? V : '#a9cf9a', { day: .8, tron: 1, dau: .8, nhon: .9, doan: 44, tam: [0, .4, 0], bong: [], dam: .85 }); }
+    for (const [y, s] of [[.6, 1], [-1.82, .92]]) vong(y, [[-.07, .044 * s, V], [-.045, .075 * s, V2], [-.02, .05 * s, V], [.02, .05 * s, V], [.045, .082 * s, V2], [.075, .042 * s, V]]);
+    // chuôi: nụ ngọc xanh ôm trong lá vàng
+    vong(-1.9, [[-.25, .001, X], [-.2, .03, X], [-.12, .062, sang(X, .4)], [-.05, .055, X], [0, .03, X]]); for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2, c = Math.cos(a), s = Math.sin(a); f.lon(j, [[c * .035, -1.87, s * .035], [c * .075, -1.95, s * .075], [c * .06, -2.05, s * .06]], .055, V2, { day: .3, doan: 7, tam: [0, -1.95, 0], bong: [] }); }
+    // đầu trượng: vòng cành đào hở, bông lớn ở giữa ôm viên ngọc trai
+    const O = 1.03, R = .33, D = []; for (let q = 0; q <= 20; q++) { const a = -PI / 2 + .1 + q / 20 * PI * 1.62; D.push([Math.cos(a) * R * (1 + q * .004), O + Math.sin(a) * R, 0]); } f.lon(j, D, .078, N, { day: .9, dau: 1, nhon: .6, doan: 30, tam: [0, O, 0], bong: [], dam: .75 }); f.lon(j, [[0, .64, 0], [-.06, .7, 0], [-.22, .8, 0], [-.31, .97, 0]], .05, N, { day: .9, dau: 1, nhon: .4, doan: 10, tam: [0, O, 0], bong: [], dam: .75 });
+    const hoa = (x, y, z, r, k, nh) => { for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 + PI / 2 + k, c = Math.cos(a), s = Math.sin(a); for (const m of [1, -1]) f.lon(j, [[x + c * r * .1, y + s * r * .1, z + m * .012], [x + c * r * .5, y + s * r * .5, z + m * r * .12], [x + c * r, y + s * r, z + m * r * .2]], r * .95, H[i % 2 ? 1 : 0], { day: .14, tron: 1, dau: .3, nhon: .7, doan: 9, tam: [x, y, -m * 9], bong: [.2], dam: .82 }); } for (const m of [1, -1]) nh(m); };
+    hoa(0, O, 0, .235, 0, m => { f.cau(j, V2, [0, O, m * .05], .085, .5); f.cau(j, '#fff8fb', [0, O, m * .085], .06, .9); f.cau(j, '#ffffff', [-.02, O + .025, m * .135], .014, .7); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 - PI / 2; f.cau(j, V, [Math.cos(a) * .1, O + Math.sin(a) * .1, m * .06], .015); } });
+    for (const [a, r, k] of [[-.55, .1, .3], [.35, .085, 1], [1.25, .11, .5], [2.2, .08, 0], [3.15, .095, .8]]) { const x = Math.cos(a) * R * 1.03, y = O + Math.sin(a) * R * 1.03; hoa(x, y, 0, r, k, m => f.cau(j, V2, [x, y, m * .03], .024, .7)); } for (const [a, r] of [[.0, .39], [1.75, .4], [2.7, .41]]) f.cau(j, H[2], [Math.cos(a) * r, O + Math.sin(a) * r, 0], .034);
+    // dải lụa và chuông nhỏ buông theo chiều rơi thật (trượng nghiêng nên lệch về một phía)
+    for (const [x, d, c] of [[-.05, .62, '#fdfbff'], [-.1, .5, X]]) f.lon(j, [[0, .6, .04], [x - .1, .54, .07], [x - .28, .4 - d * .1, .06], [x - .3, .38 - d * .5, .05], [x - .46, .34 - d * .8, .06]], .075, c, { day: .16, tron: 1, dau: .5, nhon: .85, doan: 14, tam: [0, .3, -5], bong: [.55], dam: .85 }); f.cau(j, V2, [-.12, .52, .075], .045); f.cau(j, V, [-.125, .478, .078], .016);
+  } },
 ];

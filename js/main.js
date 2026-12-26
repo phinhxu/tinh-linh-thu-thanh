@@ -77,7 +77,7 @@ const veMat = () => { const h = matAvatar(boDo()), o = $('#mat'); if (o.dataset.
 datVi({ co: () => save.vang, tru: (g, ten) => { if (save.vang < g) return false; save.vang -= g; store(); $('#vang').textContent = save.vang; sfx('coin'); toast(`Đã mua ${ten}`); return true; } });
 khiDoi(() => { veMat(); net?.refresh(meCard()); });
 // đăng nhập xong: lấy avatar của tài khoản, tài khoản chưa có thì mở màn dựng avatar
-async function moAvatar(id) { if (ADMIN || !await moKho(id) || $('#cua') || $('#taoava') || battle) return; luuDo(ngauNhien()); const o = document.createElement('section'); o.id = 'taoava'; document.body.append(o); if ($('#dialog').open) $('#dialog').close(); $('#lobby').inert = true; trangTu(o, true); }
+async function moAvatar(id, lan = 0) { if (ADMIN) return; const moi = await moKho(id); if (moi === null && lan < 5) { setTimeout(() => { if (TK.dangVao()?.id === id) moAvatar(id, lan + 1); }, 4000); return; } if (!moi || $('#cua') || $('#taoava') || battle || net) return; luuDo(ngauNhien()); const o = document.createElement('section'); o.id = 'taoava'; document.body.append(o); if ($('#dialog').open) $('#dialog').close(); $('#lobby').inert = true; trangTu(o, true); }
 const xongAvatar = () => { boSan(); $('#taoava')?.remove(); $('#lobby').inert = false; lobby(); toast('Avatar của bạn đã sẵn sàng. Đổi đồ ở mục Tủ đồ', 3500); };
 const doiHinh = () => `<section class="team"><h2>Đội hình <small>${save.team.length}/${TEAM}</small></h2><div class="slots">${Array.from({ length: TEAM }, (_, i) => save.team[i]
     ? `<button class="unit" data-info="${save.team[i]}" style="${mau(save.team[i])}">${card(save.team[i])}</button>` : `<button class="unit empty" data-tab="units">Thêm</button>`).join('')}</div></section>`;

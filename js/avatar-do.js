@@ -11,7 +11,7 @@ export const giaMon = (n, q) => q.goc || !GIA[n] ? 0 : q.gia ?? GIA[n];
 // ngăn: tên, bảng màu (không có thì món giữ màu gốc), được bỏ trống không, khung chụp ảnh nhỏ [tâm y, chiều cao thấy được, góc xoay]
 export const NGAN = {
   mat: { ten: 'Biểu cảm', mau: MAT, chuMau: 'Màu mắt', khung: [2.77, 1.15, 0] }, toc: { ten: 'Tóc', mau: TOC, chuMau: 'Màu tóc', khung: [2.5, 2.35, -.4] },
-  do: { ten: 'Đồ', khung: [1.2, 2.75, -.35] }, phukien: { ten: 'Phụ kiện', trong: 1, khung: [1.75, 4, Math.PI - .35] },
+  do: { ten: 'Đồ', khung: [1.2, 2.75, -.35] }, phukien: { ten: 'Phụ kiện', trong: 1, khung: [1.7, 4, -.3] },
 };
 export const DO = {
   mat: [

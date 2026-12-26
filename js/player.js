@@ -35,6 +35,6 @@ export class Player {
     this.phase += dt * (3 + this.move * .75); const w = Math.min(1, this.move / 9), s = Math.sin(this.phase) * w * (run ? 1.05 : .75), air = !this.ground;
     this.legs[0].rotation.x = air ? .5 : s; this.legs[1].rotation.x = air ? -.5 : -s; this.arms[0].rotation.x = air ? -2.4 : -s; this.arms[1].rotation.x = air ? -2.4 : s;
     this.arms[0].rotation.z = -.06; this.arms[1].rotation.z = .06; this.body.position.y = air ? 0 : Math.abs(Math.cos(this.phase)) * .1 * w + Math.sin(performance.now() / 500) * .015; this.body.rotation.x = w * (run ? .16 : .06);
-    this.lung.rotation.x = .1 + w * .85 + Math.sin(this.phase * 1.7) * .1; this.duoi.rotation.x = .04 + w * .5 + Math.sin(this.phase * 1.7 + .6) * .07; this.vo = (this.vo || 0) + dt * (1 + (air ? 1 : w) * 1.8); voCanh(this.J, this.vo, air ? 1 : w * .5); this.place();
+    this.lung.rotation.x = .1 + w * .85 + Math.sin(this.phase * 1.7) * .1; this.duoi.rotation.x = .04 + w * .5 + Math.sin(this.phase * 1.7 + .6) * .07; if (this.J.cam) for (const a of this.arms) a.rotation.set(0, 0, 0); this.vo = (this.vo || 0) + dt * (1 + (air ? 1 : w) * 1.8); voCanh(this.J, this.vo, air ? 1 : w * .5); this.place();
   }
 }

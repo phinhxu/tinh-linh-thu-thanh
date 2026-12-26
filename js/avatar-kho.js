@@ -15,7 +15,7 @@ const day = () => { clearTimeout(hen); hen = 0; if (kho && dangVao()?.id === id)
 // gọi sau khi đăng nhập xong. Trả về true nếu tài khoản này chưa dựng avatar lần nào
 export async function moKho(ai) {
   if (hen) day(); id = ai || ''; kho = docMay(); if (kho) doi(); const cua = id, r = await goi('lay'); if (cua !== id) return false; const s = sach(r?.do);
-  if (s && (!kho || s.luc >= kho.luc)) { kho = s; ghiMay(); doi(); } else if (kho && r?.ok) day(); return !kho && !!r?.ok;      // không hỏi được máy chủ thì chưa bắt dựng, tránh đè lên avatar đã có
+  if (s && (!kho || s.luc >= kho.luc)) { kho = s; ghiMay(); doi(); } else if (kho && r?.ok) day(); if (!kho && !r) return null; return !kho && !!r?.ok;      // không hỏi được máy chủ thì chưa bắt dựng, tránh đè lên avatar đã có
 }
 export const boDo = () => kho?.bo[kho.chon] || MAC_DINH;
 export const coMon = (n, q) => !giaMon(n, q) || !!kho?.mua.includes(`${n}:${q.ma}`);

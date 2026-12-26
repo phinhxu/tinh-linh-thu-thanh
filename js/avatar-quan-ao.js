@@ -20,7 +20,7 @@ export const DO_NU = [
   { ma: 'hoodie', ten: 'Hoodie quần short', nhom: 'nu', ve(f) {
     chan(f, -1.2, -.82, .018, TRANG); chan(f, -.42, .02, .05, DEN, { xoe: .03 }); f.boc('body', 1.24, 1.5, .03, DEN); sneaker(f, TRANG, XAM);
     f.boc('body', 1.36, 2.35, .07, BE, { r: .08, xoe: .03 }); f.boc('body', 1.32, 1.44, .075, toi(BE, .88)); tay(f, -.78, .25, .065, BE, { r: .12, xoe: .02 }); tay(f, -.84, -.72, .05, toi(BE, .88));
-    f.hop('body', toi(BE, .94), [0, 1.62, .335], [.56, .3, .05], [0, 0, 0], .03, 4); f.bo('body', 2.2, 2.44, y => [.36 - (y - 2.2) * .1, .3 - (y - 2.2) * .1, 0, -.03], toi(BE, .95), .09, { n: 2.4 }); f.lon('body', [[-.3, 2.34, -.2], [0, 2.02, -.42], [.3, 2.34, -.2]], .4, toi(BE, .9), { day: .4, tron: 1, dau: .8, nhon: .8, tam: [0, 2.4, 0], bong: [], doan: 10 });
+    f.hop('body', toi(BE, .94), [0, 1.62, .335], [.56, .3, .05], [0, 0, 0], .03, 4); f.bo('body', 2.2, 2.44, y => [.36 - (y - 2.2) * .1, .3 - (y - 2.2) * .1, 0, -.03], toi(BE, .95), .09, { n: 2.4 }); f.lon('body', [[-.3, 2.34, -.2], [0, 2.04, -.36], [.3, 2.34, -.2]], .4, toi(BE, .9), { day: .4, tron: 1, dau: .8, nhon: .8, tam: [0, 2.4, 0], bong: [], doan: 10 });
     for (const k of [-1, 1]) { f.lon('body', [[k * .1, 2.27, .32], [k * .11, 2.1, .36], [k * .1, 1.93, .355]], .03, TRANG, { day: .8, tron: 1, dau: .9, nhon: .95, doan: 6, tam: [0, 2.1, 0], bong: [] }); f.hop('body', XAM, [k * .1, 1.91, .355], [.035, .06, .035], [0, 0, 0], .01, 3); }
   } },
   { ma: 'yem', ten: 'Váy yếm sơ mi', nhom: 'nu', ve(f) {

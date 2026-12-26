@@ -4,7 +4,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), _c = new THREE.Color(), kep =
 export const toi = (c, k) => `#${_c.set(c).multiplyScalar(k).getHexString()}`, sang = (c, k) => { const h = _c.set(c).getHSL({}); return `#${_c.setHSL(h.h, h.s, Math.min(.97, h.l + k * (.12 + h.l * .7))).getHexString()}`; };
 export const ngau = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
 // gốc của từng khớp; duoi nằm trong head
-export const KHOP = { body: [0, 0, 0], head: [0, 2.36, 0], la: [-.69, 2.1, 0], ra: [.69, 2.1, 0], ll: [-.25, 1.3, 0], rl: [.25, 1.3, 0], duoi: [0, .5, -.4, 'head'], lung: [0, 2.2, -.3], cl: [-.2, 2.08, -.36], cr: [.2, 2.08, -.36] };
+export const KHOP = { body: [0, 0, 0], head: [0, 2.36, 0], la: [-.69, 2.1, 0], ra: [.69, 2.1, 0], ll: [-.25, 1.3, 0], rl: [.25, 1.3, 0], duoi: [0, .5, -.4, 'head'], lung: [0, 2.2, -.3], cl: [-.2, 2.08, -.36], cr: [.2, 2.08, -.36], truong: [0, 0, 0] };
 // dáng người dùng chung: mặt cắt theo chiều cao [y, nửa rộng, nửa dày, lệch x]
 export const DANG = {
   than: [[1.26, .5, .27], [1.5, .46, .25], [1.66, .44, .245], [2.05, .46, .25], [2.33, .47, .25]],
