@@ -36,6 +36,8 @@ export const ANH = {
   28: 'assets/ava/28.webp',
   29: 'assets/ava/29.webp',
   30: 'assets/ava/30.webp',
+  31: 'assets/ava/31.webp',
+  32: 'assets/ava/32.webp',
   33: 'assets/ava/33.webp',
   34: 'assets/ava/34.webp',
   35: 'assets/ava/35.webp',
