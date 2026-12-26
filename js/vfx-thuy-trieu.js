@@ -1,5 +1,6 @@
 // Chiêu của Thủy Triều (id 3). thuyLuu: đánh thường Thủy Lưu, mốc giây ở LUU. haiUyen: tuyệt chiêu Vạn Lưu Hải Uyên, mốc giây ở NHIP3 trong js/ult.js.
 // songThan: cầu nước rơi xuống rồi dội thành một vòng sóng; chỗ rơi và lúc chạm từng con do mô phỏng gửi sang (sự kiện "songThan") nên hình và sát thương luôn khớp. Động tác nằm ở js/thuy-trieu.js.
+import { noNuoc } from './vfx-no-lan.js';
 import * as THREE from 'three';
 import { NHIP3, NHIP3R } from './ult.js';
 import { DuongRong, thuyLong, DAI } from './thuy-long.js';
@@ -47,7 +48,7 @@ const banTay = (F, u) => { const J = F.noi?.(u.uid), p = V(u.x, 2.2 + (u.y0 || 0
 /* ========== ĐÁNH THƯỜNG: THỦY LƯU ========== */
 export const LUU = { quan: .08, mui: .22, day: .42, trung: .6 };   // nước quấn cổ tay, xoắn thành mũi, đẩy tay phóng đi, trúng con đầu (bằng wind trong js/data.js)
 export function thuyLuu(F, a, b, u, to) {
-  const huy = F.huy3?.get(u.uid) || 0, con = () => (F.huy3?.get(u.uid) || 0) === huy, cho = (t, f) => F.wait(t, () => con() && f()), hien = (m, T, order, f) => them(F, m, T, order, (...x) => { f(...x); if (!con()) x[2].a.value = 0; }), Q = LUU, tay = banTay(F, u), D = b.clone(), vao = (e, d) => { const q = e.uid != null && F.quai?.(e.uid); return q ? d.set(q.g.position.x, q.g.position.y + .75 * q.g.scale.x, q.g.position.z) : d; }, dau = to[0], hai = to[1], h = V(0, 0, 1), S = V(0, 0, 0), E = V(0, 0, 0), J = F.noi?.(u.uid);
+  const huy = F.huy3?.get(u.uid) || 0, con = () => (F.huy3?.get(u.uid) || 0) === huy, cho = (t, f) => F.wait(t, () => con() && f()), hien = (m, T, order, f) => them(F, m, T, order, (...x) => { f(...x); if (!con()) x[2].a.value = 0; }), Q = LUU, tay = banTay(F, u), D = b.clone(), vao = (e, d) => { const q = e.uid != null && F.quai?.(e.uid); return q ? d.set(q.g.position.x, q.g.position.y + .75 * q.g.scale.x, q.g.position.z) : d; }, dau = to[0], hai = null, h = V(0, 0, 1), S = V(0, 0, 0), E = V(0, 0, 0), J = F.noi?.(u.uid);
   // dòng nước nhỏ xoắn quanh cổ tay
   cho(Q.quan, () => hien(new THREE.Mesh(G.tay().clone(), nuoc(ONGNUOC(LAM, AQUA), { lac: .008 })), Q.day + .1 - Q.quan, 6, (o, t, U) => { const j = J?.lb || J?.la, p = tay(); o.position.copy(p); if (j) { j.getWorldQuaternion(o.quaternion); o.rotateY(t * 13); } o.scale.setScalar((J?.lb ? .85 : 1.5)); U.c1.value = em(t / .16) * 1.001; U.c0.value = em((t - Q.day + Q.quan) / .1); U.a.value = 1; }));
   // mũi thủy lưu: hiện ở bàn tay, dài ra, rồi phóng thẳng qua con đầu và con sau
@@ -57,7 +58,7 @@ export function thuyLuu(F, a, b, u, to) {
   cho(Q.day, () => { const s = tay().clone(), d = vao(dau, V(0, 0, 0)).clone(), e = hai ? vao(hai, V(0, 0, 0)).clone() : null, T2 = T1 + (hai ? xa : 0), g = d.clone().sub(s).normalize(), n1 = V(-g.z, 0, g.x).normalize(), n2 = V(0, 0, 0).crossVectors(g, n1), P = (k, x) => { const t = k * T2, p = t < T1 || !e ? s.clone().lerp(d, Math.min(1, t / T1)) : d.clone().lerp(e, (t - T1) / xa), a = x + k * 15; return p.addScaledVector(n1, Math.cos(a) * .2).addScaledVector(n2, Math.sin(a) * .2); }; F.ribbon(T2, .4, LAM, .2, k => P(k, 0).sub(P(k, 0).sub(P(k, PI)).multiplyScalar(.5)), .5, 16); for (const x of [0, PI]) F.ribbon(T2, .1, x ? CYAN : TRANG, .18, k => P(k, x), .95, 18); });
   // trúng: một vòng nước nhỏ bung ra, giọt nước rơi rồi tan
   const no = e => { const p = vao(e, V(0, 0, 0)).clone(); hien(new THREE.Mesh(G.vong().clone(), nuoc(ONGNUOC(LAM, AQUA), { lac: .015 })), .42, 7, (o, t, U, k) => { o.position.copy(p); o.lookAt(p.clone().add(h)); o.rotateX(PI / 2); const r = .35 + 1.25 * ra(k); o.scale.set(r, 1.5 * (1 - k) + .25, r); U.a.value = 1 - em((k - .35) / .65); }); puff(F, p, soft, '#bff3ff', .18, 8, (o, k) => [1.0 + .7 * k, .8 * (1 - k)]); giot(F, toe(p, 14, 3.1, 3.4, .1), .62); };
-  cho(Q.trung, () => no(dau)); if (hai) cho(Q.trung + xa, () => no(hai));
+  cho(Q.trung, () => { no(dau); noNuoc(F, vao(dau, V(0, 0, 0)), (u.d?.r || 1.5 * 2.3)); });
 }
 
 /* ========== TUYỆT CHIÊU: VẠN LƯU HẢI UYÊN ========== */

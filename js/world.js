@@ -109,8 +109,9 @@ export function buildWorld(scene, sim) {
 
   // đường đi, có viền và mũi tên chỉ hướng quái
   const arrows = [];
-  if (!cliff) for (const s of sim.path.segs) for (const [w, y, color] of [[PATH_W + .9, .03, st.edge], [PATH_W, .08, st.path]]) box(color, s.ax + s.dx * s.l / 2, y, s.az + s.dz * s.l / 2, Math.abs(s.dx) * s.l + w, .08, Math.abs(s.dz) * s.l + w).castShadow = false;
-  for (let d = 5; d < sim.path.len - 4; d += 9) { const p = sim.path.at(d); for (const k of [-1, 1]) arrows.push({ x: p.x - p.dz * k * .42, y: cliff ? .04 : .13, z: p.z + p.dx * k * .42, ry: Math.atan2(-p.dz, p.dx) + k * .75, a: 1.3, b: .03, c: .3 }); }
+  if (!cliff) for (const [w, y, color] of [[PATH_W + .9, .03, st.edge], [PATH_W, .08, st.path]]) for (const s of [...sim.path.segs, ...(sim.path2?.segs || [])]) box(color, s.ax + s.dx * s.l / 2, y, s.az + s.dz * s.l / 2, Math.abs(s.dx) * s.l + w, .08, Math.abs(s.dz) * s.l + w).castShadow = false;
+  const nhap = st.pts2 ? st.pts2.findIndex(q => st.pts.some(k => k[0] === q[0] && k[1] === q[1])) : 0, dRieng = st.pts2 ? sim.path2.segs.slice(0, nhap).reduce((a, q) => a + q.l, 0) : 0;   // đường B chỉ vẽ mũi tên ở đoạn đi riêng
+  for (const [D, het] of [[sim.path, sim.path.len - 4], [sim.path2, dRieng]]) if (D) for (let d = 5; d < het; d += 9) { const p = D.at(d); for (const k of [-1, 1]) arrows.push({ x: p.x - p.dz * k * .42, y: cliff ? .04 : .13, z: p.z + p.dx * k * .42, ry: Math.atan2(-p.dz, p.dx) + k * .75, a: 1.3, b: .03, c: .3 }); }
   inst(BOX, lam(cliff ? '#ecd6a2' : st.edge), arrows, false);
 
   // cây, đá và đồ vật nhỏ theo chủ đề
@@ -140,13 +141,14 @@ export function buildWorld(scene, sim) {
 
   // cổng quái và vật cần bảo vệ
   const s0 = sim.path.at(0), s1 = sim.path.at(1e9), dark = { forest: '#5b3d22', ocean: '#2f5a78', bakery: '#7a4030' }[th], glow = { forest: '#b04dff', ocean: '#2fe0ff', bakery: '#ff6f9a' }[th];
+  const congs = [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])], gates = congs.map(s0 => {
   for (const k of [-3, 3]) box(dark, s0.x, 3.5, s0.z + k, 1.4, 7, 1.4); box(dark, s0.x, 7.4, s0.z, 1.8, 1.4, 8.6);
-  const gate = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 6.8), new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: .7, side: 2 })); gate.position.set(s0.x, 3.4, s0.z); gate.rotation.y = PI / 2; scene.add(gate);
-  box('#f4ead2', s1.x, .5, s1.z, 7, 1, 7); box('#e3b04b', s1.x, 1.3, s1.z, 4.6, .7, 4.6); solids.push({ x: s1.x, z: s1.z, r: 3.9, lo: 0, hi: 8.5 }, { x: s0.x, z: s0.z - 3, r: 1 }, { x: s0.x, z: s0.z + 3, r: 1 });
+  const gate = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 6.8), new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: .7, side: 2 })); gate.position.set(s0.x, 3.4, s0.z); gate.rotation.y = PI / 2; scene.add(gate); solids.push({ x: s0.x, z: s0.z - 3, r: 1 }, { x: s0.x, z: s0.z + 3, r: 1 }); return gate; });
+  box('#f4ead2', s1.x, .5, s1.z, 7, 1, 7); box('#e3b04b', s1.x, 1.3, s1.z, 4.6, .7, 4.6); solids.push({ x: s1.x, z: s1.z, r: 3.9, lo: 0, hi: 8.5 });
   const core = new THREE.Group(); scene.add(core);
   if (th === 'forest') { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1), new THREE.MeshLambertMaterial({ color: '#5fe0d0', emissive: '#1b8f86', flatShading: true })); m.scale.set(1.8, 3, 1.8); m.position.y = 5.4; core.add(m); }
   else for (const p of geoOf(th === 'ocean' ? f => { f.p('body', 'ball', '#ff9f8a', [0, 2.6, 0], [6, 1.8, 5.4]).p('body', 'ball', '#ffc4a0', [0, 4.6, -2], [6, 5.4, 1.8], [-.4, 0, 0]).g('body', 'ball', '#fffaf4', [0, 4.2, .4], 2.9).g('body', 'ball', '#ffe0f4', [.5, 4.7, 1.2], .9); } : f => { f.p('body', 'cyl', '#fff0dc', [0, 2.8, 0], [4.2, 2.2, 4.2]).p('body', 'cyl', '#ef7a94', [0, 2.8, 0], [4.26, .4, 4.26]).p('body', 'cyl', '#ffffff', [0, 4, 0], [4.5, .5, 4.5]); circle(6, 1.6, (x, z) => f.p('body', 'cone', '#ef3f4f', [x, 4.7, z], [1, 1.2, 1])); f.p('body', 'cone', '#ef3f4f', [0, 5.6, 0], [1.9, 2.6, 1.9]).p('body', 'ball', '#ffffff', [0, 4.5, 0], [2.4, 1, 2.4]); })) { const m = new THREE.Mesh(p.g, p.glow ? GLOW : MAT); m.castShadow = true; core.add(m); }
-  anim.push((t, dt) => { if (th !== 'ocean') core.rotation.y += dt * .6; core.position.set(s1.x, Math.sin(t * 2) * .18 + .1, s1.z); gate.material.opacity = .6 + Math.sin(t * 4) * .15; }); if (th === 'ocean') core.rotation.y = -PI / 2;
+  anim.push((t, dt) => { if (th !== 'ocean') core.rotation.y += dt * .6; core.position.set(s1.x, Math.sin(t * 2) * .18 + .1, s1.z); for (const g of gates) g.material.opacity = .6 + Math.sin(t * 4) * .15; }); if (th === 'ocean') core.rotation.y = -PI / 2;
 
   // ánh sáng
   const L = { forest: ['#ffffff', '#a8c88a', 2.3, '#fff4dc', 2.5], ocean: ['#c4f0ff', '#3a7a9c', 2.1, '#d8f6ff', 1.7], bakery: ['#ffffff', '#ffd8c8', 2.1, '#fff0d8', 1.7] }[th];

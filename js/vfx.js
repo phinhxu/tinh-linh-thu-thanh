@@ -71,7 +71,9 @@ export class Vfx {
   }
   clear() { for (const o of this.list) { o.m.removeFromParent(); if (o.own) o.m.material.dispose(); } this.list = []; this.later = []; }
   wait(t, fn) { this.later.push({ t, fn }); }
+  dem26() { return this.dong || 0; }
   update(dt) {
+    this.dong = (this.dong || 0) + dt;
     // hiệu ứng có thể sinh thêm hiệu ứng con khi đang chạy, nên tách danh sách cũ ra trước
     const wait = this.later, cur = this.list; this.later = []; const next = wait.filter(o => (o.t -= dt) > 0 || (o.fn(), false)); this.later.push(...next);
     this.list = []; const keep = cur.filter(o => { o.t += dt; const k = Math.min(1, o.t / o.T); o.f(k, dt); if (k < 1) return true; o.m.removeFromParent(); if (o.own) o.m.material.dispose(); if (o.end) this.wait(0, o.end); return false; }); this.list = keep.concat(this.list);
@@ -177,7 +179,7 @@ const CAST = {
   19: (F, a, b, c, r, to, u) => daoChieu(F, a, b, r, u, to[0]),
   20: (F, a, b, c, r, to, u) => mongDiep(F, a, b, u, to[0]),
   22: (F, a, b, c, r, to, u) => damDat(F, a, b, r, u),
-  23: (F, a, b, c, r, to, u) => vuLua(F, a, b, u, to[0]),
+  23: (F, a, b, c, r, to, u) => vuLua(F, a, b, u, to[0], to[1]),
   24: (F, a, b) => banCungThu(F, a, b),
   25: (F, a, b, c, r, to, u) => thuyPhien(F, a, b, u, to[0]),
   26: (F, a, b, c, r, to, u) => bangTien(F, a, b, u, to[0]),

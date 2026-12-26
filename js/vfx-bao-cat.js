@@ -1,5 +1,6 @@
 // Phần sống và chiêu của Sa Thần (id 30). haoQuang30(J), song30(J, t): tóc, vải, dải cát quanh chân, hạt cát lơ lửng.
 // saTien: đánh thường Sa Tiễn, mốc giây ở TIEN. thienSa: tuyệt chiêu Thiên Sa Giáng Thế, mốc giây ở NHIP30 trong js/ult.js. Cát luôn vẽ thành sợi và hạt sắc nét, không dùng khói hay lửa.
+import { noCat } from './vfx-no-lan.js';
 import * as THREE from 'three';
 import { NHIP30 } from './ult.js';
 import { lam, mau, DAU, T as GIAY, GIO } from './vfx-mong-du.js';
@@ -60,7 +61,7 @@ export function saTien(F, a, b, u, to) {
   F.wait(.26, () => song(F, khoi(new THREE.PlaneGeometry(2, 2), 'varying vec2 q; uniform sampler2D m; void main(){ vec4 c = texture2D(m, q); gl_FragColor = vec4(c.rgb, c.a*a);' + CS + '}', 'varying vec2 q; void main(){ q = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', { m: { value: VONG() } }), Q.trung - .26, 7, (m, k, U) => { const t = .26 + k * (Q.trung - .26); m.position.copy(cho(t)).addScaledVector(h, .1); m.lookAt(g.copy(m.position).add(h)); m.scale.setScalar(.2 + .22 * em(k * 4) + .2 * em((t - Q.bay) / .15)); U.a.value = Math.min(1, k * 5) * .95; }));
   F.wait(Q.bay, () => { const s = tay().clone(), L = Q.trung - Q.bay; F.ribbon(L, .5, CAT, .2, k => s.clone().lerp(dich(), k), .5, 14); F.ribbon(L, .16, NGA, .15, k => s.clone().lerp(dich(), k), .9, 14); const R = Array.from({ length: 22 }, () => [rnd(-.2, .2), rnd(-.2, .2), rnd(-.2, .2), rnd(.03, .055)]); dan(F, HAT, 22, .62, (i, t, o) => { const k = (i + .5) / 22, q = (t - k * L) / .42, r = R[i]; o.position.copy(s).lerp(D, k); o.position.x += r[0] * (1 + q); o.position.y += r[1] - Math.max(0, q) ** 2 * 1.1; o.position.z += r[2] * (1 + q); o.rotation.set(t * 6, i, 0); o.scale.setScalar(q <= 0 || q >= 1 ? 0 : r[3] * (1 - q * .6)); }, hat(CAT)); });
   // xuyên vào rồi rã thành vòng xoáy nhỏ
-  F.wait(Q.trung, () => { const p = dich().clone(), y0 = p.y - .75; puff(F, p, soft, CAM, .22, 8, (o, k) => [1.6 + k, .75 * (1 - k)]); song(F, lao(), .16, 7, (m, k, U) => { m.position.copy(p).addScaledVector(h, k * .8); m.lookAt(g.copy(m.position).add(h)); U.k.value = 1 - k * 1.1; });
+  F.wait(Q.trung, () => { const p = dich().clone(), y0 = p.y - .75; noCat(F, p, u.d?.r || 1.5 * 2.3); puff(F, p, soft, CAM, .22, 8, (o, k) => [1.6 + k, .75 * (1 - k)]); song(F, lao(), .16, 7, (m, k, U) => { m.position.copy(p).addScaledVector(h, k * .8); m.lookAt(g.copy(m.position).add(h)); U.k.value = 1 - k * 1.1; });
     for (const [r, l, H, w, T2] of [[.55, 2.0, 1.9, '7.', .75], [.32, 1.7, 2.2, '-5.', .62]]) song(F, loc('6.', w, '.05', '.6'), T2, 5, (m, k, U) => { m.position.set(p.x, y0, p.z); m.rotation.y = -k * 9; m.scale.set(r * (.6 + .7 * ease(k)), H * em(k * 3.5), r * (.6 + .7 * ease(k))); U.loe.value = l; U.a.value = .95 * (1 - em((k - .45) / .55)); }); xoayHat(F, V(p.x, y0, p.z), 26, .85, .3, 1.35, 2.0, .06, '#ffe28c'); });
 }
 

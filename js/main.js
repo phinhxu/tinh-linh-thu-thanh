@@ -1,19 +1,20 @@
-import { UNITS, byId, RARITY, STARTERS, TEAM, PITY, COST1, COST10, MAX_STAR, MAX_LEVEL, trung } from './data.js';
+import { UNITS, byId, RARITY, TEAM, MAX_STAR, MAX_LEVEL, trung } from './data.js';
 import { Battle, Demo, art, ava, short } from './battle.js';
-import { WORLDS, STAGE_COUNT, makeStage, reward, starsFor } from './worlds.js';
+import { WORLDS, STAGE_COUNT, makeStage, starsFor } from './worlds.js';
 import { ULT, KET_HOP, tamUlt } from './ult.js';
 import { sfx, setMuted } from './sound.js';
+import { GEM, TI_LE, BAO_HIEM, DIEM_DANH, NHIEM_VU } from './cau-hinh.js';
+import { doc, ghi, maSaoLuu, docMa, sangNgay, nhanDuoc, homNay, cap } from './luu.js';
 import { Net, clean, COLORS, MAX_PLAYERS } from './net.js';
 
-const $ = s => document.querySelector(s), KEY = 'tinh-linh-thu-thanh-v1', MKEY = KEY + '-tran';
+const $ = s => document.querySelector(s), MKEY = 'tinh-linh-thu-thanh-v2-tran', COST1 = GEM.luot, COST10 = GEM.muoiLuot;
 const KIND = { single: 'Đơn mục tiêu', splash: 'Nổ lan', chain: 'Lan truyền', line: 'Xuyên hàng', support: 'Hỗ trợ', farm: 'Tạo vàng' };
 const TARGET = { first: 'Đi đầu', last: 'Đi cuối', strong: 'Khỏe nhất', near: 'Gần nhất' };
 const ORDER = ['UR', 'SSR', 'SR', 'R'];
 
-const fresh = () => ({ gems: 500, owned: Object.fromEntries(STARTERS.map(i => [i, 0])), team: [...STARTERS], cleared: {}, inf: [0, 0, 0], pity: 0, muted: false, name: '', auto: {}, last: [] });
-let save = fresh();
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.owned) save = { ...save, ...o }; } catch { /* dữ liệu hỏng thì chơi mới */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* chế độ ẩn danh */ } };
+let [save, loiNhan] = doc();
+const store = () => ghi(save);
+sangNgay(save); store();
 setMuted(save.muted); navigator.storage?.persist?.().catch(() => {});   // xin trình duyệt đừng tự dọn dữ liệu game
 const readMatch = () => { try { const m = JSON.parse(localStorage.getItem(MKEY)); return m && Date.now() - m.at < 7 * 864e5 && WORLDS[m.w] ? m : null; } catch { return null; } };
 const dropMatch = () => { try { localStorage.removeItem(MKEY); } catch { /* bỏ qua */ } };
@@ -31,6 +32,7 @@ const open = (w, n) => worldOpen(w) && (FULL || n === 0 || starOf(w, n - 1) > 0)
 
 /* ---------- Sảnh ---------- */
 function lobby() {
+  if (sangNgay(save)) store(); quaMoc(); const L = cap(save.xp); $('#cap').innerHTML = `Cấp <b>${L.c}</b><i style="--k:${L.xp / L.can}"></i>`; $('#cap').title = `${L.xp}/${L.can} kinh nghiệm`; $('#qua').hidden = !coQua();
   document.body.className = 'lobby'; $('#gems').textContent = save.gems; $('#mute').textContent = save.muted ? 'Bật tiếng' : 'Tắt tiếng';
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   const team = `<section class="team"><h2>Đội hình <small>${save.team.length}/${TEAM}</small></h2><div class="slots">${Array.from({ length: TEAM }, (_, i) => save.team[i]
@@ -38,13 +40,14 @@ function lobby() {
   const M = readMatch(), again = M && !net ? `<section class="resume"><div><h2>Trận đang dở</h2><p>${makeStage(M.w, M.n).title}, đợt ${+M.s.w || 0}, còn ${+M.s.l} mạng${M.code ? `, phòng ${esc(M.code)}` : ''}</p></div><button class="cta hot" data-resume>${M.code ? 'Vào lại phòng' : 'Chơi tiếp'}</button><button class="ghost" data-forget>Bỏ trận này</button></section>` : '';
   const strip = net ? `<section class="resume room"><div><h2>Phòng ${net.code} <small>${net.online}/${MAX_PLAYERS} người</small></h2><p>${net.host ? 'Bạn là chủ phòng, hãy chọn màn để cả phòng cùng vào.' : 'Chờ chủ phòng chọn màn.'}</p></div><button class="ghost" data-tab="room">Xem phòng</button></section>` : '';
   if (tab === 'room') roomPage(again);
+  if (tab === 'daily') dailyPage();
   if (tab === 'home') {
     const W = WORLDS[world], ok = worldOpen(world), total = [...Array(STAGE_COUNT)].reduce((a, _, n) => a + starOf(world, n), 0);
     $('#page').innerHTML = `${again}${strip}<div class="modes"><button data-mode="tour" aria-pressed="${mode === 'tour'}">Đi cảnh</button><button data-mode="inf" aria-pressed="${mode === 'inf'}">Vô tận</button></div>
       <div class="worlds">${WORLDS.map((x, w) => `<button class="world" data-world="${w}" aria-pressed="${w === world}"><img src="assets/worlds/${x.theme}.webp" alt=""><span><strong>${mode === 'tour' ? w + 1 + '. ' : ''}${x.name}</strong><em>${!worldOpen(w) ? `Thắng ${w}-5 để mở` : mode === 'inf' ? (save.inf[w] ? `Kỷ lục: ${save.inf[w]} đợt` : 'Chưa có kỷ lục') : `${[...Array(STAGE_COUNT)].reduce((a, _, n) => a + starOf(w, n), 0)}/${STAGE_COUNT * 3} sao`}</em></span></button>`).join('')}</div>
       <section class="chapter ${ok ? '' : 'shut'}"><div class="bar"><h2>${W.full} <small>${mode === 'tour' ? `${total}/${STAGE_COUNT * 3} sao` : 'Vô tận'}</small></h2></div>
-      ${mode === 'tour' ? `<div class="nodes">${[...Array(STAGE_COUNT)].map((_, n) => `<button data-n="${n}" title="${makeStage(world, n).title}" class="${n === 4 || n === 9 ? 'boss' : ''} ${starOf(world, n) ? 'done' : ''}" ${open(world, n) ? '' : 'disabled'}><b>${world + 1}-${n + 1}</b><i>${n === 4 || n === 9 ? (starOf(world, n) ? '' : world === 0 && n === 4 ? 'Tinh nhuệ' : 'Trùm') : ''}${starOf(world, n) ? '★'.repeat(starOf(world, n)) + '☆'.repeat(3 - starOf(world, n)) : ''}</i></button>`).join('')}</div>`
-        : `<div class="endless"><p>Quái kéo tới không dừng và mạnh dần, cứ 5 đợt có một trùm. Trụ càng lâu càng nhiều ngọc.</p><button class="cta hot" data-n="inf" ${ok ? '' : 'disabled'}>Chơi vô tận<small>${save.inf[world] ? `Kỷ lục ${save.inf[world]} đợt` : 'Chưa có kỷ lục'}</small></button></div>`}
+      ${mode === 'tour' ? `<div class="nodes">${[...Array(STAGE_COUNT)].map((_, n) => `<button data-n="${n}" title="${makeStage(world, n).title}" class="${n === 4 || n === 9 ? 'boss' : ''} ${starOf(world, n) ? 'done' : ''}" ${open(world, n) ? '' : 'disabled'}><b>${world + 1}-${n + 1}</b><i>${n === 4 || n === 9 ? (starOf(world, n) ? '' : n === 9 ? 'Trùm' : ['Tinh nhuệ', 'Trùm phụ', 'Trùm'][world]) : ''}${starOf(world, n) ? '★'.repeat(starOf(world, n)) + '☆'.repeat(3 - starOf(world, n)) : ''}</i></button>`).join('')}</div>`
+        : `<div class="endless"><p>Quái kéo tới không dừng và mạnh dần, ${world < 2 ? 'cứ 5 đợt có tinh nhuệ, cứ 10 đợt có trùm' : 'cứ 5 đợt có một trùm'}. Trụ từ 10 đợt được ${GEM.cay[world]} ngọc, tính chung vào ${GEM.cayMoiNgay} lượt cày có ngọc mỗi ngày.</p><button class="cta hot" data-n="inf" ${ok ? '' : 'disabled'}>Chơi vô tận<small>${save.inf[world] ? `Kỷ lục ${save.inf[world]} đợt` : 'Chưa có kỷ lục'}</small></button></div>`}
       <div class="foes">${Object.values(W.foes).filter(f => f.role !== 'mini' && !f.elite).map(f => `<div><img src="assets/foes/${f.art}.webp" alt="" loading="lazy"><b>${f.name}</b><span>${f.note}</span></div>`).join('')}</div></section>${team}`;
   }
   if (tab === 'units') {
@@ -53,10 +56,10 @@ function lobby() {
       <div class="grid">${list.map(u => { const has = u.id in save.owned; return `<button class="unit ${has ? '' : 'locked'} ${save.team.includes(u.id) ? 'in' : ''}" data-info="${u.id}" style="--c:${RARITY[u.rarity].color}">${card(u.id, `<i>${has ? stars(save.owned[u.id]) : 'Chưa có'}</i>`)}<u>${u.rarity}</u></button>`; }).join('')}</div>`;
   }
   if (tab === 'summon') $('#page').innerHTML = `<div class="summon"><div class="show">${[32, 36, 8, 35, 31].map(i => `<img src="${art(i)}" alt="${byId[i].name}">`).join('')}</div>
-      <div class="pull"><h2>Triệu hồi tinh linh</h2><p>Còn tối đa <b>${PITY - save.pity}</b> lượt nữa chắc chắn ra SSR trở lên. Nhân vật trùng sẽ tăng sao, mỗi sao thêm 12% sức mạnh.</p>
+      <div class="pull"><h2>Triệu hồi tinh linh</h2><p>Còn tối đa <b>${BAO_HIEM.SSR - save.pityS}</b> lượt nữa chắc chắn ra SSR trở lên, <b>${BAO_HIEM.UR - save.pityU}</b> lượt nữa chắc chắn ra UR. Nhân vật trùng sẽ tăng sao, mỗi sao thêm 12% sức mạnh.</p>
       <div class="row"><button class="cta" data-pull="1" ${save.gems < COST1 ? 'disabled' : ''}>1 lượt<small>${COST1} ngọc</small></button><button class="cta hot" data-pull="10" ${save.gems < COST10 ? 'disabled' : ''}>10 lượt<small>${COST10} ngọc</small></button></div>
-      <dl>${ORDER.map(r => `<div style="--c:${RARITY[r].color}"><dt>${r} ${RARITY[r].name}</dt><dd>${(RARITY[r].rate * 100).toFixed(0)}%</dd></div>`).join('')}</dl>
-      <p class="note">Trong mỗi độ hiếm, các nhân vật có tỉ lệ như nhau. Trùng khi đã đủ ${MAX_STAR} sao thì hoàn 20 ngọc. Ngọc chỉ kiếm bằng cách chơi, không có mua bán.</p></div></div>`;
+      <dl>${ORDER.map(r => `<div style="--c:${RARITY[r].color}"><dt>${r} ${RARITY[r].name}</dt><dd>${+(TI_LE[r] * 100).toFixed(1)}%</dd></div>`).join('')}</dl>
+      <p class="note">Trong mỗi độ hiếm, các nhân vật có tỉ lệ như nhau. Trùng khi đã đủ ${MAX_STAR} sao thì hoàn ${GEM.trungDuSao} ngọc. Ngọc chỉ kiếm bằng cách chơi, không có mua bán.</p></div></div>`;
 }
 function roomPage(again) {
   $('#page').innerHTML = net ? `<section class="chapter lounge"><h2>Mã phòng</h2><div class="code">${net.code}</div><div class="row"><button class="cta hot" data-invite>Gửi link mời bạn</button><button class="ghost" data-leave>Rời phòng</button></div>
@@ -67,17 +70,30 @@ function roomPage(again) {
       <div class="two"><div><h3>Mở phòng mới</h3><button class="cta hot" data-create ${joining ? 'disabled' : ''}>${joining ? 'Đang nối...' : 'Tạo phòng'}</button></div>
       <form id="joinform"><h3>Vào phòng của bạn</h3><div class="row"><input id="codein" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${codeIn}" placeholder="Mã 5 ký tự" aria-label="Mã phòng"><button class="cta" ${joining ? 'disabled' : ''}>Vào</button></div></form></div></section>`;
 }
+/* ---------- Quà ngày ---------- */
+const xongNV = q => save.ngay.nv[q.ma] >= q.can, coQua = () => nhanDuoc(save) || NHIEM_VU.some(q => xongNV(q) && !save.ngay.nhan[q.ma]);
+function dailyPage() {
+  const duoc = nhanDuoc(save), so = save.dd.so, cay = Math.max(0, GEM.cayMoiNgay - save.ngay.cay);
+  $('#page').innerHTML = `<section class="chapter daily" style="margin-top:0"><div class="bar"><h2>Điểm danh 7 ngày</h2><p>${duoc ? `Hôm nay nhận quà ngày ${so + 1}` : `Đã nhận hôm nay, ngày mai nhận tiếp ô ${so + 1}`}</p></div>
+      <div class="days">${DIEM_DANH.map((g, i) => `<button ${duoc && i === so ? 'data-diemdanh' : 'disabled'} class="${i < so || !duoc && so === 0 && save.dd.cuoi === homNay() ? 'xong' : i === so && duoc ? 'nay' : ''} ${i === 6 ? 'to' : ''}"><small>Ngày ${i + 1}</small><b>${g}</b><i>${i < so || !duoc && so === 0 && save.dd.cuoi === homNay() ? 'Đã nhận' : i === so && duoc ? 'Nhận' : 'ngọc'}</i></button>`).join('')}</div><p class="note">Mỗi ngày nhận một lần, sang ngày mới lúc 0 giờ. Nghỉ vài hôm không mất tiến độ.</p></section>
+    <section class="chapter daily"><div class="bar"><h2>Nhiệm vụ hôm nay</h2><p>Tổng ${NHIEM_VU.reduce((a, q) => a + q.gem, 0)} ngọc</p></div><ul class="tasks">${NHIEM_VU.map(q => { const c = Math.min(q.can, save.ngay.nv[q.ma]), x = c >= q.can, n = save.ngay.nhan[q.ma]; return `<li class="${n ? 'xong' : ''}"><div><b>${q.ten}</b><i style="--k:${c / q.can}"></i><small>${c}/${q.can}</small></div><button class="cta" data-nhan="${q.ma}" ${x && !n ? '' : 'disabled'}>${n ? 'Đã nhận' : `${q.gem} ngọc`}</button></li>`; }).join('')}</ul></section>
+    <section class="chapter daily"><h2>Cày lại màn cũ</h2><p>Hôm nay còn <b>${cay}/${GEM.cayMoiNgay}</b> trận thắng lại có ngọc (${GEM.cay[0]} ngọc ở World 1, ${GEM.cay[1]} ngọc ở World 2). Hết lượt vẫn có kinh nghiệm.</p></section>`;
+}
+const viec = (ma, n = 1) => { sangNgay(save); save.ngay.nv[ma] = (save.ngay.nv[ma] || 0) + n; };
+// quà theo mốc: Cung Thủ trước màn 1-4, một SR chưa có khi qua World 1. Người chơi cũ đã qua mốc thì nhận khi vào sảnh
+function quaMoc() {
+  const q = []; if (starOf(0, 2) && !(24 in save.owned)) { save.owned[24] = 0; q.push([byId[24], 'Đánh được quái bay']); }
+  if (starOf(0, 9) && !save.quaSR) { save.quaSR = 1; const L = UNITS.filter(u => u.rarity === 'SR' && !(u.id in save.owned)); if (L.length) { const u = L[Math.floor(Math.random() * L.length)]; save.owned[u.id] = 0; q.push([u, 'Quà qua World 1']); } else { save.gems += GEM.luot; toast(`Bạn đã có đủ SR, quà World 1 đổi thành ${GEM.luot} ngọc`); } }
+  if (!q.length) return; for (const [u] of q) if (save.team.length < TEAM) save.team.push(u.id); store(); net?.refresh(meCard()); sfx('pull');
+  $('#dialog').innerHTML = `<div class="result"><h2>Quà tặng</h2><div class="grid">${q.map(([u, t], i) => `<div class="unit reveal" style="--c:${RARITY[u.rarity].color};--i:${i}">${card(u.id, `<i>${t}</i>`)}<u>${u.rarity}</u></div>`).join('')}</div><button class="cta" data-close>Nhận</button></div>`; if (!$('#dialog').open) $('#dialog').showModal();
+}
 function backup() {
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+  const code = maSaoLuu(save);
   $('#dialog').innerHTML = `<div class="result back"><h2>Sao lưu tiến trình</h2><p>Game tự lưu trong trình duyệt này. Muốn chuyển sang máy khác, hoặc sợ mất khi xóa dữ liệu trình duyệt, hãy giữ mã dưới đây.</p><textarea id="bk" readonly rows="4">${code}</textarea><button class="cta" data-copybk>Chép mã</button><p>Có mã từ máy khác? Dán vào đây. Tiến trình trên máy này sẽ bị thay thế.</p><textarea id="bkin" rows="3" aria-label="Mã sao lưu"></textarea><div class="row"><button class="ghost" data-loadbk>Nạp mã</button><button class="ghost" data-close>Đóng</button></div></div>`; $('#dialog').showModal();
 }
 function restore(text) {
-  try {
-    const o = JSON.parse(decodeURIComponent(escape(atob(text.replace(/\s/g, ''))))), int = (v, a, b) => Math.max(a, Math.min(b, Math.floor(+v) || 0)), n = fresh(); if (!o.owned) throw 0;
-    n.owned = Object.fromEntries(Object.entries(o.owned).filter(([k]) => byId[k]).map(([k, v]) => [k, int(v, 0, MAX_STAR)])); n.team = [...new Set((o.team || []).map(Number))].filter(i => i in n.owned).slice(0, TEAM); n.gems = int(o.gems, 0, 1e9); n.pity = int(o.pity, 0, PITY); n.inf = WORLDS.map((_, i) => int(o.inf?.[i], 0, 1e6));
-    n.cleared = Object.fromEntries(Object.entries(o.cleared || {}).filter(([k]) => /^[0-2]-[0-9]$/.test(k)).map(([k, v]) => [k, int(v, 1, 3)])); n.name = String(o.name || '').slice(0, 14); n.muted = !!o.muted; for (const k in o.auto || {}) if (byId[k]) n.auto[k] = !!o.auto[k];
-    if (!Object.keys(n.owned).length) throw 0; save = n; store(); setMuted(save.muted); $('#dialog').close(); lobby(); toast('Đã nạp tiến trình');
-  } catch { toast('Mã không đúng, hãy chép lại đủ cả mã'); }
+  const [n, loi] = docMa(text, save); if (!n) return toast(loi || 'Mã không đúng, hãy chép lại đủ cả mã');
+  save = n; sangNgay(save); store(); setMuted(save.muted); $('#dialog').close(); lobby(); toast('Đã nạp tiến trình');
 }
 const effects = u => [u.crit && `${u.crit * 100}% chí mạng gấp đôi`, u.stun && `${Math.round(u.stun * 100)}% làm choáng ${u.stunT} giây`, u.slow && `Làm chậm ${u.slow * 100}% trong ${u.slowT} giây`, u.dot && (u.thieu ? `Thiêu đốt ${u.dot} mỗi giây trong ${u.dotT} giây, để lại Nhật Ấn ${u.an} giây` : u.nguyet ? `Chảy máu ánh trăng ${u.dot} mỗi giây mỗi tầng, tối đa ${u.nguyet} tầng, trong ${u.dotT} giây` : u.riMau ? `Chảy máu ${u.dot} mỗi giây, trong ${u.dotT} giây, trúng nữa thì làm mới` : u.anMon ? `Ăn Mòn ${u.dot} mỗi giây, trong ${u.dotT} giây, đánh trúng nữa thì nối dài` : `Độc ${u.dot} mỗi giây, trong ${u.dotT} giây`), u.push && 'Đẩy lùi quái', u.exec && `Xóa quái dưới ${u.exec * 100}% máu`, u.n && `Lan qua ${u.n} con`, u.xuyen && `Xuyên tối đa ${u.xuyen} con`, u.buff && `Sát thương đồng đội +${Math.round(u.buff * 100)}%`, u.haste && `Tốc đánh đồng đội +${Math.round(u.haste * 100)}%`, u.gold && `+${u.gold} vàng mỗi đợt`].filter(Boolean).join(', ') || 'Chỉ gây sát thương';
 function info(id) {                 // khung xem chiêu kèm chỉ số
@@ -95,13 +111,13 @@ function pull(n) {
   const cost = n === 10 ? COST10 : COST1; if (save.gems < cost) return; save.gems -= cost;
   const got = [];
   for (let i = 0; i < n; i++) {
-    save.pity++; let r = Math.random(), rar = 'R';
-    if (save.pity >= PITY) rar = r < RARITY.UR.rate / (RARITY.UR.rate + RARITY.SSR.rate) ? 'UR' : 'SSR';
-    else for (const k of ORDER) { if (r < RARITY[k].rate) { rar = k; break; } r -= RARITY[k].rate; }
-    if (rar === 'SSR' || rar === 'UR') save.pity = 0;
+    save.pityS++; save.pityU++; let r = Math.random(), rar = 'R';
+    if (save.pityU >= BAO_HIEM.UR) rar = 'UR'; else if (save.pityS >= BAO_HIEM.SSR) rar = r < TI_LE.UR / (TI_LE.UR + TI_LE.SSR) ? 'UR' : 'SSR';
+    else for (const k of ORDER) { if (r < TI_LE[k]) { rar = k; break; } r -= TI_LE[k]; }
+    if (rar === 'UR') save.pityS = save.pityU = 0; else if (rar === 'SSR') save.pityS = 0;
     const pool = UNITS.filter(u => u.rarity === rar), u = pool[Math.floor(Math.random() * pool.length)]; let note = 'Mới';
     if (!(u.id in save.owned)) { save.owned[u.id] = 0; if (save.team.length < TEAM) save.team.push(u.id); }
-    else if (save.owned[u.id] < MAX_STAR) note = `${++save.owned[u.id]} sao`; else { save.gems += 20; note = '+20 ngọc'; }
+    else if (save.owned[u.id] < MAX_STAR) note = `${++save.owned[u.id]} sao`; else { save.gems += GEM.trungDuSao; note = `+${GEM.trungDuSao} ngọc`; }
     got.push([u, note]);
   }
   store(); net?.refresh(meCard()); lobby(); sfx('pull');
@@ -109,7 +125,7 @@ function pull(n) {
 }
 
 /* ---------- Trận đấu ---------- */
-const nid = () => Math.random().toString(36).slice(2, 12), meCard = () => ({ name: save.name || 'Bạn', stars: save.owned });
+const paidOut = () => save.last.includes(matchId), nid = () => Math.random().toString(36).slice(2, 12), meCard = () => ({ name: save.name || 'Bạn', stars: save.owned });
 function start(w, n) {
   if (!save.team.length) return toast('Hãy thêm nhân vật vào đội trước');
   if (net && !net.host) return toast('Chủ phòng sẽ chọn màn');
@@ -119,7 +135,7 @@ function enter(w, n, id, saved) {
   if (battle) { battle.destroy(); battle = null; } stage = makeStage(w, n); auto = false; matchId = id;
   document.body.className = 'battle'; $('#dialog').close(); $('#stageName').textContent = stage.title; $('#panel').hidden = true;
   const old = $('#c'), c = old.cloneNode(); old.replaceWith(c), $('#game').classList.toggle('online', !!net);
-  try { battle = new Battle(c, $('#fx'), stage, save.owned, { toast, change: hud, over, team: save.team, map: $('#map'), pad: $('#pad'), ult: cutin, out, live: () => !!net, place: (id, x, z) => { if (net && !net.host) { net.act('place', [id, x, z]); return null; } const r = run(meId(), 'place', [id, x, z]); if (r) toast(r); return battle.sim.units.at(-1); } }, meId(), saved, net?.who(net.pid)?.color | 0); } catch (e) { console.error(e); battle = null; document.body.className = 'lobby'; return toast('Trình duyệt này không bật được WebGL'); }
+  try { battle = new Battle(c, $('#fx'), stage, save.owned, { toast, change: hud, over, team: save.team, map: $('#map'), pad: $('#pad'), ult: cutin, viec: (ma, u) => { if (u.o === battle?.sim.me && !paidOut()) viec(ma); }, out, live: () => !!net, place: (id, x, z) => { if (net && !net.host) { net.act('place', [id, x, z]); return null; } const r = run(meId(), 'place', [id, x, z]); if (r) toast(r); return battle.sim.units.at(-1); } }, meId(), saved, net?.who(net.pid)?.color | 0); } catch (e) { console.error(e); battle = null; document.body.className = 'lobby'; return toast('Trình duyệt này không bật được WebGL'); }
   if (net) battle.sim.remote = !net.host; window.__battle = battle; $('#hand').dataset.t = ''; hud(); if (!Object.keys(save.cleared).length) toast('Đi lại bằng WASD hoặc cần gạt, kéo màn hình để xoay camera');
   if (saved?.v && !net) over(saved.v === 'win');
 }
@@ -164,7 +180,7 @@ function leave() { net?.close(); net = null; hooks.status(''); const q = new URL
 async function resume() {
   const m = readMatch(); if (!m) return lobby(); if (!m.code) return enter(m.w, m.n, m.id, m.s), battle && (battle.paused = true, hud(), toast('Bấm Tiếp tục khi sẵn sàng'));
   if (!await connect(m.code, true) || !net.host) return;                       // còn người giữ phòng: họ sẽ gửi trận mới nhất
-  net.start(m.w, m.n, m.id); m.s.P[net.pid] ||= { money: 350, stars: save.owned, ults: {} }; enter(m.w, m.n, m.id, m.s); if (battle) { battle.sim.heads = net.online; net.announce(); }
+  net.start(m.w, m.n, m.id); m.s.P[net.pid] ||= { money: makeStage(m.w, m.n).vang, stars: save.owned, ults: {} }; enter(m.w, m.n, m.id, m.s); if (battle) { battle.sim.heads = net.online; net.announce(); }
 }
 async function invite() { const url = `${location.origin}${location.pathname}?phong=${net.code}${new URLSearchParams(location.search).get('peer') ? '&peer=' + +new URLSearchParams(location.search).get('peer') : ''}`, text = `Vào chơi Tinh Linh Thủ Thành với mình, mã phòng ${net.code}`; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: 'Tinh Linh Thủ Thành', text, url }); await navigator.clipboard.writeText(url); toast('Đã chép link, gửi cho bạn bè nhé'); } catch (e) { if (e.name !== 'AbortError') prompt('Chép link này gửi cho bạn', url); } }
 const keep = () => { if (!battle || battle.sim.over) return; try { localStorage.setItem(MKEY, JSON.stringify({ w: stage.w, n: stage.n, id: matchId, code: net?.code, at: Date.now(), s: battle.sim.save() })); } catch { /* đầy bộ nhớ */ } };
@@ -194,13 +210,15 @@ function cool() { const b = $('#panel .cool'), u = battle.selected; if (!b || !u
 function hud() {
   if (!battle) return; const s = battle.sim;
   $('#money').textContent = `${s.money} vàng`; $('#lives').textContent = `${s.lives}/20`; $('#life').style.setProperty('--k', s.lives / 20); $('#wave').textContent = stage.inf ? `Đợt ${s.wave}` : `Đợt ${s.wave}/${stage.waves}`;
-  $('#go').hidden = s.active || !!s.over; $('#go').textContent = s.wave ? `GỌI ĐỢT ${s.wave + 1}` : 'BẮT ĐẦU';
+  $('#go').hidden = s.active || !!s.over; goiDot();
   $('#speed').innerHTML = `Tốc độ <i class="${battle.speed > 0 ? 'on' : ''}"></i><i class="${battle.speed > 1 ? 'on' : ''}"></i><i class="${battle.speed > 2 ? 'on' : ''}"></i> <b>${battle.speed}X</b>`; $('#auto').setAttribute('aria-pressed', auto); $('#pause').hidden = !!net; $('#pause').dataset.label = battle.paused ? 'Tiếp tục' : 'Tạm dừng'; $('#pause').firstChild.textContent = battle.paused ? '▶' : 'II';
   $('#party').innerHTML = net ? net.list.map(m => `<li class="${m.on ? '' : 'off'}"><i style="background:${COLORS[m.color | 0]}"></i>${esc(m.name)} <b>${+s.P[m.pid]?.money || 0}</b></li>`).join('') : '';
   if (!$('#hand').children.length || $('#hand').dataset.t !== save.team.join()) { $('#hand').dataset.t = save.team.join(); $('#hand').innerHTML = save.team.map((id, i) => `<button class="unit" data-place="${id}" title="${byId[id].desc}" style="--c:${RARITY[byId[id].rarity].color}">${card(id, `<i>${byId[id].cost}</i>`)}<u>${i + 1}</u></button>`).join(''); }
   for (const b of $('#hand').children) { const id = +b.dataset.place; b.classList.toggle('poor', s.money < byId[id].cost); b.setAttribute('aria-pressed', battle.placing === id); }
   $('#view').setAttribute('aria-pressed', battle.overview); $('#hint').hidden = !battle.placing; panel();
 }
+const goiDot = () => { const s = battle.sim, t = !s.wave ? 'BẮT ĐẦU' : s.nghi > 0 ? `GỌI ĐỢT ${s.wave + 1} NGAY, CÒN ${Math.ceil(s.nghi)}s` : `GỌI ĐỢT ${s.wave + 1}`; if ($('#go').textContent !== t) $('#go').textContent = t; };
+setInterval(() => { if (battle && !battle.sim.active && !battle.sim.over) goiDot(); }, 200);
 function panel() {
   const u = battle.selected, p = $('#panel'); p.hidden = !u; $('#game').classList.toggle('sel', !!u); if (!u) return;
   const s = battle.sim, mine = u.o === s.me, c = s.upCost(u), a = s.stats(u), n = c == null ? null : s.stats(u, u.level + 1), d = u.d, U = ULT[u.id], pct = v => Math.round(v * 100) + '%';
@@ -215,13 +233,19 @@ function panel() {
 function over(win) {
   const s = battle.sim, { w, n, inf } = stage, done = win ? stage.waves : Math.max(0, s.wave - 1), old = inf ? 0 : starOf(w, n), got = win ? starsFor(s.lives) : 0, rec = inf && done > save.inf[w];
   dropMatch(); const paid = save.last.includes(matchId); if (!paid) save.last = [...save.last, matchId].slice(-20); const wait = net && !net.host;   // mỗi trận chỉ nhận thưởng một lần
-  const g = paid ? 0 : inf ? reward.inf(w, done) : win ? (old ? reward.again(w, n) : reward.first(w, n)) + Math.max(0, got - old) * reward.star : done * (3 + w);
+  sangNgay(save); const G = [], xp = paid ? 0 : inf ? 20 * done : win ? stage.kn : Math.round(stage.kn * .3 * done / stage.waves), c0 = cap(save.xp).c;   // thua: chỉ có kinh nghiệm, tối đa 30% (số tạm)
+  if (!paid) {
+    if (win && !old) { G.push([GEM.dau[w], 'thắng lần đầu']); if (n === 9) G.push([GEM.trum[w], 'hạ trùm cuối']); }
+    else if (win || inf && done >= 10) { if (save.ngay.cay < GEM.cayMoiNgay) { save.ngay.cay++; G.push([GEM.cay[w], `cày lại, còn ${GEM.cayMoiNgay - save.ngay.cay} lượt hôm nay`]); } else G.push([0, 'hết lượt cày có ngọc hôm nay']); }
+    if (got === 3 && old < 3) G.push([GEM.baSao[w], 'đủ 3 sao']); if (win) viec('thang'); viec('diet', s.kills || 0);
+  }
+  const g = G.reduce((a, q) => a + q[0], 0), c1 = cap(save.xp += xp).c;
   save.gems += g; if (inf) save.inf[w] = Math.max(save.inf[w], done); else if (got > old) save.cleared[`${w}-${n}`] = got; store(); sfx(win || rec ? 'win' : 'lose'); hud();
   const next = win && n < STAGE_COUNT - 1 ? [w, n + 1] : win && w < WORLDS.length - 1 ? [w + 1, 0] : null, opened = win && !old && n === 4 && w < WORLDS.length - 1;
   const top = s.units.filter(u => u.o === s.me).sort((a, b) => b.dealt - a.dealt)[0];
   $('#dialog').innerHTML = `<div class="result end"><h2>${inf ? `Trụ được ${done} đợt` : win ? 'Chiến thắng!' : 'Thất thủ'}</h2>${win ? `<div class="big">${'★'.repeat(got)}<s>${'★'.repeat(3 - got)}</s></div>` : ''}
     <p>${inf ? (rec ? 'Kỷ lục mới!' : `Kỷ lục của bạn là ${save.inf[w]} đợt.`) : win ? `${stage.title}: ${stage.core} an toàn, còn ${s.lives} mạng.${got < 3 ? ' Giữ từ 18 mạng để đủ 3 sao.' : ''}` : `Trụ qua ${done}/${stage.waves} đợt. Triệu hồi thêm rồi thử lại nhé.`}${opened ? `<br><b>Đã mở thế giới ${WORLDS[w + 1].name}!</b>` : ''}</p>
-    ${top?.dealt ? `<div class="mvp"><img src="${art(top.id)}" alt=""><p>Xuất sắc nhất<br><b>${top.d.name}</b><br>${short(top.dealt)} sát thương</p></div>` : ''}<p class="gain">+${g} ngọc</p>
+    ${top?.dealt ? `<div class="mvp"><img src="${art(top.id)}" alt=""><p>Xuất sắc nhất<br><b>${top.d.name}</b><br>${short(top.dealt)} sát thương</p></div>` : ''}<p class="gain">${g ? `+${g} ngọc` : 'Không có ngọc'}, +${xp} kinh nghiệm</p>${G.length ? `<p>${G.map(q => q[0] ? `${q[0]} ${q[1]}` : q[1]).join(', ')}</p>` : ''}${c1 > c0 ? `<p><b>Lên cấp ${c1}!</b></p>` : ''}
     ${wait ? '<p>Chờ chủ phòng chọn màn tiếp theo.</p>' : ''}<div class="row">${wait ? '<button class="ghost" data-leave>Rời phòng</button></div></div>' : `${next ? `<button class="cta hot" data-next="${next}">Màn tiếp theo<small>${next[0] + 1}-${next[1] + 1}</small></button>` : ''}<button class="cta" data-again>Chơi lại</button><button class="ghost" data-home>${net ? 'Về phòng' : 'Về sảnh'}</button></div></div>`}`; setTimeout(() => battle && !$('#dialog').open && $('#dialog').showModal(), 700);
 }
 function quit(next) { battle?.destroy(); battle = null; $('#panel').hidden = true; $('#dialog').close(); $('#hand').dataset.t = ''; if (next) return next(); if (net?.host) net.lobby(); tab = net ? 'room' : 'home'; lobby(); }
@@ -232,7 +256,7 @@ const speed = () => { if (net && !net.host) return toast('Chủ phòng chỉnh t
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const D = b.dataset; if (battle) b.blur();
   if (D.tab) { tab = D.tab; lobby(); scrollTo(0, 0); } else if (D.mode) { mode = D.mode; lobby(); } else if (D.world) { world = +D.world; lobby(); } else if (D.n) start(world, D.n === 'inf' ? 'inf' : +D.n); else if (D.next) { const [w, n] = D.next.split(',').map(Number); world = w; quit(() => start(w, n)); } else if (D.info) info(+D.info); else if (D.step) step(+D.step); else if ('ultdemo' in D) demo?.ult(); else if ('noitai' in D) { demo?.noiTai(); $('#dialog').scrollTo({ top: 0, behavior: 'smooth' }); } else if (D.filter) { filter = D.filter; lobby(); }
-  else if (D.pull) pull(+D.pull); else if ('close' in D) $('#dialog').close(); else if ('again' in D) quit(() => start(stage.w, stage.n)); else if ('home' in D) quit();
+  else if (D.pull) pull(+D.pull); else if ('diemdanh' in D) { if (!nhanDuoc(save)) return; const g = DIEM_DANH[save.dd.so]; save.gems += g; save.dd = { so: (save.dd.so + 1) % DIEM_DANH.length, cuoi: homNay() }; store(); sfx('coin'); lobby(); toast(`Nhận ${g} ngọc điểm danh`); } else if (D.nhan) { const q = NHIEM_VU.find(q => q.ma === D.nhan); if (!q || !xongNV(q) || save.ngay.nhan[q.ma]) return; save.ngay.nhan[q.ma] = 1; save.gems += q.gem; store(); sfx('coin'); lobby(); toast(`Nhận ${q.gem} ngọc`); } else if ('close' in D) $('#dialog').close(); else if ('again' in D) quit(() => start(stage.w, stage.n)); else if ('home' in D) quit();
   else if (D.team) { const id = +D.team, i = save.team.indexOf(id); if (i >= 0) save.team.splice(i, 1); else if (save.team.length >= TEAM) return toast(`Đội đã đủ ${TEAM}, hãy bỏ bớt một nhân vật`); else save.team.push(id); store(); net?.refresh(meCard()); $('#dialog').close(); lobby(); }
   else if ('create' in D) connect(); else if ('leave' in D) leave(); else if ('invite' in D) invite(); else if ('resume' in D) resume(); else if ('forget' in D) { dropMatch(); lobby(); }
   else if (b.id === 'backup') backup(); else if ('copybk' in D) navigator.clipboard.writeText($('#bk').value).then(() => toast('Đã chép mã'), () => $('#bk').select()); else if ('loadbk' in D) restore($('#bkin').value);
@@ -259,3 +283,4 @@ addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && battle && !net && !battle.sim.over) { battle.paused = true; hud(); } });
 lobby();
+if (loiNhan) toast(loiNhan);

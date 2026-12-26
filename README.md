@@ -12,10 +12,16 @@ Game thủ thành 3D chạy trên trình duyệt (PC và điện thoại), làm 
 
 ## Chế độ chơi
 
-- **Đi cảnh:** 3 thế giới, mỗi thế giới 10 màn. Rừng (1-1 đến 1-10), Ocean (2-1 đến 2-10), Tiệm bánh (3-1 đến 3-10). Màn 5 và 10 có trùm. Thắng màn 5 là mở thế giới sau.
-- **Vô tận:** chơi trên cả 3 thế giới, cứ 5 đợt có trùm, lưu kỷ lục riêng.
+- **Đi cảnh:** 3 thế giới, mỗi thế giới 10 màn. Rừng (1-1 đến 1-10), Thủy Cung Lãng Quên (2-1 đến 2-10), Tiệm bánh (3-1 đến 3-10). Hết đợt thì nghỉ 10 giây rồi tự sang đợt mới. Thắng màn 5 là mở thế giới sau.
+- **Vô tận:** chơi trên cả 3 thế giới, càng lâu quái càng mạnh, lưu kỷ lục riêng.
 - Số sao theo mạng còn lại: từ 18 mạng được 3 sao, từ 10 được 2 sao.
 - Muốn thử mọi màn mà không cần mở khóa, thêm `?full` vào cuối link game.
+
+## Chỉnh cân bằng
+
+- `js/cau-hinh.js`: máu, tốc độ, vàng của quái, kỹ năng trùm, ngọc, điểm danh, nhiệm vụ, tỉ lệ triệu hồi, bảo hiểm. `NHAN_MAU` và `NHAN_VANG` chỉnh nhanh cả world.
+- `js/dot-rung.js`, `js/dot-bien.js`: từng đợt quái của World 1 và 2.
+- `js/data.js`: chỉ số nhân vật. `js/ult.js`: tuyệt chiêu.
 
 ## Chơi với bạn bè (tối đa 4 người)
 
