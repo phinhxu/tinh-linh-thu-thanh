@@ -69,7 +69,7 @@ export class Sim {
   save(full = true) {
     const o = { l: this.lives, w: this.wave, a: +this.active, v: this.over, i: this.uid, k: this.kills, g: this.pool, h: this.heads, P: this.P,
       u: this.units.map(u => [u.uid, u.id, u.x, u.z, u.level, r2(u.t), u.spent, u.target, Math.round(u.dealt), u.o, r2(u.frenzy || 0), r2(Math.max(0, u.vkT || 0)), u.vkH || 0, u.vkD || 0]),
-      e: this.enemies.filter(e => !e.dead).map(e => [e.uid, e.type, r2(e.hp), r2(e.max), r2(e.d), r2(e.slow), r2(Math.max(0, e.slowT)), r2(Math.max(0, e.stunT)), r2(e.healT), e.shield, r2(e.immune || 0), r2(e.pushCd || 0), [...e.dots].map(([k, q]) => [k, r2(q.dps), r2(q.t), q.u?.uid || 0, ...(q.n ? [q.n] : [])]), ...(e.tg ? [[r2(e.tg.t), r2(Math.max(0, e.tg.cho)), r2(e.tg.D), e.tg.u?.uid || 0, e.tg.lv, e.tg.nh, +!!e.tg.m]] : [])]) };
+      e: this.enemies.filter(e => !e.dead).map(e => [e.uid, e.type, r2(e.hp), r2(e.max), r2(e.d), r2(e.slow), r2(Math.max(0, e.slowT)), r2(Math.max(0, e.stunT)), r2(e.healT), e.shield, r2(e.immune || 0), r2(e.pushCd || 0), [...e.dots].map(([k, q]) => [k, r2(q.dps), r2(q.t), q.u?.uid || 0, ...(q.n ? [q.n] : [])]), ...(e.tg ? [[r2(e.tg.t), r2(Math.max(0, e.tg.cho)), r2(e.tg.D), e.tg.u?.uid || 0, e.tg.lv, e.tg.nh, +!!e.tg.m]] : e.an > 0 || e.choi > 0 ? [0] : []), ...(e.an > 0 || e.choi > 0 ? [r2(Math.max(0, e.an || 0)), r2(Math.max(0, e.choi || 0))] : [])]) };
     if (this.capNN) { o.n = this.capNN; o.nh = this.nnCho || 0; } if (this.capSS) { o.c = this.capSS; o.cs = r2(Math.max(0, this.ssHoi || 0)); o.ct = r2(Math.max(0, this.ssHoi2 || 0)); } if (full) { o.q = this.queue; o.t = this.wait; } return o;
   }
   load(o) {
@@ -77,7 +77,7 @@ export class Sim {
     Object.assign(this, { lives: o.l, wave: o.w, active: !!o.a, over: o.v, uid: o.i, kills: o.k, pool: o.g, heads: o.h, P: o.P, capSS: o.c || null, ssHoi: o.cs || 0, ssHoi2: o.ct || 0, capNN: o.n || null, nnCho: o.nh || 0 }); if (o.q) { this.queue = o.q; this.wait = o.t; } if (!this.P[this.me]) this.join(this.me);
     this.units = o.u.map(q => q.map((v, i) => i === 7 || i === 9 ? String(v) : +v)).filter(q => byId[q[1]]).map(([uid, id, x, z, level, t, spent, target, dealt, own, frenzy, vkT = 0, vkH = 0, vkD = 0]) => Object.assign(U.get(uid) || {}, { uid, id, d: byId[id], x, z, level, t, spent, target, dealt, o: own, frenzy, vkT, vkH, vkD }));
     this.refresh(); const byUid = new Map(this.units.map(u => [u.uid, u]));
-    this.enemies = o.e.filter(q => this.stage.foes[q[1]]).map(([uid, type, hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd, dots, tg]) => { const e = Object.assign(E.get(uid) || { uid, type, k: this.stage.foes[type] }, { hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd }, this.path.at(d)); e.dots = new Map(dots.map(([k, dps, t, u, n]) => [k, { dps, t, u: byUid.get(u), ...(n && { n }) }])); e.tg = tg ? { t: tg[0], cho: tg[1], D: tg[2], u: byUid.get(tg[3]), lv: tg[4], nh: tg[5], c: .4, dung: tg[6] } : null; E.set(uid, e); return e; });
+    this.enemies = o.e.filter(q => this.stage.foes[q[1]]).map(([uid, type, hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd, dots, tg, an, choi]) => { const e = Object.assign(E.get(uid) || { uid, type, k: this.stage.foes[type] }, { hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd }, this.path.at(d)); e.dots = new Map(dots.map(([k, dps, t, u, n]) => [k, { dps, t, u: byUid.get(u), ...(n && { n }) }])); e.tg = tg ? { t: tg[0], cho: tg[1], D: tg[2], u: byUid.get(tg[3]), lv: tg[4], nh: tg[5], c: .4, dung: tg[6] } : null; e.an = an || 0; e.choi = choi || 0; E.set(uid, e); return e; });
     if (E.size > 200) for (const [k, e] of E) { if (E.size <= 120) break; if (!this.enemies.includes(e)) E.delete(k); }
   }
   // Song Sinh Nguyên Thủy: cả trận chỉ một cặp Hư Không, Hi Vọng được công nhận (cặp đầu tiên đủ điều kiện), ghi trong capSS và không bao giờ đổi. Trả về cặp đang cộng hưởng hoặc null
@@ -100,12 +100,14 @@ export class Sim {
     if ((g.c -= dt) > 0) return; g.c = N.gian; if (m.tg) m.tg.giu = N.gian + .1; if ((g.nhat = (g.nhat || 0) + 1) >= 3) { g.nhat = 0; g.di = 1.3; } if (N.gio) g.nh = Math.min(N.day, g.nh + 1);
     this.emit('nguyetCan', { uid: e.uid, toi: m.uid, lv: g.lv, nh: g.nh }); this.hit(m, g.D * N.can, g.u); if (N.phu && !m.dead) this.hit(m, g.D * N.phu, g.u);
   }
+  // Thiêu Đốt của Thái Dương: mỗi con một ngọn, mỗi giây một nhịp; trúng nữa thì làm mới thời gian, lấy mức cao hơn, không cộng dồn
+  thieuDot(e, dps, t, u) { const o = e.dots.get('nang'); if (!o) { e.dots.set('nang', { dps, t, u }); return; } if (dps >= o.dps) { o.dps = dps; o.u = u; } const le = o.t - Math.ceil(o.t) + 1; o.t = Math.max(o.t, t - 1 + le); }
   // vết cắt ánh trăng: mỗi nhát thêm một tầng (tối đa toi), mỗi tầng gây dps mỗi giây, trúng nữa thì làm mới thời gian
   vetTrang(e, dps, t, u, toi) { const o = e.dots.get('nguyet'); if (!o) { e.dots.set('nguyet', { dps, t, u, n: 1 }); return; } if (dps >= o.dps) { o.dps = dps; o.u = u; } o.n = Math.min(toi, o.n + 1); const le = o.t - Math.ceil(o.t) + 1; o.t = Math.max(o.t, t - 1 + le); }
   // máy khách chỉ đoán trước chuyển động, mọi con số do chủ phòng quyết định
   ghost(dt) {
     if (this.over) return; if (this.active) for (const k in this.ults) this.ults[k] = Math.max(0, this.ults[k] - dt);
-    for (const e of this.enemies) { e.stunT -= dt; e.slowT -= dt; if (e.tg && (e.tg.t -= dt) > 0) { if (e.tg.cho > 0) e.tg.cho -= dt; else if (!e.tg.dung && e.stunT <= 0) e.d = Math.max(0, e.d - e.k.spd * (1 - (e.slowT > 0 ? e.slow : 0)) * dt); } else if (e.stunT <= 0) e.d = Math.min(this.path.len, e.d + e.k.spd * (1 - (e.slowT > 0 ? e.slow : 0)) * dt); Object.assign(e, this.path.at(e.d)); }
+    for (const e of this.enemies) { e.stunT -= dt; e.slowT -= dt; if (e.choi > 0) e.choi -= dt; if (e.an > 0) e.an -= dt; if (e.tg && (e.tg.t -= dt) > 0) { if (e.tg.cho > 0) e.tg.cho -= dt; else if (!e.tg.dung && e.stunT <= 0) e.d = Math.max(0, e.d - e.k.spd * (1 - (e.slowT > 0 ? e.slow : 0)) * dt); } else if (e.stunT <= 0) e.d = Math.min(this.path.len, e.d + e.k.spd * (1 - (e.slowT > 0 ? e.slow : 0)) * (e.choi > 0 ? .6 : 1) * dt); Object.assign(e, this.path.at(e.d)); }
   }
   emit(type, o) { this.events.push({ type, ...o }); }
 
@@ -214,7 +216,7 @@ export class Sim {
     if (d.slow && d.slow >= e.slow) { e.slow = d.slow * (e.k.boss ? .5 : 1); e.slowT = d.slowT; }
     if (d.stun && this.rng() < d.stun * (e.k.boss ? .3 : 1) && !(e.immune > 0)) { e.stunT = d.stunT; e.immune = d.stunT + 1.5; e.mong = 0; }
     if (d.push && !(e.pushCd > 0)) { e.d = Math.max(0, e.d - d.push * (e.k.boss ? .25 : 1)); e.pushCd = 3; }
-    if (d.anMon) this.anMon(e, u.s.dot * this.boost(u), d.dotT, u, true); else if (d.nguyet) this.vetTrang(e, u.s.dot * this.boost(u), d.dotT, u, d.nguyet); else if (d.riMau) this.riMau(e, u.s.dot * this.boost(u), d.dotT, u); else if (d.dot) e.dots.set(u.uid, { dps: u.s.dot * this.boost(u), t: d.dotT, u });
+    if (d.anMon) this.anMon(e, u.s.dot * this.boost(u), d.dotT, u, true); else if (d.thieu) { this.thieuDot(e, u.s.dot * this.boost(u), d.dotT, u); e.an = d.an; } else if (d.nguyet) this.vetTrang(e, u.s.dot * this.boost(u), d.dotT, u, d.nguyet); else if (d.riMau) this.riMau(e, u.s.dot * this.boost(u), d.dotT, u); else if (d.dot) e.dots.set(u.uid, { dps: u.s.dot * this.boost(u), t: d.dotT, u });
     this.hit(e, dmg, u);
     if (d.exec && !e.dead && !e.k.boss && e.hp < e.max * d.exec) { this.emit('exec', { e }); u.dealt += e.hp; this.kill(e); }
   }
@@ -281,12 +283,13 @@ export class Sim {
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.pushCd = (e.pushCd || 0) - dt; e.immune = (e.immune || 0) - dt;
-      for (const [k, o] of e.dots) { if (k === 'anMon' || k === 'riMau' || k === 'nguyet') { const cu = Math.ceil(o.t - 1e-6); o.t -= dt; if (Math.ceil(o.t - 1e-6) < cu) { const q = o.dps * (o.n || 1); this.emit(k, { e, dmg: q }); this.hit(e, q, o.u, true); } if (o.t <= 1e-6) e.dots.delete(k); if (e.dead) break; continue; } this.hit(e, o.dps * dt, o.u, true); if ((o.t -= dt) <= 0) e.dots.delete(k); }
+      for (const [k, o] of e.dots) { if (k === 'anMon' || k === 'riMau' || k === 'nguyet' || k === 'nang') { const cu = Math.ceil(o.t - 1e-6); o.t -= dt; if (Math.ceil(o.t - 1e-6) < cu) { const q = o.dps * (o.n || 1); this.emit(k, { e, dmg: q }); this.hit(e, q, o.u, true); } if (o.t <= 1e-6) e.dots.delete(k); if (e.dead) break; continue; } this.hit(e, o.dps * dt, o.u, true); if ((o.t -= dt) <= 0) e.dots.delete(k); }
       if (e.dead) continue;
-      if (e.k.heal && e.stunT <= 0 && (e.healT -= dt) <= 0) { e.healT = 1.2; this.emit('heal', { e }); for (const o of this.enemies) if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 8) o.hp = Math.min(o.max, o.hp + o.max * e.k.heal * (o.k.boss ? .15 : 1)); }
+      if (e.an > 0) e.an -= dt; if (e.choi > 0) e.choi -= dt; if (e.k.heal && e.stunT <= 0 && !(e.choi > 0) && (e.healT -= dt) <= 0) { e.healT = 1.2; this.emit('heal', { e }); for (const o of this.enemies) if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 8) o.hp = Math.min(o.max, o.hp + o.max * e.k.heal * (o.k.boss ? .15 : 1)); }
       if ((e.slowT -= dt) <= 0) e.slow = 0;
       e.stunT -= dt; if (e.stunT <= 0) e.mong = 0;
-      if (e.pull?.T) { const k = Math.min(1, 1 - (e.pull.t - dt) / e.pull.T); e.d = e.pull.d0 + (e.pull.to - e.pull.d0) * k * k * (3 - 2 * k); if ((e.pull.t -= dt) <= 0) { e.d = e.pull.to; e.pull = null; } } else if (e.pull) { e.d += (e.pull.to - e.d) * Math.min(1, dt * 5); if ((e.pull.t -= dt) <= 0) e.pull = null; } else if (e.stunT <= 0 && !e.tg) e.d += e.k.spd * (1 - e.slow) * dt; if (e.tg) { this.thaoTung(e, dt); if (e.dead) continue; }
+      if (e.pull?.T) { const k = Math.min(1, 1 - (e.pull.t - dt) / e.pull.T); e.d = e.pull.d0 + (e.pull.to - e.pull.d0) * k * k * (3 - 2 * k); if ((e.pull.t -= dt) <= 0) { e.d = e.pull.to; e.pull = null; } } else if (e.pull) { e.d += (e.pull.to - e.d) * Math.min(1, dt * 5); if ((e.pull.t -= dt) <= 0) e.pull = null; } else if (e.stunT <= 0 && !e.tg) e.d += e.k.spd * (1 - e.slow) * (e.choi > 0 ? .6 : 1) * dt;   // choi: chói mắt nên đi chậm
+      if (e.tg) { this.thaoTung(e, dt); if (e.dead) continue; }
       Object.assign(e, this.path.at(e.d));
       if (e.d >= this.path.len) {
         e.dead = e.leaked = true; this.lives = Math.max(0, this.lives - (e.k.boss ? 10 : 1)); this.emit('leak', { e });
