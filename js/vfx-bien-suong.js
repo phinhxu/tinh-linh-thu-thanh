@@ -39,7 +39,7 @@ let VET; const vet = () => VET ||= new THREE.ShaderMaterial({ transparent: true,
     vec3 c = mix(${mau('#24103a')}, ${mau('#8a62ec')}, quang*quang); c = mix(c, mix(${mau('#c4a6ff')}, ${mau('#fbf6ff')}, sang*.75), max(nut, dom)); gl_FragColor = vec4(c, max(max(nut, dom)*.96, quang*(.5 + .25*sang) + m*.24)*smoothstep(0.,.12,lan));\n#include <colorspace_fragment>\n}` });
 export function vetAnMon(o, co, dt) {
   o.nut = clamp((o.nut || 0) + dt * (co ? 1.5 : -2)); o.bung = Math.max(0, (o.bung || 0) - dt * 2.6); if (o.nut <= 0) { if (o.vet?.[0].visible) for (const m of o.vet) m.visible = false; return; }
-  if (!o.vet) { o.vet = []; const pha = (o.bob || 0) * 3.7; for (const k in o.J) for (const q of [...o.J[k].children]) if (q.isMesh) { const m = new THREE.Mesh(q.geometry, vet()); m.renderOrder = 2; m.raycast = () => {}; m.onBeforeRender = () => { U_.lan.value = o.nut; U_.sang.value = o.bung; U_.pha.value = pha; m.material.uniformsNeedUpdate = true; }; q.add(m); o.vet.push(m); } }
+  if (!o.vet) { o.vet = []; const pha = (o.bob || 0) * 3.7; for (const k in o.J) for (const q of [...(o.J[k]?.children || [])]) if (q.isMesh) { const m = new THREE.Mesh(q.geometry, vet()); m.renderOrder = 2; m.raycast = () => {}; m.onBeforeRender = () => { U_.lan.value = o.nut; U_.sang.value = o.bung; U_.pha.value = pha; m.material.uniformsNeedUpdate = true; }; q.add(m); o.vet.push(m); } }
   for (const m of o.vet) m.visible = true;
 }
 export function nhipAnMon(F, o) { if (!o) return; o.bung = 1; if (F.list.length > 240) return; const c = tam(o); khoiNho(F, V(c.x, c.y, c.z), c.r * .8, 1, .7, ['#8f82ad'], .45); hatRoi(F, [c], 3, .7, .07); }

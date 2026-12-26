@@ -1,0 +1,20 @@
+// Rừng Thì Thầm: 10 màn, 114 đợt quái. Sửa đợt ở đây.
+// Mỗi đợt là một chuỗi các tốp: chữ là loài (viết liền nhiều chữ thì ra xen kẽ), số là số lượt, @ là giây giữa hai con, ~ là nghỉ thêm bấy nhiêu giây trước tốp sau.
+// b Ếch Cỏ, r Thỏ Rừng, t Gốc Cây Già, f Ong Vò Vẽ, h Nấm Thầy Lang, u Rùa Rêu, n Nhện Gai, s Slime Rừng, d Ma Đom Đóm. Chữ hoa là bản tinh nhuệ. K là Gấu Chúa Rừng Già.
+export const LOAI = { b: 'basic', r: 'runner', t: 'tank', f: 'fly', h: 'special', u: 'rua', n: 'nhen', s: 'slime', d: 'dom', B: 'basicE', R: 'runnerE', T: 'tankE', F: 'flyE', H: 'specialE', U: 'ruaE', N: 'nhenE', K: 'boss' };
+export const MAN_RUNG = [
+  { ten: 'Khởi Đầu Khu Rừng', dot: ['b10@1.1', 'b6@1 ~2.5 b6@.9', 'b13@.8', 'b5@.5 ~3 b5@.5 ~3 b5@.5', 'b16@.7', 'b8@.45 ~4 b9@.45', 'b19@.6', 'b10@.6 ~2 b12@.35'] },
+  { ten: 'Đường Mòn Thỏ Rừng', dot: ['b10@1', 'b8@.9 ~2 r3@.9', 'b12@.75 r2@.6', 'r5@.7 ~2 b8@.7', 'bbr5@.6', 'b10@.6 ~3 r6@.4', 'r4@.4 ~2.5 b8@.5 ~2.5 r4@.4', 'bbr6@.5 ~2 r2@.4', 'b10@.45 r6@.35 ~2.5 r7@.28'] },
+  { ten: 'Rừng Cổ Thụ', dot: ['b11@.9', 'b8@.8 r4@.5', 't1@2 b9@.7', 'b10@.6 ~2 t2@1.6', 'r6@.4 ~2 t2@1.5 b7@.6', 'tbbb3@.7 r4@.4', 't3@1.2 ~2 r8@.35 b6@.5', 'bbr5@.5 t3@1.1', 't4@1.1 b10@.45 ~2 r6@.3', 'tbbr4@.55 ~2 t3@.9 r6@.28'] },
+  { ten: 'Tổ Ong Ma Thuật', dot: ['b11@.85', 'b8@.7 r4@.5', 'f3@1.2 b9@.7', 'b8@.6 f5@.9', 't2@1.4 b8@.6 r4@.4', 'f6@.7 ~2 r6@.4 b5@.5', 'tf3@.8 b10@.5', 'f8@.5 ~2 t3@1 b8@.45', 'bfr6@.5 t3@1', 'f6@.4 ~2.5 t4@.9 b8@.4 ~2 f8@.35'] },
+  { ten: 'Lãnh Địa Cây Cổ Thụ', dot: ['b12@.8', 'b8@.6 r5@.45', 't2@1.3 b10@.6', 'f5@.8 b10@.55', 'r8@.35 t2@1.2 b5@.5', 'tbr4@.6 f5@.6', 'f8@.5 ~2 b10@.4', 't4@1 r8@.32', 'bbf5@.5 t3@1', 'r6@.3 ~2 f8@.4 ~2 t4@.9', 'b8@.5 T1@3 b8@.5 r4@.4', 'T1@2 t3@1 f8@.4 ~2 r8@.28 b8@.35'] },
+  { ten: 'Thung Lũng Nấm', dot: ['b12@.75', 'b9@.6 r5@.4', 'b10@.6 h1@1.5', 't2@1.2 h1@1.2 b8@.5', 'f6@.6 b8@.5 h1@1', 't3@1 h2@1 r6@.4', 'bbh4@.5 f4@.6', 't4@.9 h2@.9 b10@.4', 'r8@.32 ~2 f8@.4 h2@.9', 'B2@1.4 h3@.8 b12@.4', 'H1@1.5 t4@.9 h2@.8 b8@.38 f6@.4'] },
+  { ten: 'Hang Đá Rêu Phong', dot: ['b10@.7 r4@.45', 'u2@1.6 b10@.6', 't2@1.1 u3@1.2 b8@.5', 'n2@1.6 b11@.5', 'f7@.5 n2@1.2 r5@.4', 'u4@1 h2@.9 b8@.45', 'n3@1 t3@1 r7@.32', 'unb4@.6 f6@.45', 'u4@.9 h2@.8 n2@.9 b8@.4', 'R2@.9 r8@.28 ~2 u4@.8 f5@.4', 'U1@1.6 t4@.85 n3@.8 b10@.38', 'u5@.8 h2@.7 ~1.5 n3@.7 f8@.35 b7@.35'] },
+  { ten: 'Đầm Lầy Linh Hồn', dot: ['b12@.65', 's3@1.3 b8@.55', 's4@1 r6@.4', 'u3@1 s4@.9 b6@.5', 'f8@.45 s4@.9', 'n3@.9 s5@.8 b7@.45', 't4@.9 h2@.8 s5@.7', 'r10@.28 ~2 s6@.6', 'F2@1 f8@.38 s5@.7', 'us4@.6 n3@.8 b8@.4', 's8@.5 h3@.7 t3@.9 b6@.4', 'B2@1 s6@.55 f8@.35 n3@.7', 'T1@1.5 u4@.8 s9@.42 h2@.7 r8@.28'] },
+  { ten: 'Khu Rừng Bị Nguyền Rủa', dot: ['b12@.6 r4@.4', 'd3@1.2 b9@.55', 'd4@1 r7@.36', 's4@.8 d4@.9 b7@.45', 'u4@.9 h2@.8 d4@.8', 'f8@.4 d5@.7 b5@.4', 'n4@.8 t4@.9 d4@.7', 'ds5@.6 r8@.28', 'H1@1.2 u5@.7 b10@.36 d4@.6', 'R3@.7 r8@.25 d6@.5', 'T2@1.3 h3@.7 n4@.7 s5@.5', 'F3@.7 f8@.32 d8@.42', 'U2@1.1 h2@.7 ds5@.5 n3@.6 b6@.35', 'N1@1 T1@1.2 u4@.7 d8@.38 s6@.42 r6@.26'] },
+  { ten: 'Vương Quốc Gấu Chúa', dot: ['b14@.55', 'r8@.34 b8@.5', 't4@.9 f7@.45', 'u4@.8 h2@.8 b9@.4', 'n4@.75 s5@.65 r6@.3', 'd6@.6 f8@.38', 't5@.8 h3@.7 u4@.7', 's8@.5 d6@.5 b6@.38', 'T2@1.1 n4@.65 r10@.26', 'B3@.8 h3@.65 f9@.33', 'U2@1 ds5@.5 n4@.6 b6@.35', 'R3@.6 F3@.6 d8@.4 r8@.25', 'H2@.9 t5@.7 u5@.65 s7@.42', 'T2@1 U1@.9 N1@.9 H1@.9 R2@.5 F2@.5 B3@.5 n4@.5 d6@.38', 'K1@4 b6@.6'] },
+];
+// đổi chuỗi thành danh sách [loài, giây chờ sau khi con này ra]
+export const dotRung = s => { const out = []; for (const q of s.split(' ')) { if (q[0] === '~') { if (out.length) out.at(-1)[1] += +q.slice(1); continue; } const [, c, n, g] = q.match(/^([a-zA-Z]+)(\d+)@([\d.]+)$/); for (let i = 0; i < +n; i++) for (const x of c) out.push([LOAI[x], +g]); } return out; };
+// vô tận: xoay vòng các đợt của màn 1-10, cứ 5 đợt có trùm
+export const voTanRung = (k, trum) => { const L = dotRung(MAN_RUNG[k <= 6 ? 6 : 9].dot[(k - 1) % 12]); return trum ? [...Array(Math.min(3, trum)).fill(0).map(() => ['boss', 2]), ...L] : L; };

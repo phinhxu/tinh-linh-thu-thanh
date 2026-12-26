@@ -1,6 +1,7 @@
 // Ba thế giới của chế độ đi cảnh và chế độ vô tận. Quái, bản đồ, độ khó đều chỉnh ở đây.
 import { SPEED_SCALE } from './data.js';
 import { CO_BAN_DO } from './tuy-chinh.js';
+import { MAN_RUNG, dotRung, voTanRung } from './rung-dot.js';
 
 // vai trò quái: basic thường, runner chạy nhanh, tank trâu, fly bay, special có khả năng riêng, boss trùm
 const ROLE = {
@@ -14,10 +15,21 @@ const ROLE = {
 };
 const foe = (role, art, name, color, note = '', x = {}) => ({ ...ROLE[role], role, art, name, color, note, ...x, spd: ROLE[role].spd * SPEED_SCALE });
 
+// Rừng: chỉ số từng loài. hp là hệ số nhân với máu của đợt, spd là tốc độ, khien: khiên bằng bấy nhiêu lần máu tối đa (đốt, độc, chảy máu xuyên qua được)
+// to: Nhện Gai phun tơ {xa: tầm mét, cham: mức giảm tốc đánh, keo: giây, hoi: giây hồi, so: số nhân vật}, ne: tỉ lệ né đòn đánh thường, ao: [giây giữa hai lần tàng hình, giây tàng hình]
+// pha: Gấu Chúa. nguong: đổi giai đoạn khi còn dưới tỉ lệ máu này, toc: tốc độ từng giai đoạn, vuot / re / goi: ba kỹ năng
+const nhue = (g, ten, note, x = {}) => ({ ...g, name: ten, note, elite: true, db: true, hp: +(g.hp * 2.8).toFixed(2), size: +(g.size * 1.3).toFixed(2), gold: g.gold * 3, ...x });
+const R0 = { basic: foe('basic', 'ech', 'Ếch Cỏ', '#3fcf95', 'Quái thường', { gold: 7 }), runner: foe('runner', 'tho', 'Thỏ Rừng', '#e9c99a', 'Chạy rất nhanh, ít máu', { gold: 7 }), tank: foe('tank', 'goc', 'Gốc Cây Già', '#8f6236', 'Trâu, đi chậm', { gold: 18 }), fly: foe('fly', 'ong', 'Ong Vò Vẽ', '#ffb41f', 'Bay trên cao', { gold: 10 }),
+  special: foe('special', 'namlang', 'Nấm Thầy Lang', '#c86aff', 'Hồi máu cho quái đứng gần', { heal: .05, db: true, gold: 16 }), rua: foe('special', 'rua', 'Rùa Rêu', '#7fae78', 'Có khiên hấp thụ sát thương', { hp: 1.7, spd: 1.5 * SPEED_SCALE, size: 1.05, khien: .8, db: true, gold: 18 }),
+  nhen: foe('special', 'nhen', 'Nhện Gai', '#a85aff', 'Phun tơ làm chậm tốc đánh của nhân vật', { hp: 1.5, spd: 2 * SPEED_SCALE, size: .95, to: { xa: 15, cham: .35, keo: 3.5, hoi: 6, so: 1 }, db: true, gold: 17 }), slime: foe('special', 'slime', 'Slime Rừng', '#5fe08a', 'Chết thì tách thành 2 Slime con', { hp: 1.4, spd: 1.9 * SPEED_SCALE, size: .95, split: 2, db: true, gold: 11 }), mini: foe('mini', 'slime', 'Slime Con', '#8ff0a8', '', { hp: .4, spd: 3 * SPEED_SCALE, size: .55, gold: 3 }),
+  dom: foe('special', 'dom', 'Ma Đom Đóm', '#8a9aff', 'Né đòn và tàng hình trong chốc lát', { hp: 1.05, spd: 2.5 * SPEED_SCALE, size: .8, ne: .2, ao: [5, 1.3], db: true, gold: 13 }) };
+const RUNG = { ...R0, basicE: nhue(R0.basic, 'Ếch Cỏ Tinh Nhuệ', 'Máu dày, to hơn', { hp: 3.4 }), runnerE: nhue(R0.runner, 'Thỏ Rừng Tinh Nhuệ', 'Chạy nhanh hơn nữa', { spd: R0.runner.spd * 1.2 }), tankE: nhue(R0.tank, 'Gốc Cây Già Tinh Nhuệ', 'Có thêm lớp giáp', { khien: .5 }), flyE: nhue(R0.fly, 'Ong Vò Vẽ Tinh Nhuệ', 'Bay nhanh hơn', { spd: R0.fly.spd * 1.2 }),
+  specialE: nhue(R0.special, 'Nấm Thầy Lang Tinh Nhuệ', 'Hồi máu mạnh gần gấp đôi', { heal: .09 }), ruaE: nhue(R0.rua, 'Rùa Rêu Tinh Nhuệ', 'Khiên dày hơn', { khien: 1.1, hp: 4 }), nhenE: nhue(R0.nhen, 'Nhện Gai Tinh Nhuệ', 'Phun tơ trúng 2 nhân vật', { to: { ...R0.nhen.to, so: 2 }, hp: 4 }),
+  boss: foe('boss', 'gauchua', 'Gấu Chúa Rừng Già', '#6fd86a', 'Trùm 3 giai đoạn, không bị đẩy, kéo hay dịch chuyển', { size: 1.75, cao: 2.85, gold: 260, pha: { ten: ['Forest Guardian', 'Ancient Awakening', 'King of the Forest'], nguong: [.7, .35], toc: [1, 1.3, 1.3], nghi: 1.9, vuot: { xa: 16, cham: .3, keo: 3, hoi: 6 }, re: { r: 14, cham: .4, keo: 4, hoi: 9 }, goi: { con: ['basic', 'basic', 'basic', 'runner', 'runner'], hoi: 12, toi: 4 } } }) };
+
 export const WORLDS = [
   { name: 'Rừng', full: 'Rừng Thì Thầm', core: "Tinh thể rừng", theme: 'forest', gems: 0, ground: '#86d95c', hill: '#5fbf45', path: '#f6dc9c', edge: '#e0a868', sky: '#d4f4ff', zenith: '#4fb4f5', fog: [170, 520],
-    foes: { basic: foe('basic', 'frog', 'Ếch Cỏ', '#5fbf4a', 'Quái thường'), runner: foe('runner', 'rabbit', 'Thỏ Rừng', '#d8b48a', 'Chạy rất nhanh'), tank: foe('tank', 'stump', 'Gốc Cây Già', '#8a5f38', 'Trâu, đi chậm'), fly: foe('fly', 'bee', 'Ong Vò Vẽ', '#ffc93d', 'Bay'),
-      special: foe('special', 'shaman', 'Nấm Thầy Lang', '#c86ad8', 'Hồi máu cho quái đứng gần', { heal: .05 }), boss: foe('boss', 'bear', 'Gấu Chúa Rừng Già', '#7a4a2c', 'Trùm') } },
+    foes: RUNG },
   { name: 'Ocean', full: 'Đáy Ocean', core: "Viên ngọc trai", theme: 'ocean', gems: 40, ground: '#e2d3a0', hill: '#4a8fa8', path: '#b98f5c', edge: '#8a6a44', sky: '#3f9cc8', zenith: '#0d3f7a', fog: [55, 190],
     foes: { basic: foe('basic', 'crab', 'Cua Đỏ', '#ef5a45', 'Quái thường'), runner: foe('runner', 'fish', 'Cá Mũi Tên', '#3fc4e8', 'Bơi rất nhanh'), tank: foe('tank', 'turtle', 'Rùa Đá', '#5a9a6a', 'Trâu, đi chậm'), fly: foe('fly', 'jelly', 'Sứa Trôi', '#e89aff', 'Bay'),
       special: foe('special', 'puffer', 'Cá Nóc Giáp', '#ffb84a', 'Có giáp chặn 5 đòn đầu, độc xuyên được giáp', { shield: 5 }), boss: foe('boss', 'octopus', 'Bạch Tuộc Khổng Lồ', '#a03fc0', 'Trùm') } },
@@ -44,7 +56,7 @@ export const STAGE_COUNT = 10;
 const WAVE_N = [5, 6, 7, 8, 10, 10, 11, 12, 13, 15];
 // hệ số máu quái từng màn, cân bằng bằng máy chơi tự động
 export const HP = [
-  [1.3, 1.4, 2, 2.6, 1.5, 2.7, 2.8, 3.4, 2.4, 1.35],
+  [1.85, 2, 2.1, 2.9, 1.95, 1.7, 1.75, 2.1, 2.1, .96],
   [2.8, 2.9, 4, 5.5, 2, 5, 5.3, 7, 5.8, 1.8],
   [3.6, 3.5, 7, 6.5, 3.2, 8, 10, 9.5, 11, 2.4],
 ];
@@ -63,13 +75,14 @@ function waveOf(w, power, last, boss) {   // power: độ sâu trong hành trìn
 }
 // n: 0..9 là màn đi cảnh, 'inf' là vô tận
 export function makeStage(w, n) {
-  const W = WORLDS[w], inf = n === 'inf', waves = inf ? Infinity : WAVE_N[n], power = inf ? 9 : n + 1 + w * 2, hp = inf ? HP_INF[w] : HP[w][n];
+  const W = WORLDS[w], inf = n === 'inf', rung = w === 0, waves = inf ? Infinity : rung ? MAN_RUNG[n].dot.length : WAVE_N[n], power = inf ? 9 : n + 1 + w * 2, hp = inf ? HP_INF[w] : HP[w][n];
   const M = Math.max(1, Math.min(1.6, CO_BAN_DO[w] || 1)), ease = 1 - (M - 1) * .34;   // đường dài hơn nên quái đi nhanh hơn, ít máu hơn một chút
   const foes = Object.fromEntries(Object.entries(W.foes).map(([k, f]) => [k, { ...f, spd: f.spd * (1 + (M - 1) * .5) }]));
-  return { ...W, foes, M, w, n, inf, waves, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}`, pts: variant(w, LAYOUT[inf ? 4 + w : n]).map(([x, z]) => [x * M, z * M]),
-    list: k => waveOf(k, power, k === waves, inf ? (k % 5 ? 0 : 1 + Math.floor(k / 20)) : k === waves && n === 4 ? 1 : k === waves && n === 9 ? 1 : 0),
+  return { ...W, foes, M, w, n, inf, waves, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}${rung ? ': ' + MAN_RUNG[n].ten : ''}`, pts: variant(w, LAYOUT[inf ? 4 + w : n]).map(([x, z]) => [x * M, z * M]),
+    list: k => rung ? inf ? voTanRung(k, k % 5 ? 0 : 1 + Math.floor(k / 20)) : dotRung(MAN_RUNG[n].dot[k - 1]) : waveOf(k, power, k === waves, inf ? (k % 5 ? 0 : 1 + Math.floor(k / 20)) : k === waves && n === 4 ? 1 : k === waves && n === 9 ? 1 : 0),
     hpAt: k => ease * 30 * hp * (inf ? Math.pow(1.21, Math.min(k, 20) - 1) * Math.pow(1.13, Math.max(0, k - 20)) : Math.pow(1.22, k - 1)), bossHp: n === 9 ? 1.6 : n === 4 ? .8 : 1 };
 }
 // ngọc: lần đầu thắng, chơi lại, và mỗi sao mới
 export const reward = { first: (w, n) => 90 + n * 12 + w * 40, again: (w, n) => 25 + n * 3 + w * 10, star: 15, inf: (w, waves) => Math.round(waves * (5 + w * 2) + Math.floor(waves / 5) * 20) };
+// sao: 3 sao khi còn từ 18 mạng (mất tối đa 2), 2 sao từ 10 mạng, còn lại 1 sao. Trùm lọt qua cổng mất 10 mạng
 export const starsFor = lives => lives >= 18 ? 3 : lives >= 10 ? 2 : 1;

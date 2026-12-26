@@ -51,11 +51,12 @@ export class Path {
 
 // Trận nhiều người: mỗi người có túi vàng, đội hình, số sao và hồi chiêu riêng trong P. "me" là người đang ngồi ở máy này.
 const r2 = v => Math.round(v * 100) / 100;
+const rieng = e => e.k.ao || e.k.to || e.k.pha;   // quái có kỹ năng riêng thì lưu thêm bộ đếm
 export class Sim {
   constructor(stage, stars = {}, rng = Math.random, me = 'toi') {
     this.stage = stage; setMap(stage.M || 1); this.path = new Path(stage.pts); this.hills = stage.seed ? terraces(this.path, stage.seed) : []; this.obstacles = stage.seed ? obstacles(this.path, stage.seed, this.hills) : []; this.rng = rng;
     this.P = {}; this.me = me; this.pool = 0; this.heads = 1; this.lives = 20; this.wave = 0; this.queue = []; this.wait = 0; this.remote = false;
-    this.units = []; this.enemies = []; this.events = []; this.active = false; this.over = null; this.uid = 0; this.kills = 0; this.tasks = [];
+    this.units = []; this.enemies = []; this.events = []; this.active = false; this.over = null; this.uid = 0; this.kills = 0; this.tasks = []; this.time0 = 0;
     this.join(me, stars);
   }
   join(pid, stars = {}) { const p = this.P[pid]; if (p) { p.stars = stars; if (this.units.length) this.refresh(); } else this.P[pid] = { money: 350 + Math.round(this.pool * .7), stars, ults: {} }; }   // vào giữa trận thì được bù vàng
@@ -68,16 +69,16 @@ export class Sim {
   // Đóng gói toàn bộ trận: dùng để gửi cho bạn bè, lưu lại khi thoát, và chuyển chủ phòng
   save(full = true) {
     const o = { l: this.lives, w: this.wave, a: +this.active, v: this.over, i: this.uid, k: this.kills, g: this.pool, h: this.heads, P: this.P,
-      u: this.units.map(u => [u.uid, u.id, u.x, u.z, u.level, r2(u.t), u.spent, u.target, Math.round(u.dealt), u.o, r2(u.frenzy || 0), r2(Math.max(0, u.vkT || 0)), u.vkH || 0, u.vkD || 0]),
-      e: this.enemies.filter(e => !e.dead).map(e => [e.uid, e.type, r2(e.hp), r2(e.max), r2(e.d), r2(e.slow), r2(Math.max(0, e.slowT)), r2(Math.max(0, e.stunT)), r2(e.healT), e.shield, r2(e.immune || 0), r2(e.pushCd || 0), [...e.dots].map(([k, q]) => [k, r2(q.dps), r2(q.t), q.u?.uid || 0, ...(q.n ? [q.n] : [])]), ...(e.tg ? [[r2(e.tg.t), r2(Math.max(0, e.tg.cho)), r2(e.tg.D), e.tg.u?.uid || 0, e.tg.lv, e.tg.nh, +!!e.tg.m]] : e.an > 0 || e.choi > 0 ? [0] : []), ...(e.an > 0 || e.choi > 0 ? [r2(Math.max(0, e.an || 0)), r2(Math.max(0, e.choi || 0))] : [])]) };
+      u: this.units.map(u => [u.uid, u.id, u.x, u.z, u.level, r2(u.t), u.spent, u.target, Math.round(u.dealt), u.o, r2(u.frenzy || 0), r2(Math.max(0, u.vkT || 0)), u.vkH || 0, u.vkD || 0, r2(Math.max(0, u.toT || 0)), u.toM || 0]),
+      e: this.enemies.filter(e => !e.dead).map(e => [e.uid, e.type, r2(e.hp), r2(e.max), r2(e.d), r2(e.slow), r2(Math.max(0, e.slowT)), r2(Math.max(0, e.stunT)), r2(e.healT), e.shield, r2(e.immune || 0), r2(e.pushCd || 0), [...e.dots].map(([k, q]) => [k, r2(q.dps), r2(q.t), q.u?.uid || 0, ...(q.n ? [q.n] : [])]), ...(e.tg ? [[r2(e.tg.t), r2(Math.max(0, e.tg.cho)), r2(e.tg.D), e.tg.u?.uid || 0, e.tg.lv, e.tg.nh, +!!e.tg.m]] : e.an > 0 || e.choi > 0 || rieng(e) ? [0] : []), ...(e.an > 0 || e.choi > 0 || rieng(e) ? [r2(Math.max(0, e.an || 0)), r2(Math.max(0, e.choi || 0))] : []), ...(rieng(e) ? [[r2(e.ao || 0), r2(e.t1 || 0), e.ph || 0, e.goi || 0, r2(Math.max(0, e.nghi || 0))]] : [])]) };
     if (this.capNN) { o.n = this.capNN; o.nh = this.nnCho || 0; } if (this.capSS) { o.c = this.capSS; o.cs = r2(Math.max(0, this.ssHoi || 0)); o.ct = r2(Math.max(0, this.ssHoi2 || 0)); } if (full) { o.q = this.queue; o.t = this.wait; } return o;
   }
   load(o) {
     const U = new Map(this.units.map(u => [u.uid, u])), E = this.known ||= new Map(); for (const e of this.enemies) E.set(e.uid, e);
     Object.assign(this, { lives: o.l, wave: o.w, active: !!o.a, over: o.v, uid: o.i, kills: o.k, pool: o.g, heads: o.h, P: o.P, capSS: o.c || null, ssHoi: o.cs || 0, ssHoi2: o.ct || 0, capNN: o.n || null, nnCho: o.nh || 0 }); if (o.q) { this.queue = o.q; this.wait = o.t; } if (!this.P[this.me]) this.join(this.me);
-    this.units = o.u.map(q => q.map((v, i) => i === 7 || i === 9 ? String(v) : +v)).filter(q => byId[q[1]]).map(([uid, id, x, z, level, t, spent, target, dealt, own, frenzy, vkT = 0, vkH = 0, vkD = 0]) => Object.assign(U.get(uid) || {}, { uid, id, d: byId[id], x, z, level, t, spent, target, dealt, o: own, frenzy, vkT, vkH, vkD }));
+    this.units = o.u.map(q => q.map((v, i) => i === 7 || i === 9 ? String(v) : +v)).filter(q => byId[q[1]]).map(([uid, id, x, z, level, t, spent, target, dealt, own, frenzy, vkT = 0, vkH = 0, vkD = 0, toT = 0, toM = 0]) => Object.assign(U.get(uid) || {}, { uid, id, d: byId[id], x, z, level, t, spent, target, dealt, o: own, frenzy, vkT, vkH, vkD, toT, toM }));
     this.refresh(); const byUid = new Map(this.units.map(u => [u.uid, u]));
-    this.enemies = o.e.filter(q => this.stage.foes[q[1]]).map(([uid, type, hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd, dots, tg, an, choi]) => { const e = Object.assign(E.get(uid) || { uid, type, k: this.stage.foes[type] }, { hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd }, this.path.at(d)); e.dots = new Map(dots.map(([k, dps, t, u, n]) => [k, { dps, t, u: byUid.get(u), ...(n && { n }) }])); e.tg = tg ? { t: tg[0], cho: tg[1], D: tg[2], u: byUid.get(tg[3]), lv: tg[4], nh: tg[5], c: .4, dung: tg[6] } : null; e.an = an || 0; e.choi = choi || 0; E.set(uid, e); return e; });
+    this.enemies = o.e.filter(q => this.stage.foes[q[1]]).map(([uid, type, hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd, dots, tg, an, choi, rg]) => { const e = Object.assign(E.get(uid) || { uid, type, k: this.stage.foes[type] }, { hp, max, d, slow, slowT, stunT, healT, shield, immune, pushCd }, this.path.at(d)); e.dots = new Map(dots.map(([k, dps, t, u, n]) => [k, { dps, t, u: byUid.get(u), ...(n && { n }) }])); e.tg = tg ? { t: tg[0], cho: tg[1], D: tg[2], u: byUid.get(tg[3]), lv: tg[4], nh: tg[5], c: .4, dung: tg[6] } : null; e.an = an || 0; e.choi = choi || 0; if (rg) [e.ao, e.t1, e.ph, e.goi, e.nghi] = rg; E.set(uid, e); return e; });
     if (E.size > 200) for (const [k, e] of E) { if (E.size <= 120) break; if (!this.enemies.includes(e)) E.delete(k); }
   }
   // Song Sinh Nguyên Thủy: cả trận chỉ một cặp Hư Không, Hi Vọng được công nhận (cặp đầu tiên đủ điều kiện), ghi trong capSS và không bao giờ đổi. Trả về cặp đang cộng hưởng hoặc null
@@ -94,7 +95,7 @@ export class Sim {
   // Nguyệt Dạ: quái bị thao túng đi ngược đường, gặp đồng loại phía sau thì đứng lại đánh; hết giờ thì dấu ấn nổ (cấp 4, 5) rồi choáng
   thaoTung(e, dt) {
     const g = e.tg, N = nhip31({ level: g.lv }); if ((g.t -= dt) <= 0) { e.tg = null; if (N.no) { const nh = g.nh; this.emit('nguyetNo', { uid: e.uid, x: e.x, z: e.z, fly: !!e.k.fly, lv: g.lv, nh }); this.hit(e, g.D * (N.no + (N.gio || 0) * nh), g.u); } if (!e.dead) { e.stunT = Math.max(e.stunT, N.choang * (e.k.boss ? .5 : 1)); e.immune = Math.max(e.immune || 0, e.stunT + 1.5); e.mong = 0; } return; }
-    if (e.stunT > 0 || e.pull) return; if (g.cho > 0) { g.cho -= dt; return; } if (g.giu > 0) g.giu -= dt; if (g.di > 0) g.di -= dt;   // giu: đang bị đồng loại đánh nên khựng lại; di: đánh ba nhát thì lùi tiếp một đoạn
+    if (e.k.boss || e.stunT > 0 || e.pull) return; if (g.cho > 0) { g.cho -= dt; return; } if (g.giu > 0) g.giu -= dt; if (g.di > 0) g.di -= dt;   // giu: đang bị đồng loại đánh nên khựng lại; di: đánh ba nhát thì lùi tiếp một đoạn
     const gan = o => o && !o.dead && Math.abs(e.d - o.d) < 2.9 + .5 * e.k.size, m = g.di > 0 ? null : gan(g.m) ? g.m : this.enemies.reduce((a, o) => o !== e && !o.dead && o.d < e.d + .3 && e.d - o.d < 2.4 + .5 * e.k.size && (!a || o.d > a.d) ? o : a, null); g.m = m;
     if (!m) { if (g.giu > 0) return; const san = !(g.di > 0) && this.enemies.some(o => o !== e && !o.dead && o.d < e.d && e.d - o.d < 8); e.d = Math.max(0, e.d - e.k.spd * (1 - e.slow) * (san ? 1.7 : 1) * dt); return; }   // san: thấy đồng loại phía sau thì lao tới
     if ((g.c -= dt) > 0) return; g.c = N.gian; if (m.tg) m.tg.giu = N.gian + .1; if ((g.nhat = (g.nhat || 0) + 1) >= 3) { g.nhat = 0; g.di = 1.3; } if (N.gio) g.nh = Math.min(N.day, g.nh + 1);
@@ -107,7 +108,7 @@ export class Sim {
   // máy khách chỉ đoán trước chuyển động, mọi con số do chủ phòng quyết định
   ghost(dt) {
     if (this.over) return; if (this.active) for (const k in this.ults) this.ults[k] = Math.max(0, this.ults[k] - dt);
-    for (const e of this.enemies) { e.stunT -= dt; e.slowT -= dt; if (e.choi > 0) e.choi -= dt; if (e.an > 0) e.an -= dt; if (e.tg && (e.tg.t -= dt) > 0) { if (e.tg.cho > 0) e.tg.cho -= dt; else if (!e.tg.dung && e.stunT <= 0) e.d = Math.max(0, e.d - e.k.spd * (1 - (e.slowT > 0 ? e.slow : 0)) * dt); } else if (e.stunT <= 0) e.d = Math.min(this.path.len, e.d + e.k.spd * (1 - (e.slowT > 0 ? e.slow : 0)) * (e.choi > 0 ? .6 : 1) * dt); Object.assign(e, this.path.at(e.d)); }
+    for (const e of this.enemies) { e.stunT -= dt; e.slowT -= dt; if (e.choi > 0) e.choi -= dt; if (e.an > 0) e.an -= dt; if (e.k.ao) this.anHien(e, dt); if (e.nghi > 0) { e.nghi -= dt; continue; } if (e.k.boss) { if (e.stunT <= 0) e.d = Math.min(this.path.len, e.d + this.toc(e) * dt); Object.assign(e, this.path.at(e.d)); continue; } if (e.tg && (e.tg.t -= dt) > 0) { if (e.tg.cho > 0) e.tg.cho -= dt; else if (!e.tg.dung && e.stunT <= 0) e.d = Math.max(0, e.d - e.k.spd * (1 - (e.slowT > 0 ? e.slow : 0)) * dt); } else if (e.stunT <= 0) e.d = Math.min(this.path.len, e.d + e.k.spd * (1 - (e.slowT > 0 ? e.slow : 0)) * (e.choi > 0 ? .6 : 1) * dt); Object.assign(e, this.path.at(e.d)); }
   }
   emit(type, o) { this.events.push({ type, ...o }); }
 
@@ -170,13 +171,15 @@ export class Sim {
   alive() { return this.enemies.filter(e => !e.dead); }
   strongest() { return this.alive().sort((a, b) => b.hp - a.hp)[0]; }
   after(t, fn) { this.tasks.push({ t, fn }); }
-  pull(e, d, t) { e.pull = { to: Math.max(0, d), t }; }
+  // Trùm miễn nhiễm mọi hiệu ứng làm lệch vị trí: đẩy, kéo, hất, tua ngược, bắt quay đầu. Mọi chiêu mới có dịch chuyển đều phải đi qua pull, tuaVe hoặc hỏi mien trước. Trùm vẫn chịu chậm (tối đa còn nửa tốc độ, không cộng dồn), choáng và ngưng đọng nửa thời gian, chảy máu, độc, thiêu đốt
+  mien(e) { if (!e.k.boss) return false; if (!(e.mienT > this.time0)) { e.mienT = this.time0 + 2.5; this.emit('mien', { e }); } return true; }
+  pull(e, d, t) { if (this.mien(e)) return; e.pull = { to: Math.max(0, d), t }; }
   boost(u) { return 1 + u.buff + (u.vkT > 0 ? u.vkD : 0); }
-  nhanh(u) { return 1 + u.haste + (u.vkT > 0 ? u.vkH : 0); }   // vkT, vkH, vkD: buff Giao Hưởng Vĩnh Dạ của Thiên Vịnh (giây còn lại, tốc đánh, sát thương)
+  nhanh(u) { return (1 + u.haste + (u.vkT > 0 ? u.vkH : 0)) * (u.toT > 0 ? 1 - u.toM : 1); }   // vkT, vkH, vkD: buff Giao Hưởng Vĩnh Dạ của Thiên Vịnh (giây còn lại, tốc đánh, sát thương)
   // chỗ con quái sẽ đi tới sau t giây, để chiêu chậm rơi trúng đầu
   // tua con quái ngược dọc đường về mốc to trong T giây, êm ở hai đầu (Hồi Quy)
-  tuaVe(e, to, T) { e.pull = { d0: e.d, to, t: T, T }; }
-  don(e, t) { const p = this.path.at(Math.min(this.path.len, e.d + (e.pull || e.tg ? 0 : e.k.spd * (1 - (e.slow || 0)) * Math.max(0, t - Math.max(0, e.stunT))))); return { x: p.x, z: p.z }; }
+  tuaVe(e, to, T) { if (this.mien(e)) return; e.pull = { d0: e.d, to, t: T, T }; }
+  don(e, t) { const p = this.path.at(Math.min(this.path.len, e.d + (e.pull || e.tg && !e.k.boss ? 0 : e.k.spd * (1 - (e.slow || 0)) * Math.max(0, t - Math.max(0, e.stunT))))); return { x: p.x, z: p.z }; }
   // Tung tuyệt chiêu. Trả về câu báo lỗi, hoặc null nếu thành công
   castUlt(id) {
     const U = ULT[id], u = this.units.filter(o => o.id === id && o.o === this.me).sort((a, b) => b.level - a.level)[0], all = this.alive().filter(e => (!u || U?.dong || trung(u.d, e)) && (!U?.local || !u || Math.hypot(e.x - u.x, e.z - u.z) <= tamUlt(U, u)));
@@ -194,11 +197,12 @@ export class Sim {
   }
   spawn(type, d = 0) {
     const k = this.stage.foes[type], hp = this.stage.hpAt(this.wave) * k.hp * (k.boss ? this.stage.bossHp : 1) * (1 + .75 * (this.heads - 1));
-    const e = { uid: ++this.uid, type, k, hp, max: hp, d, slow: 0, slowT: 0, stunT: 0, healT: 1, shield: k.shield || 0, dots: new Map(), ...this.path.at(d) };
+    const e = { uid: ++this.uid, type, k, hp, max: hp, d, slow: 0, slowT: 0, stunT: 0, healT: 1, shield: k.khien ? Math.round(hp * k.khien) : k.shield || 0, dots: new Map(), ...this.path.at(d) }; if (k.ao) e.ao = k.ao[0] * (.3 + .7 * this.rng()); if (k.to) e.t1 = 1.5; if (k.pha) { e.ph = 1; e.t1 = 3; e.goi = 0; }
     this.enemies.push(e); this.emit('spawn', { e });
   }
   hit(e, dmg, u, quiet) {           // quiet: sát thương độc, không bị giáp chặn
     if (e.dead) return;
+    if (e.shield > 0 && !quiet && e.k.khien) { const c = Math.min(e.shield, dmg); e.shield -= c; dmg -= c; if (u) u.dealt += c; this.emit('khien', { e, dmg: c }); if (e.shield < .5) { e.shield = 0; this.emit('khienVo', { e }); } if (dmg < .5) return; }
     if (e.shield > 0 && !quiet) { e.shield--; this.emit('block', { e }); return; }
     if (e.mong) { e.mong = 0; if (e.stunT > 0) { e.stunT = 0; e.immune = Math.min(e.immune || 0, 1.5); this.emit('tinh', { uid: e.uid }); } }   // giấc mộng của Dạ Điệp: trúng đòn khác là tỉnh
     const real = Math.min(e.hp, dmg); e.hp -= dmg; if (u) u.dealt += real;
@@ -211,11 +215,11 @@ export class Sim {
     if (e.k.split) for (let i = 0; i < e.k.split; i++) this.spawn('mini', Math.max(0, e.d - i * 1.6));
   }
   strike(u, e, dmg) {
-    const d = u.d;
+    const d = u.d; if (e.k.ne && (e.ao < 0 || this.rng() < e.k.ne)) { this.emit('ne', { e }); return; }   // Ma Đom Đóm né đòn đánh thường, không né được tuyệt chiêu
     if (d.crit && this.rng() < d.crit) { dmg *= 2; this.emit('crit', { e }); }
     if (d.slow && d.slow >= e.slow) { e.slow = d.slow * (e.k.boss ? .5 : 1); e.slowT = d.slowT; }
     if (d.stun && this.rng() < d.stun * (e.k.boss ? .3 : 1) && !(e.immune > 0)) { e.stunT = d.stunT; e.immune = d.stunT + 1.5; e.mong = 0; }
-    if (d.push && !(e.pushCd > 0)) { e.d = Math.max(0, e.d - d.push * (e.k.boss ? .25 : 1)); e.pushCd = 3; }
+    if (d.push && !(e.pushCd > 0) && !this.mien(e)) { e.d = Math.max(0, e.d - d.push); e.pushCd = 3; }
     if (d.anMon) this.anMon(e, u.s.dot * this.boost(u), d.dotT, u, true); else if (d.thieu) { this.thieuDot(e, u.s.dot * this.boost(u), d.dotT, u); e.an = d.an; } else if (d.nguyet) this.vetTrang(e, u.s.dot * this.boost(u), d.dotT, u, d.nguyet); else if (d.riMau) this.riMau(e, u.s.dot * this.boost(u), d.dotT, u); else if (d.dot) e.dots.set(u.uid, { dps: u.s.dot * this.boost(u), t: d.dotT, u });
     this.hit(e, dmg, u);
     if (d.exec && !e.dead && !e.k.boss && e.hp < e.max * d.exec) { this.emit('exec', { e }); u.dealt += e.hp; this.kill(e); }
@@ -229,11 +233,28 @@ export class Sim {
   }
   targets(u) {
     const r = u.s.range;
-    return this.enemies.filter(e => !e.dead && trung(u.d, e) && Math.hypot(e.x - u.x, e.z - u.z) <= r);
+    return this.enemies.filter(e => !e.dead && !(e.ao < 0) && trung(u.d, e) && Math.hypot(e.x - u.x, e.z - u.z) <= r);
   }
   pick(u, list) {
     const key = { first: e => -e.d, last: e => e.d, strong: e => -e.hp, near: e => Math.hypot(e.x - u.x, e.z - u.z) }[u.target];
     return list.reduce((a, b) => key(b) < key(a) ? b : a);
+  }
+  // tốc độ đi của một con quái lúc này. Trùm không bao giờ chậm quá một nửa
+  toc(e) { const k = (1 - (e.slowT > 0 ? e.slow : 0)) * (e.choi > 0 ? .6 : 1); return e.k.spd * (e.k.boss ? Math.max(.5, k) * (e.k.pha?.toc[(e.ph || 1) - 1] || 1) : k); }
+  anHien(e, dt) { e.ao -= dt; if (e.ao < -e.k.ao[1]) e.ao = e.k.ao[0]; }
+  ganNhat(e, xa, so) { return this.units.map(u => [Math.hypot(u.x - e.x, u.z - e.z), u]).filter(q => q[0] <= xa && q[1].d.dmg).sort((a, b) => (a[1].toT > 0) - (b[1].toT > 0) || a[0] - b[0]).slice(0, so).map(q => q[1]); }
+  // làm yếu nhân vật: chỉ giảm tốc đánh trong chốc lát, không cộng dồn, lấy mức cao hơn
+  yeu(L, m, t) { for (const u of L) { if (!this.units.includes(u)) continue; u.toM = u.toT > 0 ? Math.max(u.toM, m) : m; u.toT = Math.max(u.toT || 0, t); } }
+  // kỹ năng riêng của quái rừng: Ma Đom Đóm tàng hình, Nhện Gai phun tơ, Gấu Chúa ba giai đoạn
+  kyNang(e, dt) {
+    if (e.k.ao) return this.anHien(e, dt); if (e.stunT > 0) return; const K = e.k;
+    if (K.to) { if ((e.t1 -= dt) > 0) return; const L = this.ganNhat(e, K.to.xa, K.to.so); if (!L.length) { e.t1 = .4; return; } e.t1 = K.to.hoi; this.emit('phunTo', { uid: e.uid, ai: L.map(u => u.uid), keo: K.to.keo }); this.after(.5, () => { if (!e.dead) this.yeu(L, K.to.cham, K.to.keo); }); return; }
+    const N = K.pha, h = e.hp / e.max, ph = h <= N.nguong[1] ? 3 : h <= N.nguong[0] ? 2 : 1; if (e.nghi > 0) { e.nghi -= dt; return; }
+    if (ph > e.ph) { e.ph++; e.nghi = N.nghi; e.t1 = 1.2; this.emit('phaTrum', { e, ph: e.ph }); return; }
+    if ((e.t1 -= dt) > 0) return;
+    if (e.ph === 3 && e.goi < N.goi.toi * 2 && e.goi++ % 2 === 0) { e.t1 = N.goi.hoi / 2; e.nghi = 1.1; this.emit('trumDanh', { e, kieu: 'goi', ai: [] }); this.after(.7, () => { if (!e.dead) N.goi.con.forEach((t, i) => this.spawn(t, Math.max(0, e.d - 3 - i * 1.7))); }); return; }
+    if (e.ph >= 2) { const L = this.units.filter(u => u.d.dmg && Math.hypot(u.x - e.x, u.z - e.z) <= N.re.r); if (!L.length) { e.t1 = .5; return; } e.t1 = e.ph === 3 ? N.goi.hoi / 2 : N.re.hoi; e.nghi = 1; this.emit('trumDanh', { e, kieu: 're', ai: L.map(u => u.uid), R: N.re.r, keo: N.re.keo }); this.after(.6, () => { if (!e.dead) this.yeu(L, N.re.cham, N.re.keo); }); return; }
+    const L = this.ganNhat(e, N.vuot.xa, 1); if (!L.length) { e.t1 = .5; return; } e.t1 = N.vuot.hoi; e.nghi = .9; this.emit('trumDanh', { e, kieu: 'vuot', ai: L.map(u => u.uid), keo: N.vuot.keo }); this.after(.55, () => { if (!e.dead) this.yeu(L, N.vuot.cham, N.vuot.keo); });
   }
   attack(u) {
     const list = this.targets(u); if (!list.length) return false;
@@ -273,7 +294,7 @@ export class Sim {
     this.emit('attack', { u, to }); return true;
   }
   step(dt) {
-    if (this.remote) return this.ghost(dt); if (this.over) return; this.tinhSong(dt); this.tinhNhat();
+    this.time0 += dt; if (this.remote) return this.ghost(dt); if (this.over) return; this.tinhSong(dt); this.tinhNhat();
     if (this.active && this.queue.length) {
       this.wait -= dt;
       if (this.wait <= 0) { const [t, gap] = this.queue.shift(); this.spawn(t); this.wait += gap; }
@@ -287,8 +308,10 @@ export class Sim {
       if (e.dead) continue;
       if (e.an > 0) e.an -= dt; if (e.choi > 0) e.choi -= dt; if (e.k.heal && e.stunT <= 0 && !(e.choi > 0) && (e.healT -= dt) <= 0) { e.healT = 1.2; this.emit('heal', { e }); for (const o of this.enemies) if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 8) o.hp = Math.min(o.max, o.hp + o.max * e.k.heal * (o.k.boss ? .15 : 1)); }
       if ((e.slowT -= dt) <= 0) e.slow = 0;
+      if (e.k.boss) { if (e.stunT > 0 && !e.dangCh) { if (e.khCh > 0) e.stunT = 0; else e.dangCh = 1; } if (e.stunT <= 0 && e.dangCh) { e.dangCh = 0; e.khCh = 3; } if (e.khCh > 0) e.khCh -= dt; }   // trùm: hết choáng thì miễn choáng 3 giây
       e.stunT -= dt; if (e.stunT <= 0) e.mong = 0;
-      if (e.pull?.T) { const k = Math.min(1, 1 - (e.pull.t - dt) / e.pull.T); e.d = e.pull.d0 + (e.pull.to - e.pull.d0) * k * k * (3 - 2 * k); if ((e.pull.t -= dt) <= 0) { e.d = e.pull.to; e.pull = null; } } else if (e.pull) { e.d += (e.pull.to - e.d) * Math.min(1, dt * 5); if ((e.pull.t -= dt) <= 0) e.pull = null; } else if (e.stunT <= 0 && !e.tg) e.d += e.k.spd * (1 - e.slow) * (e.choi > 0 ? .6 : 1) * dt;   // choi: chói mắt nên đi chậm
+      if (e.pull?.T) { const k = Math.min(1, 1 - (e.pull.t - dt) / e.pull.T); e.d = e.pull.d0 + (e.pull.to - e.pull.d0) * k * k * (3 - 2 * k); if ((e.pull.t -= dt) <= 0) { e.d = e.pull.to; e.pull = null; } } else if (e.pull) { e.d += (e.pull.to - e.d) * Math.min(1, dt * 5); if ((e.pull.t -= dt) <= 0) e.pull = null; } else if (e.stunT <= 0 && (!e.tg || e.k.boss) && !(e.nghi > 0)) e.d += this.toc(e) * dt;   // choi: chói mắt nên đi chậm
+      if (e.k.to || e.k.pha || e.k.ao) this.kyNang(e, dt); if (e.dead) continue;
       if (e.tg) { this.thaoTung(e, dt); if (e.dead) continue; }
       Object.assign(e, this.path.at(e.d));
       if (e.d >= this.path.len) {
@@ -297,7 +320,7 @@ export class Sim {
       }
     }
     for (const u of this.units) {
-      if (u.vkT > 0) u.vkT -= dt; if (u.d.kind === 'support' || u.d.kind === 'farm') continue;
+      if (u.vkT > 0) u.vkT -= dt; if (u.toT > 0) u.toT -= dt; if (u.d.kind === 'support' || u.d.kind === 'farm') continue;
       u.t -= dt; if (u.frenzy > 0) u.frenzy -= dt; if (u.t <= 0 && this.attack(u)) u.t = u.s.cd / this.nhanh(u) / (u.frenzy > 0 ? 3 : 1);
     }
     if (this.enemies.some(e => e.dead)) this.enemies = this.enemies.filter(e => !e.dead);
