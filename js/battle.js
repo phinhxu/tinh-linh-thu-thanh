@@ -264,10 +264,10 @@ export class View {
 }
 
 export class Battle extends View {
-  constructor(canvas, overlay, stage, stars, hooks, me = 'toi', saved = null, shirt = 0) {
+  constructor(canvas, overlay, stage, stars, hooks, me = 'toi', saved = null, shirt = 0, bo = null) {
     const sim = new Sim(stage, stars, Math.random, me); if (saved) { sim.load(saved); sim.join(me, stars); } super(canvas, overlay, sim, hooks); this.friends = new Map();
     this.yaw = Math.PI / 2; this.pitch = .42; this.dist = this.wantDist = 17; this.focus = new THREE.Vector3(); this.overview = false;
-    this.world = buildWorld(this.scene, this.sim); nheBanDo(this.scene); this.lamNong(); this.player = new Player(this.scene, this.world.start, this.world.solids, this.world.blocks, COLORS[shirt]); this.player.pos.x -= shirt * 2.6; this.focus.copy(this.player.pos);
+    this.world = buildWorld(this.scene, this.sim); nheBanDo(this.scene); this.lamNong(); this.player = new Player(this.scene, this.world.start, this.world.solids, this.world.blocks, bo); this.player.pos.x -= shirt * 2.6; this.focus.copy(this.player.pos);
     const over = (geo, op) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: op, depthWrite: false })); m.visible = false; m.renderOrder = 2; this.scene.add(m); return m; };
     this.buc = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c8ff6a', transparent: true, opacity: .35, depthWrite: false }), Math.max(1, this.sim.hills.length)); { const d = new THREE.Object3D(); this.sim.hills.forEach((h, i) => { d.position.set(h.x, h.h + .3, h.z); d.scale.set(h.w - 1.4, 1, h.d - 1.4); d.updateMatrix(); this.buc.setMatrixAt(i, d.matrix); }); this.buc.count = this.sim.hills.length; this.buc.frustumCulled = false; this.buc.visible = false; this.scene.add(this.buc); }   // chỗ sáng cho biết đặt được ở đâu
     this.rangeDisc = over(G.disc, .18); this.rangeRing = over(G.ring, .9);
@@ -276,7 +276,7 @@ export class Battle extends View {
     this.alive = true; this.last = performance.now(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
   // bạn chơi khác trong phòng
-  friend(pid, name, color) { let f = this.friends.get(pid); if (!f) this.friends.set(pid, f = { p: new Player(this.scene, this.world.start, [], this.world.blocks, COLORS[color]) }); f.name = name; f.color = COLORS[color]; f.p.g.visible = true; return f; }
+  friend(pid, name, color, bo) { let f = this.friends.get(pid); if (!f) this.friends.set(pid, f = { p: new Player(this.scene, this.world.start, [], this.world.blocks, bo) }); f.name = name; f.color = COLORS[color]; f.p.g.visible = true; return f; }
   unfriend(pid) { const f = this.friends.get(pid); if (f) { this.scene.remove(f.p.g); this.friends.delete(pid); } }
   where() { const p = this.player, r = v => Math.round(v * 100) / 100; return [r(p.pos.x), r(p.pos.y), r(p.pos.z), r(p.face), r(p.move)]; }
   // trang đang bị che (chuyển tab, sang ứng dụng khác): trận vẫn chạy đúng nhịp như lúc đang nhìn, chỉ không vẽ. dt: giây thật

@@ -8,6 +8,8 @@ export const clean = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''
 const text = (v, n) => String(v ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, n);
 function safeStars(o) { const out = {}; for (const k in o || {}) { const i = +k, v = +o[k]; if (Number.isInteger(i) && i >= 1 && i <= 36 && v >= 0) out[i] = Math.min(5, Math.floor(v)); } return out; }
 
+// bộ đồ avatar của người khác: chỉ nhận gói nhỏ, nội dung được js/avatar.js lọc lại trước khi dựng
+const boDo = o => { try { return o && typeof o === 'object' && JSON.stringify(o).length < 700 ? o : null; } catch { return null; } };
 // kết nối thử trên máy khi lập trình: thêm ?peer=9000 lúc chạy localhost
 const dev = location.hostname === 'localhost' && new URLSearchParams(location.search).get('peer');
 const opts = dev ? { host: 'localhost', port: +dev, path: '/', secure: false } : {};
@@ -64,11 +66,11 @@ export class Net {
         if (this.playing && !(old && id !== this.chuCu && Date.now() < this.choDen)) return thoi('dang');      // đã vào trận thì khóa phòng, rớt mạng coi như rời trận. Riêng lúc chủ phòng cũ vừa mất, những người còn lại có ít giây để nối sang chủ phòng mới
         if (!old && this.list.length >= this.toiDa) { const off = this.list.find(m => !m.on && !this.playing); if (off) delete this.members[off.pid]; else return thoi('full'); }
         pid = id; const prev = this.conns.get(pid); this.conns.set(pid, c); c.seen = performance.now(); prev?.close();
-        const used = this.list.map(m => m.color); this.members[pid] = { name: text(d.me?.name, 14) || 'Bạn', stars: safeStars(d.me?.stars), color: old?.color ?? [0, 1, 2, 3].find(i => !used.includes(i)) ?? 0, on: true, ss: 0 };
+        const used = this.list.map(m => m.color); this.members[pid] = { name: text(d.me?.name, 14) || 'Bạn', stars: safeStars(d.me?.stars), av: boDo(d.me?.av), color: old?.color ?? [0, 1, 2, 3].find(i => !used.includes(i)) ?? 0, on: true, ss: 0 };
         c.send({ t: 'ok', pid }); this.on.joined?.(pid); this.sync(); if (this.playing) c.send(this.startMsg()); return;
       }
       if (!pid || this.conns.get(pid) !== c) return; c.seen = performance.now();
-      if (d.t === 'pos') { this.on.pos(pid, d.p); this.all({ t: 'pos', pid, p: d.p }, pid); } else if (d.t === 'act') c.send({ t: 'res', n: d.n, err: this.on.act(pid, d.k, d.a) ?? null }); else if (d.t === 'me') { this.members[pid].stars = safeStars(d.me?.stars); this.on.joined?.(pid); } else if (d.t === 'ss') { this.members[pid].ss = [1, 0, -1].includes(d.v) ? d.v : 0; this.sync(); } else if (d.t === 'bye') this.left(pid, true);
+      if (d.t === 'pos') { this.on.pos(pid, d.p); this.all({ t: 'pos', pid, p: d.p }, pid); } else if (d.t === 'act') c.send({ t: 'res', n: d.n, err: this.on.act(pid, d.k, d.a) ?? null }); else if (d.t === 'me') { this.members[pid].stars = safeStars(d.me?.stars); this.members[pid].av = boDo(d.me?.av); if (this.playing) this.on.joined?.(pid); else this.sync(); } else if (d.t === 'ss') { this.members[pid].ss = [1, 0, -1].includes(d.v) ? d.v : 0; this.sync(); } else if (d.t === 'bye') this.left(pid, true);
     });
     c.on('close', () => pid && this.conns.get(pid) === c && this.left(pid));
   }
@@ -87,7 +89,7 @@ export class Net {
     else if (d.t === 'pos') this.on.pos(d.pid, d.p); else if (d.t === 'res') { if (d.err) this.on.err(d.err); } else if (d.t === 'lobby') { this.playing = null; this.on.lobby(); }
   }
   act(k, a) { if (this.up?.open) this.up.send({ t: 'act', n: ++this.epoch, k, a }); else this.on.err('Đang nối lại, chờ chút nhé'); }
-  refresh(me) { this.me = me; if (this.host) { this.members[this.pid].stars = me.stars; } else this.up?.open && this.up.send({ t: 'me', me }); }
+  refresh(me) { this.me = me; if (this.host) { this.members[this.pid].stars = me.stars; this.members[this.pid].av = me.av; if (!this.playing) this.sync(); } else this.up?.open && this.up.send({ t: 'me', me }); }
   pos(p) { if (this.host) this.all({ t: 'pos', pid: this.pid, p }); else if (this.up?.open) this.up.send({ t: 'pos', p }); }
 
   /* ---- nhịp kiểm tra và thay chủ phòng ---- */

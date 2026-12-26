@@ -15,12 +15,15 @@ import { TIN, hoiTin, baoTri, chuaDoc, canMo, daXem, dungHien, boQua, choAi, gio
 import * as TK from './tai-khoan.js';
 import { doc, fresh, ghi as ghiMay, maSaoLuu, docMa, sangNgay, nhanDuoc, homNay, cap } from './luu.js';
 import { Net, clean, COLORS, MAX_PLAYERS } from './net.js';
+import { trangTu, bamTu, boSan, matAvatar, datVi } from './avatar-tu.js';
+import { moKho, boDo, luuDo, khiDoi } from './avatar-kho.js';
+import { ngauNhien } from './avatar.js';
 import { coDS, dsPhong, baoPhong, loiMoi, moiServer } from './phong.js';
 
 const $ = s => document.querySelector(s), MKEY = 'tinh-linh-thu-thanh-v2-tran';
 const KIND = { single: 'Đơn mục tiêu', splash: 'Nổ lan', chain: 'Lan truyền', line: 'Xuyên hàng', support: 'Hỗ trợ', farm: 'Tạo vàng' };
 const TARGET = { first: 'Đi đầu', last: 'Đi cuối', strong: 'Khỏe nhất', near: 'Gần nhất' };
-const ORDER = BAC, TABS = ['home', 'battle', 'room', 'summon', 'units', 'upgrade', 'quest', 'shop'];
+const ORDER = BAC, TABS = ['home', 'battle', 'room', 'summon', 'units', 'upgrade', 'tudo', 'quest', 'shop'];
 
 const coBan = (() => { try { return !!localStorage.getItem('tinh-linh-thu-thanh-v2'); } catch { return false; } })(); const ADMIN = AD.ADMIN; let [save, loiNhan] = ADMIN ? [AD.banDau()] : doc();
 const ghi = o => { if (ADMIN) return AD.giuNgoc(o); const r = ghiMay(o); if (r) TK.canLuu(); return r; }, store = () => ghi(save);
@@ -42,7 +45,7 @@ const worldOpen = w => FULL || w === 0 || starOf(w - 1, 4) > 0;      // thắng 
 const open = (w, n) => worldOpen(w) && (FULL || n === 0 || starOf(w, n - 1) > 0);
 
 /* ---------- Thông báo, bảo trì, bản chỉnh số mới (js/tin.js) ---------- */
-const ranh = () => !battle && !net && !dangGoi && !dangNhan && !$('#dialog').open, KHOI = ADMIN;      // chế độ thử không bị bảo trì chặn, vì không lưu gì
+const ranh = () => !$('#taoava') && !battle && !net && !dangGoi && !dangNhan && !$('#dialog').open, KHOI = ADMIN;      // chế độ thử không bị bảo trì chặn, vì không lưu gì
 const khoaBT = () => !KHOI && baoTri() === 'dang';
 function coTin() {      // vừa hỏi máy chủ xong
   // có bản chỉnh số mới: tải lại trang lúc đang ở sảnh, không bao giờ cắt ngang trận. Mỗi bản chỉ tải lại một lần
@@ -69,10 +72,17 @@ function veTin() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) xemTin(2e4); }); setInterval(() => { if (!document.hidden || battle) xemTin(baoTri() === 'dang' ? 2e4 : 9e4); if (TIN.bt) veTin(); }, 1000);
 
 /* ---------- Sảnh ---------- */
+/* ---------- Avatar: hồ sơ, tủ đồ, dựng lần đầu ---------- */
+const veMat = () => { const h = matAvatar(boDo()), o = $('#mat'); if (o.dataset.h !== h.slice(0, 900)) { o.innerHTML = h; o.dataset.h = h.slice(0, 900); } };
+datVi({ co: () => save.vang, tru: (g, ten) => { if (save.vang < g) return false; save.vang -= g; store(); $('#vang').textContent = save.vang; sfx('coin'); toast(`Đã mua ${ten}`); return true; } });
+khiDoi(() => { veMat(); net?.refresh(meCard()); });
+// đăng nhập xong: lấy avatar của tài khoản, tài khoản chưa có thì mở màn dựng avatar
+async function moAvatar(id) { if (ADMIN || !await moKho(id) || $('#cua') || $('#taoava') || battle) return; luuDo(ngauNhien()); const o = document.createElement('section'); o.id = 'taoava'; document.body.append(o); if ($('#dialog').open) $('#dialog').close(); $('#lobby').inert = true; trangTu(o, true); }
+const xongAvatar = () => { boSan(); $('#taoava')?.remove(); $('#lobby').inert = false; lobby(); toast('Avatar của bạn đã sẵn sàng. Đổi đồ ở mục Tủ đồ', 3500); };
 const doiHinh = () => `<section class="team"><h2>Đội hình <small>${save.team.length}/${TEAM}</small></h2><div class="slots">${Array.from({ length: TEAM }, (_, i) => save.team[i]
     ? `<button class="unit" data-info="${save.team[i]}" style="${mau(save.team[i])}">${card(save.team[i])}</button>` : `<button class="unit empty" data-tab="units">Thêm</button>`).join('')}</div></section>`;
 function lobby() {
-  if (sangNgay(save)) store(); quaMoc(); const L = cap(save.xp); $('#cap').innerHTML = `Cấp <b>${L.c}</b><i style="--k:${L.xp / L.can}"></i>`; $('#cap').title = `${L.xp}/${L.can} kinh nghiệm`; $('#qua').hidden = !coQua(); $('#nang').hidden = !Object.keys(save.owned).some(id => tangDuoc(save, id)); $('#vang').textContent = save.vang; $('#ten').textContent = save.name || 'Người chơi'; $('#mat').innerHTML = ava(save.team[0] || 24); if (location.hash.slice(1) !== tab) history.replaceState(null, '', location.pathname + location.search + '#' + tab);
+  if (sangNgay(save)) store(); quaMoc(); const L = cap(save.xp); $('#cap').innerHTML = `Cấp <b>${L.c}</b><i style="--k:${L.xp / L.can}"></i>`; $('#cap').title = `${L.xp}/${L.can} kinh nghiệm`; $('#qua').hidden = !coQua(); $('#nang').hidden = !Object.keys(save.owned).some(id => tangDuoc(save, id)); $('#vang').textContent = save.vang; $('#ten').textContent = save.name || 'Người chơi'; veMat(); if (location.hash.slice(1) !== tab) history.replaceState(null, '', location.pathname + location.search + '#' + tab);
   document.body.className = 'lobby'; $('#gems').textContent = save.gems;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (tab === 'room' ? 'battle' : tab) ? 'page' : 'false'));
   const team = doiHinh();
@@ -90,7 +100,7 @@ function lobby() {
         : `<div class="endless"><p>Quái kéo tới không dừng và mạnh dần, cứ 5 đợt có tinh nhuệ, cứ 10 đợt có trùm. Trụ từ 10 đợt được ${GEM.cay[world]} ngọc, tính chung vào ${GEM.cayMoiNgay} lượt cày có ngọc mỗi ngày.</p><button class="cta hot" data-n="inf" ${ok ? '' : 'disabled'}>Chơi vô tận<small>${save.inf[world] ? `Kỷ lục ${save.inf[world]} đợt` : 'Chưa có kỷ lục'}</small></button></div>`}
       ${thanhQuai(W)}</section>${team}`;
   }
-  if (tab === 'units') trangNV();
+  if (tab === 'units') trangNV(); if (tab === 'tudo') { if (!$('#page .tudo')) trangTu($('#page')); } else if (!$('#taoava')) boSan();
   veTin(); ganSan();
 }
 /* ---------- Trang nhân vật: kho bên trái, thẻ nhân vật đang chọn bên phải, đội hình ghim ở đáy ---------- */
@@ -192,7 +202,7 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'cuaform') return; e.preventDefault(); const moi = kieuCua === 'tao', id = TK.chuanId($('#tkid').value), ma = $('#tkma').value.trim(), L = t => { $('.loicua').textContent = t; }, n = e.target.querySelector('.cta'); if (n.disabled) return;
   if (!TK.idDung(id)) return L(TK.LOI['id-sai']); if (!TK.maDung(ma)) return L(TK.LOI['ma-sai-dang']); if (moi && $('#tkma2').value.trim() !== ma) return L('Hai lần nhập mã số chưa giống nhau'); L(''); n.disabled = true; n.textContent = 'Đang kết nối...';
   const r = moi ? await TK.tao(id, ma, save) : await TK.vao(id, ma, save, !loiNhan && coBan); if (r.loi) { n.disabled = false; n.textContent = moi ? 'Tạo tài khoản' : 'Vào chơi'; return L(r.loi); }
-  if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); layThu(); toast(`Chào ${save.name}`); choAi(id); lobby();
+  if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); layThu(); toast(`Chào ${save.name}`); choAi(id); lobby(); moAvatar(id);
 });
 function caiDat() {
   $('#dialog').innerHTML = `<div class="result back"><h2>Cài đặt</h2><label>Tên của bạn<input id="tenmoi" maxlength="14" autocomplete="nickname" value="${esc(save.name)}" placeholder="Ví dụ: Tín"></label><div class="row"><button class="ghost" id="mute">${save.muted ? 'Bật tiếng' : 'Tắt tiếng'}</button>${coDS && !ADMIN ? `<button class="ghost" data-khongmoi>${save.khongMoi ? 'Bật lời mời từ server' : 'Tắt lời mời từ server'}</button>` : ''}${TK.bat || ADMIN ? '' : '<button class="ghost" id="backup">Sao lưu tiến trình</button>'}</div>${TK.dangVao() && !ADMIN ? `<div class="tkcd"><p>ID <b>${TK.dangVao().id}</b><small id="tkluc">${lucLuu()}</small></p><button class="ghost" data-dangxuat>Đăng xuất</button></div>` : ''}${DT && !daCai() ? `<p class="caimh"><b>Chơi toàn màn hình, không vướng thanh trình duyệt:</b> ${IOS ? 'bấm nút Chia sẻ của Safari, chọn Thêm vào Màn hình chính, rồi mở game từ biểu tượng đó. ' + (TK.bat ? 'Lần đầu mở, bạn đăng nhập lại đúng ID của mình là có đủ tiến trình.' : 'Bản này lưu tiến trình riêng, nên hãy bấm Sao lưu tiến trình và chép mã trước để nhập lại.') : 'mở menu trình duyệt, chọn Thêm vào màn hình chính, rồi mở game từ biểu tượng đó.'}</p>` : ''}<button class="cta" data-luuten>Xong</button></div>`; if (!$('#dialog').open) $('#dialog').showModal();
@@ -230,7 +240,7 @@ async function moiTatCa() {
   toast(r.ok ? 'Đã mời toàn server, chờ người đồng ý nhé' : r.loi === 'cho' ? `Bạn vừa mời rồi, chờ ${dongHo2(r.con * 1000)} nữa` : 'Chưa gửi được lời mời, hãy thử lại', 3500); veNutMoi();
 }
 const veNutMoi = () => { const b = $('[data-moisv]'); if (!b) return; const c = chuMoi(); if (b.textContent !== c.chu) b.textContent = c.chu; b.disabled = !!c.tat; };
-const nhanMoi = () => !ADMIN && coDS && !battle && !net && !joining && !dangGoi && !document.hidden && !$('#cua') && !$('#baotri') && !$('#dialog').open;
+const nhanMoi = () => !$('#taoava') && !ADMIN && coDS && !battle && !net && !joining && !dangGoi && !document.hidden && !$('#cua') && !$('#baotri') && !$('#dialog').open;
 const boMoi = () => { theMoi = null; $('#themoi')?.remove(); };
 async function xemMoi() {
   if (theMoi || !nhanMoi() || save.khongMoi) return; const L = (await loiMoi()).filter(p => !daMoi.has(`${p.ma}${p.moi}`) && moDuoc(p)); if (!L.length || theMoi || !nhanMoi()) return;
@@ -249,7 +259,7 @@ function roomPage(again) {
   const toi = net.who(net.pid), cho = net.chuaXong, dong = net.online, m = net.man;
   const tt = q => !q.on ? 'Mất kết nối' : q.pid === chuPhong() ? 'Chủ phòng' : q.ss === 1 ? '<em class="xong">Sẵn sàng</em>' : q.ss === -1 ? '<em class="loi">Chưa mở màn này</em>' : 'Chưa sẵn sàng';
   $('#page').innerHTML = `<div class="haiphong"><section class="chapter lounge">${m ? theMan(m) : '<p>Chờ chủ phòng chọn màn.</p>'}${net.host ? '<button class="ghost" data-tab="battle">Đổi màn</button>' : ''}
-      <ul class="people">${net.list.map(q => `<li class="${q.on ? '' : 'off'}"><i style="background:${COLORS[q.color | 0]}"></i><b>${esc(q.name)}${q.pid === net.pid ? ' <small>Bạn</small>' : ''}</b><span>${tt(q)}</span>${net.host && q.pid !== net.pid ? `<button class="ghost" data-moira="${esc(q.pid)}">Mời ra</button>` : ''}</li>`).join('')}${Array.from({ length: Math.max(0, net.toiDa - net.list.length) }, () => '<li class="off"><i></i><b>Còn trống</b></li>').join('')}</ul>
+      <ul class="people">${net.list.map(q => `<li class="${q.on ? '' : 'off'}"><i class="mata" style="--c:${COLORS[q.color | 0]}">${matAvatar(q.av)}</i><b>${esc(q.name)}${q.pid === net.pid ? ' <small>Bạn</small>' : ''}</b><span>${tt(q)}</span>${net.host && q.pid !== net.pid ? `<button class="ghost" data-moira="${esc(q.pid)}">Mời ra</button>` : ''}</li>`).join('')}${Array.from({ length: Math.max(0, net.toiDa - net.list.length) }, () => '<li class="off"><i></i><b>Còn trống</b></li>').join('')}</ul>
       ${dong > 1 && m?.n === 'inf' ? `<p class="nhophong">${dong} người cùng chơi: quái trâu ${Math.round(MAU_PHONG[dong - 1] * 100)}%.</p>` : ''}
       ${net.host ? `<button class="cta hot to" data-batdau ${cho.length ? 'disabled' : ''}>${cho.length ? `Chờ ${cho.map(q => esc(q.name)).join(', ')} sẵn sàng` : dong > 1 ? 'Bắt đầu' : 'Bắt đầu một mình'}</button>` : toi?.ss === -1 ? '<p class="nhophong loi">Bạn chưa mở tới màn này nên chưa vào chung được. Nhờ chủ phòng đổi màn khác nhé.</p>' : `<button class="cta ${toi?.ss === 1 ? '' : 'hot'} to" data-sansang="${toi?.ss === 1 ? 0 : 1}">${toi?.ss === 1 ? 'Đã sẵn sàng, bấm để hủy' : 'Sẵn sàng'}</button>`}</section>
     <section class="chapter lounge"><h2>Mời bạn bè</h2><div class="code">${net.code}</div><button class="cta" data-invite>Gửi link mời</button>${net.host && coDS ? `<button class="cta hot" data-moisv ${chuMoi().tat ? 'disabled' : ''}>${chuMoi().chu}</button>` : ''}${net.host ? `${nutCho()}${nutCK(net.ck)}` : `<p class="nhophong">Phòng ${net.ck ? 'công khai' : 'riêng tư'}.</p>`}<p class="nhophong">Vào trận rồi thì không ai vào thêm được. Rớt mạng coi như rời trận, những người còn lại chơi tiếp.</p><button class="ghost" data-leave>Rời phòng</button></section></div>${doiHinh()}`;
@@ -346,7 +356,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) layG
 addEventListener('storage', e => { if (ADMIN || e.key !== 'tinh-linh-thu-thanh-v2' || battle || dangGoi) return; if (TK.bat && !TK.dangVao()) return; save = doc()[0]; lobby(); });
 
 /* ---------- Trận đấu ---------- */
-const paidOut = () => save.last.includes(matchId), nid = () => Math.random().toString(36).slice(2, 12), meCard = () => ({ name: save.name || 'Bạn', stars: save.owned });
+const paidOut = () => save.last.includes(matchId), nid = () => Math.random().toString(36).slice(2, 12), meCard = () => ({ name: save.name || 'Bạn', stars: save.owned, av: boDo() });
 function start(w, n) {
   if (khoaBT()) return battle ? quit() : lobby();
   if (!save.team.length) return toast('Hãy thêm nhân vật vào đội trước'); khoaNgang();
@@ -354,11 +364,11 @@ function start(w, n) {
   if (net && !net.playing && !battle && net.chuaXong.length) return toast('Còn người chưa sẵn sàng');
   if (net) net.start(w, n, nid()); enter(w, n, net ? net.playing.id : nid()); if (net && battle) { for (const m of net.list) battle.sim.join(m.pid, m.stars); battle.sim.heads = net.online; net.announce(); }
 }
-function enter(w, n, id, saved) { tatSan();
+function enter(w, n, id, saved) { tatSan(); boSan();
   if (battle) { battle.destroy(); battle = null; } stage = makeStage(w, n); auto = false; matchId = id;
   document.body.className = 'battle'; $('#dialog').close(); $('#stageName').textContent = stage.title; $('#panel').hidden = true;
   const old = $('#c'), c = old.cloneNode(); old.replaceWith(c), $('#game').classList.toggle('online', !!net);
-  try { battle = new Battle(c, $('#fx'), stage, save.owned, { toast, change: hud, over, team: save.team, map: $('#map'), pad: $('#pad'), ult: cutin, viec: (ma, u) => { if (u.o === battle?.sim.me && !paidOut()) viec(ma); }, out, live: () => !!net, place: (id, x, z) => { if (net && !net.host) { net.act('place', [id, x, z]); return null; } const r = run(meId(), 'place', [id, x, z]); if (r) toast(r); return battle.sim.units.at(-1); } }, meId(), saved, net?.who(net.pid)?.color | 0); } catch (e) { console.error(e); battle = null; document.body.className = 'lobby'; return toast('Trình duyệt này không bật được WebGL'); }
+  try { battle = new Battle(c, $('#fx'), stage, save.owned, { toast, change: hud, over, team: save.team, map: $('#map'), pad: $('#pad'), ult: cutin, viec: (ma, u) => { if (u.o === battle?.sim.me && !paidOut()) viec(ma); }, out, live: () => !!net, place: (id, x, z) => { if (net && !net.host) { net.act('place', [id, x, z]); return null; } const r = run(meId(), 'place', [id, x, z]); if (r) toast(r); return battle.sim.units.at(-1); } }, meId(), saved, net?.who(net.pid)?.color | 0, boDo()); } catch (e) { console.error(e); battle = null; document.body.className = 'lobby'; return toast('Trình duyệt này không bật được WebGL'); }
   if (net) battle.sim.remote = !net.host; window.__battle = battle; $('#hand').dataset.t = ''; hud(); if (!Object.keys(save.cleared).length) toast('Đi lại bằng WASD hoặc cần gạt, kéo màn hình để xoay camera');
   if (saved?.v && !net) over(saved.v === 'win'); if (ADMIN) { AD.vaoTran(battle.sim); hud(); }
 }
@@ -391,7 +401,7 @@ const hooks = {
   left(pid) { const m = net.who(pid); if (battle) { battle.unfriend(pid); battle.sim.heads = net.online; } if (m) toast(battle ? `${m.name} đã rời trận` : `${m.name} đã rời phòng`); },
   start(w, n, id, s) { if (!WORLDS[w] || !(n === 'inf' || n >= 0 && n < STAGE_COUNT)) return; if (battle && matchId === id) { battle.sim.remote = true; battle.sim.load(s); return hud(); } enter(w, n, id, s); if (s.v) over(s.v === 'win'); },
   snap(s, ev, x) { if (!battle) return; const b = battle; b.sim.remote = true; b.sim.load(s); b.speed = x.sp; auto = x.auto; if (b.sim.events.length < 200) for (const v of ev) { const r = unpack(v); if (r) b.sim.events.push(r); } if (beats++ % 3 === 0) hud(); },
-  pos(pid, p) { if (!battle || pid === net.pid || !Array.isArray(p) || p.length !== 5 || !p.every(Number.isFinite)) return; const m = net.who(pid); if (m) battle.friend(pid, m.name, m.color | 0).p.net(p); },
+  pos(pid, p) { if (!battle || pid === net.pid || !Array.isArray(p) || p.length !== 5 || !p.every(Number.isFinite)) return; const m = net.who(pid); if (m) battle.friend(pid, m.name, m.color | 0, m.av).p.net(p); },
   lobby() { if (battle) { battle.destroy(); battle = null; } dropMatch(); $('#dialog').close(); tab = 'room'; lobby(); },
   promoted() { if (battle) { battle.sim.remote = false; battle.sim.heads = 1; for (const [pid] of battle.friends) battle.unfriend(pid); } toast('Bạn là chủ phòng mới, trận vẫn tiếp tục'); if (battle) hud(); else lobby(); },
   lost() { toast('Không nối lại được phòng'); leave(); },
@@ -493,7 +503,7 @@ const tuGoi = () => { if (battle && auto && !battle.sim.remote && !battle.sim.ac
 /* ---------- Sự kiện ---------- */
 const speed = () => { if (net && !net.host) return toast('Chủ phòng chỉnh tốc độ'); battle.speed = battle.speed % 3 + 1; hud(); };
 document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return; const D = b.dataset; if (ADMIN && AD.bam(D)) return; if (battle) b.blur();
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const D = b.dataset; if (ADMIN && AD.bam(D)) return; { const k = bamTu(D); if (k) { if (k === 'xong') xongAvatar(); return; } } if (battle) b.blur();
   if ('tin' in D) return moTin(); if (D.tab) { tab = D.tab; lobby(); xemTin(6e4); if (tab === 'room') taiPhong(); if ((tab === 'quest' || tab === 'home') && Date.now() - lucThu > 15e3) layThu(); scrollTo(0, 0); $('#page').scrollTop = 0; } else if (D.mode) { mode = D.mode; lobby(); } else if (D.world) { world = +D.world; lobby(); } else if (D.n) hoiMan(world, D.n === 'inf' ? 'inf' : +D.n); else if (D.next) { const [w, n] = D.next.split(',').map(Number); world = w; quit(() => start(w, n)); } else if (D.info) { veKq = 'kq' in D ? 'kq' : 'tupool' in D ? 'pool' : ''; info(+D.info); } else if (D.step) step(+D.step);  else if (D.filter) { filter = D.filter; lobby(); }
   else if (D.pull) pull(+D.pull); else if ('diemdanh' in D) { if (!nhanDuoc(save)) return; const g = DIEM_DANH[save.dd.so]; save.gems += g; save.dd = { so: (save.dd.so + 1) % DIEM_DANH.length, cuoi: homNay() }; store(); sfx('coin'); lobby(); toast(`Nhận ${g} ngọc điểm danh`); } else if (D.thu) nhanThu(+D.thu); else if (D.nhan) { const q = NHIEM_VU.find(q => q.ma === D.nhan); if (!q || !xongNV(q) || save.ngay.nhan[q.ma]) return; save.ngay.nhan[q.ma] = 1; save.gems += q.gem; store(); sfx('coin'); lobby(); toast(`Nhận ${q.gem} ngọc`); } else if ('close' in D) $('#dialog').close(); else if (D.vao) { const [w, n] = D.vao.split(',').map(Number); world = w; if (net) hoiMan(w, n); else start(w, n); } else if ('boqua' in D) { $('#dialog .kq').classList.remove('dien', 'vao'); buoc?.(); } else if ('pool' in D) poolDay(); else if ('luat' in D) luat(); else if ('lichsu' in D) lichSu(); else if ('tailai' in D) { loiGoi = ''; pool = null; lobby(); } else if (D.sao) { if (tangSao(save, +D.sao)) { store(); net?.refresh(meCard()); sfx('up'); toast(`${byId[+D.sao].name} lên ${save.owned[+D.sao]} sao`); } lobby(); if ($('#dialog[open] .ct')) info(+D.sao); } else if ('tanghet' in D) { let c = 0; for (const id of Object.keys(save.owned)) while (tangSao(save, +id)) c++; store(); net?.refresh(meCard()); sfx('up'); lobby(); toast(`Đã tăng ${c} sao`); } else if ('caidat' in D) caiDat(); else if ('luuten' in D) { save.name = $('#tenmoi').value.trim().slice(0, 14); store(); net?.refresh(meCard()); $('#dialog').close(); lobby(); } else if ('again' in D) quit(() => start(stage.w, stage.n)); else if ('home' in D) quit();
   else if (D.chon) xemNV(+D.chon); else if (D.doi) { save.doi[save.doiSo] = [...save.team]; save.doiSo = +D.doi; save.team = [...save.doi[save.doiSo]]; store(); net?.refresh(meCard()); lobby(); toast(save.team.length ? `Đang dùng Đội ${save.doiSo + 1}` : `Đội ${save.doiSo + 1} đang trống, hãy thêm nhân vật`); } else if ('botdoi' in D) { save.team = []; store(); net?.refresh(meCard()); lobby(); } else if (D.team) { const id = +D.team, i = save.team.indexOf(id); if (i >= 0) save.team.splice(i, 1); else if (save.team.length >= TEAM) return toast(`Đội đã đủ ${TEAM}, hãy bỏ bớt một nhân vật`); else save.team.push(id); store(); net?.refresh(meCard()); lobby(); if ($('#dialog[open] .ct')) info(id); }
@@ -524,7 +534,7 @@ lobby();
 if (ADMIN) { document.body.classList.add('admin'); $('#lobby').insertAdjacentHTML('afterbegin', AD.thanhAdmin()); AD.noi({ d: () => $('#dialog'), battle: () => battle, stage: () => stage, save: () => save, dat: s => { save = s; }, lobby, hud, toast, lai: () => enter(stage.w, stage.n, nid()), pool: () => { pool = null; lobby(); } }); }
 if (TK.bat && !ADMIN) {
   TK.noi({ layLuu: () => save, coThu: n => { if (n !== thu.length) setTimeout(layThu); }, doi: () => { const e = $('#tkluc'); if (e) e.textContent = lucLuu(); }, hetPhien: () => { dangTai = false; kieuCua = 'vao'; if (net) leave(); if (battle) quit(); save = fresh(); thu = []; ghiMay(save); dropMatch(); lobby(); cua('Phiên chơi đã hết, thường là do tài khoản vừa đăng nhập ở máy khác. Hãy đăng nhập lại'); } });
-  choAi(TK.dangVao()?.id); dangTai = !!TK.dangVao(); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mã số một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); });
+  choAi(TK.dangVao()?.id); dangTai = !!TK.dangVao(); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mã số một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); if (s || TK.dangVao()) moAvatar(TK.dangVao()?.id); });
 }
 if (loiNhan) toast(loiNhan); xemTin(0);
 /* ---------- Điện thoại chơi ngang: cầm dọc thì hiện màn che, trận vẫn chạy ---------- */

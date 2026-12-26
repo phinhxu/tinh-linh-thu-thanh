@@ -1,23 +1,14 @@
-// Nhân vật chính do người chơi điều khiển: dáng khối, có khớp tay chân.
+// Avatar do người chơi điều khiển trên bản đồ: đi, chạy, nhảy. Hình dáng lấy từ tủ đồ, không liên quan tới Unit.
 import * as THREE from 'three';
-import { BOX, lam, height, WALK_W, WALK_H } from './world.js';
+import { height, WALK_W, WALK_H } from './world.js';
+import { dungAvatar, voCanh } from './avatar.js';
 
 export class Player {
-  constructor(scene, start, solids, blocks = [], shirt = '#1fa08f') {
+  // bo: bộ đồ của avatar (js/avatar.js)
+  constructor(scene, start, solids, blocks = [], bo) {
     this.blocks = blocks;
     this.solids = solids; this.pos = new THREE.Vector3(start.x, 0, start.z); this.vy = 0; this.ground = true; this.move = 0; this.phase = 0; this.face = -Math.PI / 2;
-    const g = this.g = new THREE.Group(), b = this.body = new THREE.Group(); g.add(b); scene.add(g);
-    const P = (c, x, y, z, w, h, d, parent = b) => { const m = new THREE.Mesh(BOX, lam(c)); m.position.set(x, y, z); m.scale.set(w, h, d); m.castShadow = true; parent.add(m); return m; };
-    const limb = (x, y) => { const j = new THREE.Group(); j.position.set(x, y, 0); b.add(j); return j; };
-    // mặt hướng về +z
-    P(shirt, 0, 1.6, 0, 1.1, 1.15, .6); P('#f6f0de', 0, 1.6, .31, .3, 1.1, .02); P('#5b3d2b', 0, 1.06, 0, 1.14, .16, .64); P('#ffc94f', 0, 1.06, .33, .24, .2, .04);
-    P('#e0693f', 0, 2.22, 0, 1.0, .24, .74); this.scarf = limb(.25, 2.2); this.scarf.position.z = -.36; P('#e0693f', 0, -.45, 0, .3, .95, .08, this.scarf);
-    P('#8a5a35', 0, 1.68, -.45, .8, .85, .32); P('#ffc94f', 0, 1.62, -.62, .26, .2, .04);
-    const head = this.head = limb(0, 2.32); P('#f2c39a', 0, .42, 0, .82, .8, .78, head);
-    P('#3a2a22', 0, .84, -.03, .94, .26, .9, head); P('#3a2a22', 0, .5, -.38, .94, .66, .16, head); for (const k of [-1, 1]) { P('#3a2a22', k * .44, .56, -.1, .1, .5, .62, head); P('#241a2e', k * .19, .42, .4, .12, .2, .03, head); }
-    P('#3a2a22', -.2, .72, .38, .4, .16, .12, head); P('#c4704f', 0, .2, .4, .2, .05, .03, head);
-    this.arms = [-1, 1].map(k => { const j = limb(k * .78, 2.1); P(shirt, 0, -.3, 0, .42, .72, .5, j); P('#f2c39a', 0, -.84, 0, .38, .4, .44, j); return j; });
-    this.legs = [-1, 1].map(k => { const j = limb(k * .29, 1.02); P('#2f3a63', 0, -.34, 0, .48, .72, .54, j); P('#5b3d2b', 0, -.84, .05, .5, .32, .66, j); return j; });
+    const { root, J } = dungAvatar(bo); this.g = root; this.body = J.body; this.head = J.head; this.arms = [J.la, J.ra]; this.legs = [J.ll, J.rl]; this.lung = J.lung; this.duoi = J.duoi; this.J = J; scene.add(root);
     this.place();
   }
   // mặt đứng ngay dưới chân: đất, hoặc mặt bục thấp hơn chân
@@ -44,6 +35,6 @@ export class Player {
     this.phase += dt * (3 + this.move * .75); const w = Math.min(1, this.move / 9), s = Math.sin(this.phase) * w * (run ? 1.05 : .75), air = !this.ground;
     this.legs[0].rotation.x = air ? .5 : s; this.legs[1].rotation.x = air ? -.5 : -s; this.arms[0].rotation.x = air ? -2.4 : -s; this.arms[1].rotation.x = air ? -2.4 : s;
     this.arms[0].rotation.z = -.06; this.arms[1].rotation.z = .06; this.body.position.y = air ? 0 : Math.abs(Math.cos(this.phase)) * .1 * w + Math.sin(performance.now() / 500) * .015; this.body.rotation.x = w * (run ? .16 : .06);
-    this.scarf.rotation.x = .15 + w * 1.1 + Math.sin(this.phase * 1.7) * .12; this.place();
+    this.lung.rotation.x = .1 + w * .85 + Math.sin(this.phase * 1.7) * .1; this.duoi.rotation.x = .04 + w * .5 + Math.sin(this.phase * 1.7 + .6) * .07; this.vo = (this.vo || 0) + dt * (1 + (air ? 1 : w) * 1.8); voCanh(this.J, this.vo, air ? 1 : w * .5); this.place();
   }
 }

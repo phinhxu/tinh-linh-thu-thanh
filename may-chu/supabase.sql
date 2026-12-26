@@ -331,10 +331,27 @@ begin
   return '{"ok":true}';
 end $$;
 
+/* ================= PHẦN 6: AVATAR ================= */
+-- avatar của người chơi, tách hẳn với tiến trình và Unit: mỗi tài khoản một dòng, "do" là { chon, bo: [bộ đồ], luc }. Game tự bỏ món lạ khi đọc
+create table if not exists rieng.avatar (id text primary key references rieng.tai_khoan(id) on delete cascade, bo_do jsonb not null, luc timestamptz not null default now());
+alter table rieng.avatar enable row level security;
+create or replace function public.avatar(q jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare v_id text := lower(trim(coalesce(q->>'id', ''))); v_the text := coalesce(q->>'the', ''); v_do jsonb := q->'do';
+begin
+  if v_the = '' or not exists (select 1 from rieng.tai_khoan where id = v_id and the = rieng.bam_the(v_the) and not cam) then return '{"loi":"het-phien"}'; end if;
+  if q->>'viec' = 'lay' then return jsonb_build_object('ok', true, 'do', (select bo_do from rieng.avatar where id = v_id)); end if;
+  if q->>'viec' <> 'luu' then return '{"loi":"viec-la"}'; end if;
+  if v_do is null or jsonb_typeof(v_do) <> 'object' or jsonb_typeof(v_do->'bo') is distinct from 'array' or length(v_do::text) > 4000 then return '{"loi":"do-sai"}'; end if;
+  if not rieng.con_han('avatar ' || v_id, 600) then return '{"loi":"ban"}'; end if;
+  insert into rieng.avatar (id, bo_do) values (v_id, v_do) on conflict (id) do update set bo_do = excluded.bo_do, luc = now();
+  return '{"ok":true}';
+end $$;
+
 revoke all on all tables in schema rieng from public, anon, authenticated;
 revoke all on all functions in schema rieng from public, anon, authenticated;
-revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb), public.tin(), public.quan_tri_tin(jsonb), public.phong(jsonb) from public, anon, authenticated;
-grant execute on function public.tai_khoan(jsonb), public.cau_hinh(), public.tin(), public.phong(jsonb) to anon, authenticated;
+revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb), public.tin(), public.quan_tri_tin(jsonb), public.phong(jsonb), public.avatar(jsonb) from public, anon, authenticated;
+grant execute on function public.tai_khoan(jsonb), public.cau_hinh(), public.tin(), public.phong(jsonb), public.avatar(jsonb) to anon, authenticated;
 grant execute on function public.quan_tri(jsonb), public.quan_tri_chinh(jsonb), public.quan_tri_tin(jsonb) to authenticated;
 
 -- Người chơi quên mã số: chép riêng dòng dưới ra một ô mới, bỏ hai gạch đầu dòng, thay ID và mã mới (6 tới 12 số) rồi chạy.
