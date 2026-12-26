@@ -1,0 +1,86 @@
+// Mục Chỉnh game: sửa trên bản nháp, chơi thử, cho máy chơi thử, rồi mới áp dụng cho mọi người
+import { UNITS, byId } from '../js/data.js';
+import { WORLDS, makeStage } from '../js/worlds.js';
+import { ULT } from '../js/ult.js';
+import { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, NGHI_GOC, QUAI_1, QUAI_2, QUAI_3, TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU } from '../js/cau-hinh.js';
+import { oCua, gioiHan, hopLe, loc } from '../js/chinh.js';
+import { KHOA_NHAP } from '../js/chinh-xa.js';
+import { DOI } from './may-choi.js';
+const C = { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, QUAI: [QUAI_1, QUAI_2, QUAI_3], TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU, UNITS: UNITS.map(u => ({ ...u, range: u.tamO })), ULT };
+const goc = k => k === 'c.nghi' ? NGHI_GOC : oCua(k, C)?.[2], BAC = ['R', 'SR', 'SSR', 'UR'], TRUM = ['trumPhu', 'boss'];
+let H, dang = null, nen = 0, nhap = {}, muc = 'kho', w = 0, may = null, kq = {}, lich = null;      // dang: bản đang chạy, nen: số của nó, nhap: bản nháp, kq: kết quả máy chơi thử theo world
+export const noi = h => { H = h; };
+const gt = (ch, k) => ch[k] ?? goc(k), ptram = k => /\.(mau|khien|buff|haste|k)$/.test(k) || /^w\.\d\.(toc|vang)$/.test(k) || k.startsWith('t.tiLe'), tron = v => +(+v).toFixed(6), hien = (k, v) => tron(ptram(k) ? v * 100 : v), chu = (k, v) => String(tron(hien(k, v))).replace('.', ',') + (ptram(k) ? '%' : '');
+const khac = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => goc(k) !== undefined && Math.abs(gt(a, k) - gt(b, k)) > 1e-9), doi = () => dang ? khac(nhap, dang) : [];
+const giu = () => { const T = BAC.map(b => `t.tiLe.${b}`), kh = T.some(k => Math.abs(gt(nhap, k) - goc(k)) > 1e-9); for (const k of T) if (kh) nhap[k] = gt(nhap, k); else delete nhap[k];      // tỉ lệ triệu hồi luôn ghi đủ bốn bậc
+  try { localStorage.setItem(KHOA_NHAP, JSON.stringify({ nen, ch: nhap })); } catch { /* máy không cho lưu thì chơi thử sẽ không có bản nháp */ } };
+const ten = k => { const [a, b, c, d] = k.split('.'), W = i => `World ${+i + 1}`, cot = { hp: 'máu', toc: 'tốc độ', vang: 'vàng khi diệt', mang: 'mạng trừ', khien: 'khiên', cost: 'giá đặt', dmg: 'sát thương', cd: 'giây mỗi đòn', range: 'tầm đánh', dot: 'sát thương mỗi giây', buff: 'tăng sát thương', haste: 'tăng tốc đánh', gold: 'vàng mỗi đợt' };
+  if (a === 'w') return `${W(b)}, ${{ mau: 'máu mọi quái', toc: 'tốc độ mọi quái', vang: 'vàng rơi', dau: 'vàng đầu trận' }[c]}`; if (a === 'c') return 'Giây nghỉ giữa hai đợt'; if (a === 'm') { const [x, n] = b.split('-'); return `Màn ${+x + 1}-${n === 'inf' ? 'vô tận' : +n + 1}, máu quái`; }
+  if (a === 'q') return `${WORLDS[b].foes[c].name} (${W(b)}), ${cot[d]}`; if (a === 'u') return `${byId[b].name}, ${cot[c]}`; if (a === 'x') return `${byId[b].name}, ${c === 'cd' ? 'hồi tuyệt chiêu' : 'sát thương tuyệt chiêu'}`;
+  if (a === 't') return b === 'tiLe' ? `Tỉ lệ ra ${c}` : b === 'gia' ? `Giá ${c} lượt` : `Bảo hiểm ${c}`; return b === 'cayNgay' ? 'Số trận cày có ngọc mỗi ngày' : b === 'dd' ? `Điểm danh ngày ${+c + 1}` : b === 'nv' ? `Nhiệm vụ: ${NHIEM_VU.find(q => q.ma === c).ten}` : `${W(c)}, ngọc ${{ dau: 'thắng lần đầu', baSao: 'đủ 3 sao', trum: 'hạ trùm cuối', cay: 'cày lại' }[b]}`; };
+const o = (k, nhan = '') => { if (goc(k) === undefined) return ''; const v = gt(nhap, k), d = Math.abs(v - gt(dang, k)) > 1e-9, g = gioiHan(k); return `<span class="os ${d ? 'moi' : ''}"><input type="number" step="any" inputmode="decimal" data-k="${k}" value="${hien(k, v)}" min="${hien(k, g[0])}" max="${hien(k, g[1])}" aria-label="${H.esc(nhan || ten(k))}"><small>đang là ${chu(k, gt(dang, k))}</small></span>`; };
+const MUC = { kho: 'Độ khó', quai: 'Quái', unit: 'Nhân vật', goi: 'Triệu hồi, ngọc', lich: 'Bản cũ' }, chonW = () => `<div class="chonw">${WORLDS.map((x, i) => `<button data-w="${i}" aria-pressed="${i === w}">World ${i + 1}, ${x.name}</button>`).join('')}</div>`;
+export async function ve() {
+  const r = await H.goi('dang', {}, 'quan_tri_chinh'); if (!r.ok) return H.hong(r);
+  const moi = loc(r.ch), lan1 = !dang; if (lan1) { let b = null; try { b = JSON.parse(localStorage.getItem(KHOA_NHAP)); } catch { /* chưa có nháp */ } nhap = b?.ch && b.nen === r.so ? loc(b.ch) : { ...moi }; } else if (r.so !== nen && !doi().length) nhap = { ...moi }; dang = moi; nen = r.so; giu();
+  if (muc === 'lich') { const l = await H.goi('ds', {}, 'quan_tri_chinh'); if (!l.ok) return H.hong(l); lich = l.ds; }
+  return khung();
+}
+const khung = () => `<div class="hang dau2"><h2>Chỉnh game</h2></div><p class="nho">Sửa thoải mái: mọi thay đổi chỉ nằm ở bản nháp trên máy này. Người chơi chỉ bị ảnh hưởng khi bạn bấm Áp dụng.</p><div class="mucs">${Object.entries(MUC).map(([k, t]) => `<button data-muc="${k}" aria-pressed="${k === muc}">${t}</button>`).join('')}</div><div id="chinh">${{ kho, quai, unit, goi, lich: banCu }[muc]()}</div><div class="thanh" id="thanh">${thanh()}</div>`;
+const thanh = () => { const n = doi().length; return `<b>${n ? `${n} chỗ đã sửa, chưa áp dụng` : 'Chưa sửa gì'}</b><span class="hang"><button data-bonhap ${n ? '' : 'disabled'}>Bỏ sửa</button><button data-choithu>Tự chơi thử</button><button class="chinh" data-apdung ${n ? '' : 'disabled'}>Áp dụng</button></span>`; };
+const luoi = L => `<div class="luoio">${L.map(([t, k]) => `<label>${t}${o(k, t)}</label>`).join('')}</div>`;
+const maus = v => v === undefined ? '' : v >= .9 ? 'de' : v >= .5 ? 'vua' : v > 0 ? 'khokhan' : 'thua';
+function kho() {
+  const K = kq[w];
+  return `${chonW()}<section class="muc"><h3>Cả World ${w + 1}</h3>${luoi([['Máu quái (%)', `w.${w}.mau`], ['Tốc độ quái (%)', `w.${w}.toc`], ['Vàng rơi (%)', `w.${w}.vang`], ['Vàng đầu trận', `w.${w}.dau`], ['Giây nghỉ giữa hai đợt, mọi world', 'c.nghi']])}<p class="nho">100% là mức gốc. 120% máu nghĩa là trâu hơn 20%.</p></section>
+    <section class="muc"><div class="hang dau2"><h3>Từng màn</h3>${may ? `<span class="hang"><span class="nho" id="tiendo">Máy đang chơi...</span><button data-dungmay>Dừng</button></span>` : '<button data-maychoi>Cho máy chơi thử 10 màn</button>'}</div>
+    <div class="bang cuon"><table><thead><tr><th>Màn</th><th>Máu quái (%)</th>${DOI.map(d => `<th>${d.ten}</th>`).join('')}</tr></thead><tbody>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'inf'].map(n => `<tr><td><b>${n === 'inf' ? 'Vô tận' : `${w + 1}-${n + 1}`}</b><br><span class="nho">${n === 'inf' ? '' : H.esc(makeStage(w, n).title.split(': ')[1])}</span></td><td>${o(`m.${w}-${n}.mau`)}</td>${DOI.map((_, d) => { const q = K?.o[`${n}.${d}`]; return `<td>${q ? `<span class="kqm ${maus(q.t / q.c)}">${q.t}/${q.c}</span> <span class="nho">${q.t ? `còn ${Math.round(q.m / q.t)} mạng` : `tới đợt ${Math.round(q.dot / q.c)}/${q.tong}`}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="nho">${K ? `Số thắng trên 3 lượt máy chơi${K.cu !== chuKy() ? '. <b>Bạn đã sửa số sau lần chơi này, hãy chơi thử lại</b>' : ''}. ` : 'Máy chơi thử dùng đúng số ở bản nháp, chơi như người trung bình với bốn kiểu đội. '}Máy không khéo bằng người chơi giỏi, nên xem kết quả để so các màn với nhau.</p></section>`;
+}
+function quai() {
+  const F = WORLDS[w].foes;
+  return `${chonW()}<div class="bang cuon"><table><thead><tr><th>Quái</th><th>Máu</th><th>Tốc độ (ô/giây)</th><th>Vàng khi diệt</th><th>Mạng trừ khi lọt</th><th>Khiên (% máu)</th></tr></thead><tbody>${Object.entries(F).map(([m, f]) => `<tr><td><span class="tenq"><img src="../assets/foes/${f.art}.webp" alt="" loading="lazy"><span><b>${f.name}</b>${TRUM.includes(m) ? '<br><span class="nhan do">Trùm</span>' : f.elite ? '<br><span class="nhan">Tinh nhuệ</span>' : ''}</span></span></td>${['hp', 'toc', 'vang', 'mang', 'khien'].map(c => `<td>${o(`q.${w}.${m}.${c}`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="nho">Máu thường và tinh nhuệ còn nhân thêm hệ số của từng đợt. Máu trùm là số thật.</p>`;
+}
+function unit() {
+  const L = [...UNITS].sort((a, b) => BAC.indexOf(b.rarity) - BAC.indexOf(a.rarity) || a.id - b.id), t = u => `<td><span class="tenq"><img src="../assets/ava/${u.id === 8 ? 8 : String(u.id).padStart(2, '0')}.webp" alt="" loading="lazy"><span><b>${u.name}</b><br><span class="nhan b${u.rarity}">${u.rarity}</span></span></span></td>`, c = (u, a) => a.map(k => `<td>${k === 'x.k' && !u.dmgUlt ? '' : o(k[0] === 'x' ? `x.${u.id}.${k.slice(2)}` : `u.${u.id}.${k}`)}</td>`).join(''), A = L.filter(u => u.dmg).map(u => ({ ...u, dmgUlt: ![15, 27, 36].includes(u.id) })), B = L.filter(u => !u.dmg);
+  return `<div class="bang cuon"><table><thead><tr><th>Nhân vật</th><th>Giá đặt</th><th>Sát thương</th><th>Giây mỗi đòn</th><th>Tầm (ô)</th><th>Đốt, chảy máu mỗi giây</th><th>Hồi tuyệt chiêu (giây)</th><th>Sát thương tuyệt chiêu (%)</th></tr></thead><tbody>${A.map(u => `<tr>${t(u)}${c(u, ['cost', 'dmg', 'cd', 'range', 'dot', 'x.cd', 'x.k'])}</tr>`).join('')}</tbody></table></div>
+    <h3 class="cach">Hỗ trợ và tạo vàng</h3><div class="bang cuon"><table><thead><tr><th>Nhân vật</th><th>Giá đặt</th><th>Tầm (ô)</th><th>Tăng sát thương (%)</th><th>Tăng tốc đánh (%)</th><th>Vàng mỗi đợt</th><th>Hồi tuyệt chiêu (giây)</th></tr></thead><tbody>${B.map(u => `<tr>${t(u)}${c(u, ['cost', 'range', 'buff', 'haste', 'gold', 'x.cd'])}</tr>`).join('')}</tbody></table></div><p class="nho">Mọi số là ở cấp 1, 0 sao. Cấp và sao nhân lên như cũ.</p>`;
+}
+const tongTL = () => BAC.reduce((a, b) => a + gt(nhap, `t.tiLe.${b}`), 0);
+const goi = () => `<section class="muc"><h3>Tỉ lệ triệu hồi (%)</h3>${luoi(BAC.map(b => [b, `t.tiLe.${b}`]))}<p id="tongtl" class="${Math.abs(tongTL() - 1) > 1e-6 ? 'loi' : 'nho'}">${chuTL()}</p></section>
+  <section class="muc"><h3>Giá và bảo hiểm</h3>${luoi([['Giá 1 lượt (ngọc)', 't.gia.1'], ['Giá 10 lượt (ngọc)', 't.gia.10'], ['Chắc chắn ra SSR ở lượt', 't.bh.SSR'], ['Chắc chắn ra UR ở lượt', 't.bh.UR']])}</section>
+  <section class="muc"><h3>Ngọc từ trận đấu</h3><div class="bang cuon"><table><thead><tr><th></th><th>World 1</th><th>World 2</th><th>World 3</th></tr></thead><tbody>${[['dau', 'Thắng lần đầu mỗi màn'], ['baSao', 'Lần đầu đủ 3 sao'], ['trum', 'Hạ trùm cuối lần đầu'], ['cay', 'Cày lại mỗi trận']].map(([k, t]) => `<tr><td>${t}</td>${[0, 1, 2].map(i => `<td>${o(`g.${k}.${i}`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${luoi([['Số trận cày có ngọc mỗi ngày', 'g.cayNgay.0']])}</section>
+  <section class="muc"><h3>Điểm danh 7 ngày (ngọc)</h3>${luoi(DIEM_DANH.map((_, i) => [`Ngày ${i + 1}`, `g.dd.${i}`]))}</section><section class="muc"><h3>Nhiệm vụ mỗi ngày (ngọc)</h3>${luoi(NHIEM_VU.map(q => [q.ten, `g.nv.${q.ma}`]))}</section>`;
+const chuTL = () => Math.abs(tongTL() - 1) > 1e-6 ? `Bốn số phải cộng lại bằng 100, đang là ${String(tron(tongTL() * 100)).replace('.', ',')}` : 'Cộng lại đúng 100%.';
+function banCu() {
+  const hang = (so, ch, tt, phu) => { const L = khac(ch, dang); return `<section class="muc hang dau2 ban"><div><b>${tt}</b><br><span class="nho">${phu}</span><br>${so === nen ? '<span class="nhan xanh">Đang chạy</span>' : `<span class="nho">Khác bản đang chạy ${L.length} chỗ${L.length ? `: ${H.esc(L.slice(0, 3).map(ten).join('; '))}${L.length > 3 ? '...' : ''}` : ''}</span>`}</div>${so === nen ? '' : `<button data-dungban="${so}">Đưa vào bản nháp</button>`}</section>`; };
+  return `<p class="nho cach">Đưa một bản cũ vào bản nháp, xem lại, rồi bấm Áp dụng là quay về bản đó.</p>${lich.map(b => hang(b.so, loc(b.ch), `Bản ${b.so}, ${H.gio(b.luc)}`, `${H.esc(b.ly_do)} (${H.esc(b.email)})`)).join('')}${hang(0, {}, 'Số gốc trong code', 'Lúc chưa chỉnh gì')}`;
+}
+const veLai = () => { const m = document.querySelector('#chinh'); if (m) { const x = m.querySelector('.cuon')?.scrollLeft; m.innerHTML = { kho, quai, unit, goi, lich: banCu }[muc](); if (x && m.querySelector('.cuon')) m.querySelector('.cuon').scrollLeft = x; } veThanh(); }, veThanh = () => { const t = document.querySelector('#thanh'); if (t) t.innerHTML = thanh(); };
+
+/* ---------- máy chơi thử ---------- */
+const chuKy = () => JSON.stringify(Object.entries(nhap).filter(([k]) => 'wmquxc'.includes(k[0])).sort());
+function dungMay() { may?.forEach(t => t.terminate()); may = null; }
+function mayChoi() {
+  const W0 = w, viec = [], K = kq[W0] = { cu: chuKy(), o: {} }; for (let i = 0; i < 3; i++) for (let n = 0; n < 10; n++) for (let d = 0; d < DOI.length; d++) viec.push({ w: W0, n, d, i }); const tong = viec.length; let xong = 0;
+  may = Array.from({ length: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) }, () => { const t = new Worker(new URL('./tho-choi.js', import.meta.url), { type: 'module', name: JSON.stringify({ ch: nhap }) }), giao = () => viec.length && t.postMessage(viec.shift());
+    t.onerror = () => { if (!may) return; dungMay(); delete kq[W0]; H.bao('Trình duyệt này không chạy được máy chơi thử'); veLai(); };
+    t.onmessage = e => { if (!may?.includes(t)) return; const r = e.data; if (!r.san) { const q = K.o[`${r.n}.${r.d}`] ||= { c: 0, t: 0, m: 0, dot: 0, tong: r.tong }; q.c++; q.t += r.thang; q.m += r.mang; q.dot += r.dot; xong++; const p = document.querySelector('#tiendo'); if (p) p.textContent = `Máy đang chơi ${xong}/${tong}`; if (xong === tong) { dungMay(); H.bao('Máy đã chơi thử xong'); } if (xong === tong || xong % 12 === 0) if (muc === 'kho' && !document.activeElement?.dataset?.k) veLai(); } giao(); }; return t; }); veLai();
+}
+/* ---------- sự kiện ---------- */
+export function sua(e) {      // đang gõ trong một ô số
+  const k = e.target.dataset.k; if (!k) return false; const v = tron(ptram(k) ? e.target.value / 100 : +e.target.value), hop = e.target.closest('.os'), dung = e.target.value !== '' && hopLe(k, v), g = gioiHan(k); hop.classList.toggle('hong', !dung);
+  if (!dung) { hop.querySelector('small').textContent = `từ ${chu(k, g[0])} tới ${chu(k, g[1])}${g[2] ? ', số tròn' : ''}`; return true; } if (Math.abs(v - goc(k)) < 1e-9) delete nhap[k]; else nhap[k] = v; hop.classList.toggle('moi', Math.abs(v - gt(dang, k)) > 1e-9); hop.querySelector('small').textContent = `đang là ${chu(k, gt(dang, k))}`;
+  if (k.startsWith('t.tiLe')) { const p = document.querySelector('#tongtl'); p.textContent = chuTL(); p.className = Math.abs(tongTL() - 1) > 1e-6 ? 'loi' : 'nho'; } giu(); veThanh(); return true;
+}
+export function bam(D) {
+  if (D.muc) { muc = D.muc; if (muc === 'lich') H.ve(); else { document.querySelectorAll('[data-muc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.muc === muc)); veLai(); } } else if (D.w) { w = +D.w; veLai(); } else if ('maychoi' in D) mayChoi(); else if ('dungmay' in D) { dungMay(); veLai(); }
+  else if ('choithu' in D) { giu(); window.open('../?nhap', '_blank', 'noopener'); }
+  else if ('bonhap' in D) H.hoi('<h2>Bỏ hết chỗ đã sửa?</h2><p>Bản nháp quay về giống bản đang chạy.</p>', 'Bỏ hết', async () => { nhap = { ...dang }; giu(); veLai(); }, 1);
+  else if (D.dungban) { nhap = D.dungban === '0' ? {} : loc(lich.find(b => b.so === +D.dungban).ch); giu(); veLai(); H.bao('Đã đưa vào bản nháp, chưa áp dụng'); }
+  else if ('apdung' in D) {
+    if (document.querySelector('.os.hong')) return H.bao('Có ô ghi số chưa đúng, hãy sửa ô viền đỏ trước') || true; if (Math.abs(tongTL() - 1) > 1e-6) return H.bao('Tỉ lệ triệu hồi chưa cộng lại đủ 100%') || true; const L = doi(), dong = L.map(k => [ten(k), chu(k, gt(dang, k)), chu(k, gt(nhap, k))]);
+    H.hoi(`<h2>Áp dụng cho mọi người chơi?</h2><ul class="dsdoi">${dong.map(([t, a, b]) => `<li>${H.esc(t)}: ${a} thành <b>${b}</b></li>`).join('')}</ul><p>Người đang trong trận chơi nốt với số cũ. Lần sau họ vào sảnh là có số mới.</p><label>Lý do <small>ghi vào nhật ký</small><input name="ly_do" maxlength="200" autocomplete="off"></label>`, 'Áp dụng', async d => { const r = await H.goi('ap_dung', { ch: nhap, nen, ly_do: d.ly_do, doi: dong.slice(0, 60) }, 'quan_tri_chinh'); if (!r.ok) return H.loiChu(r); dang = { ...nhap }; nen = r.so; giu(); H.bao(`Đã áp dụng bản ${r.so}`); H.ve(); });
+  } else return false; return true;
+}
+export const dungLai = () => { dungMay(); };

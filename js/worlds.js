@@ -1,6 +1,6 @@
 // Ba thế giới của chế độ đi cảnh và chế độ vô tận: đường đi, hình quái, cách xếp màn. Số cân bằng nằm ở js/cau-hinh.js.
 import { CO_BAN_DO } from './tuy-chinh.js';
-import { O, VANG_DAU, NGHI, NHAN_MAU, NHAN_VANG, QUAI_1, QUAI_2, QUAI_3, SAO } from './cau-hinh.js';
+import { O, VANG_DAU, NGHI, NHAN_MAU, NHAN_TOC, NHAN_VANG, NHAN_MAN, QUAI_1, QUAI_2, QUAI_3, SAO } from './cau-hinh.js';
 import DOT_1 from './dot-rung.js';
 import DOT_2 from './dot-bien.js';
 import DOT_3 from './dot-banh.js';
@@ -26,7 +26,7 @@ const HINH_3 = {
   basicE: ['quykep', 'Quy Kẹp Tinh Nhuệ', '#ffcf5a', 'Có khiên, máu gấp 3', 1.15], runnerE: ['songluan', 'Song Luân Quế Tinh Nhuệ', '#ffb02e', 'Nhanh nhất cả bầy', .92], tankE: ['phaodai', 'Pháo Đài Sô-cô-la', '#c8843a', 'Giáp vàng, giảm 25% sát thương nhận', 1.35], flyE: ['donutquat', 'Donut Hai Tầng Quạt', '#ffd23a', 'Bay nhanh hơn', 1.08, { fly: true }], keoE: ['keoboc', 'Kẹo Hổ Phách', '#ffa02e', 'Giáp mảnh kẹo bằng 120% máu', 1.2],
   trumPhu: ['beptruong', 'Bếp Trưởng Bột Nhào', '#e8b878', 'Trùm phụ màn 3-5, đập cây cán làm choáng nhân vật đứng gần', 1.45, { boss: true, cao: 2.5 }], boss: ['hoangde', 'Hoàng Đế Bánh Gừng', '#c8603a', 'Trùm 3 giai đoạn: đập gậy kẹo, mưa đường, nhốt nhân vật trong lồng caramel', 1.6, { boss: true, cao: 3.2 }],
 };
-const dung = (H, Q, w) => Object.fromEntries(Object.entries(H).map(([k, [art, name, color, note, size, x = {}]]) => { const q = Q[k], E = k.endsWith('E'); return [k, { role: k, art, name, color, note, size, ...(E && { elite: true, db: true }), ...x, goc: 1, hp: q.hp * NHAN_MAU[w], spd: q.toc * O, gold: Math.round(q.vang * NHAN_VANG[w]), mang: q.mang, trong: q.trong || 0, khien: q.khien, shield: q.giap, giam: q.giam, khangCham: q.khangCham, khangChoang: q.khangChoang, ne: q.ne, split: q.tach, ...(q.noKem && { noKem: { ...q.noKem, r: q.noKem.tam * O } }), ...(q.thoi && { thoi: { muc: q.thoi.muc, r: q.thoi.tam * O } }),
+const dung = (H, Q, w) => Object.fromEntries(Object.entries(H).map(([k, [art, name, color, note, size, x = {}]]) => { const q = Q[k], E = k.endsWith('E'); return [k, { role: k, art, name, color, note, size, ...(E && { elite: true, db: true }), ...x, goc: 1, hp: q.hp * NHAN_MAU[w], spd: q.toc * O * NHAN_TOC[w], gold: Math.round(q.vang * NHAN_VANG[w]), mang: q.mang, trong: q.trong || 0, khien: q.khien, shield: q.giap, giam: q.giam, khangCham: q.khangCham, khangChoang: q.khangChoang, ne: q.ne, split: q.tach, ...(q.noKem && { noKem: { ...q.noKem, r: q.noKem.tam * O } }), ...(q.thoi && { thoi: { muc: q.thoi.muc, r: q.thoi.tam * O } }),
   ...(q.hoi && { heal: q.hoi.muc, healMoi: q.hoi.moi, healR: q.hoi.tam * O }), ...(q.to && { to: { loai: 'cham', muc: q.to.cham, keo: q.to.keo, hoi: q.to.hoi, xa: q.to.tam * O } }), ...(q.mu && { to: { loai: 'tam', muc: q.mu.giam, keo: q.mu.keo, hoi: q.mu.hoi, xa: q.mu.tam * O, ca: 1 } }), ...(q.pha && { pha: { ...q.pha, toc: q.pha.tocPha.map(t => t / q.toc), kn: q.pha.kn.map(l => l.map(n => ({ ...n, r: (n.tam || 0) * O }))) } }) }]; }));
 
 export const WORLDS = [
@@ -86,9 +86,9 @@ const voTan = (foes, k) => { let sd = k * 7919 + 13; const rnd = () => (sd = sd 
 const heSoInf = k => .8 * Math.pow(1.17, Math.min(k, 20) - 1) * Math.pow(1.1, Math.max(0, k - 20));
 // n: 0..9 là màn đi cảnh, 'inf' là vô tận
 export function makeStage(w, n) {
-  const W = WORLDS[w], inf = n === 'inf', M = Math.max(1, Math.min(1.6, CO_BAN_DO[w] || 1)), vang = VANG_DAU[w];
+  const W = WORLDS[w], inf = n === 'inf', M = Math.max(1, Math.min(1.6, CO_BAN_DO[w] || 1)), vang = VANG_DAU[w], X = NHAN_MAN[`${w}-${n}`];
   const D = DOT[w][inf ? 9 : n], pts = w === 2 ? variant(LAYOUT[inf ? 6 : n]) : (w ? DUONG_2 : DUONG_1)[inf ? 8 : n], b = w === 1 && !inf && LOI_B[n], at = k => D.dot[Math.min(k, D.dot.length) - 1];
   return { ...W, M, w, n, inf, vang, nghi: NGHI, goc: 1, waves: inf ? Infinity : D.dot.length, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}: ${D.ten}`, kn: inf ? 0 : D.kn, pts, pts2: b ? [...b[0], ...pts.slice(b[1])] : null,
-    list: k => inf ? voTan(W.foes, k) : at(k).L, thuong: k => inf ? 20 + 5 * Math.min(k, 20) : at(k).v, hpAt: k => inf ? heSoInf(k) : at(k).k, trumK: k => inf ? heSoInf(k) / heSoInf(12) : 1, bossHp: 1 };
+    list: k => inf ? voTan(W.foes, k) : at(k).L, thuong: k => inf ? 20 + 5 * Math.min(k, 20) : at(k).v, hpAt: k => X * (inf ? heSoInf(k) : at(k).k), trumK: k => X * (inf ? heSoInf(k) / heSoInf(12) : 1), bossHp: 1 };
 }
 export const starsFor = lives => lives >= SAO[0] ? 3 : lives >= SAO[1] ? 2 : 1;

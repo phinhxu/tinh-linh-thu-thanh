@@ -245,3 +245,7 @@ export const ULT = {
   30: { name: 'Thiên Sa Giáng Thế', cd: 50, tint: '#9a6a28', local: true, tam: 1, desc: 'Gọi vòng xoáy và cột cát rồi dồn thành bão: 4 đợt lên mọi quái trong tầm đánh, cả quái bay, mỗi đợt 75% sát thương, tổng 300%.',
         run: (s, u, D) => { const N = NHIP30; u.t = Math.max(u.t || 0, N.het + .1); N.dot.forEach(t => s.after(t, () => near(s.alive(), u, u.s.range).forEach(e => s.hit(e, D * .75, u)))); } },
 };
+// số do trang quản trị chỉnh: hồi chiêu và hệ số sát thương tuyệt chiêu (k). Lão Thời Gian có hồi chiêu theo cấp nên dời đều cả ba mức
+import { CH } from './chinh-xa.js';
+import { datSo } from './chinh.js';
+{ const cd8 = ULT[8].cd; datSo(CH, 'x', { ULT }); const lech = ULT[8].cd - cd8; if (lech) ULT[8].cdU = u => nhip8(u).cd + lech; }

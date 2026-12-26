@@ -5,10 +5,13 @@ export const O = 2.3;
 
 /* ---------- Trận đấu ---------- */
 export const VANG_DAU = [300, 300, 350];        // vàng đầu màn của World 1, 2, 3
-export const NGHI = 10;                          // giây nghỉ giữa hai đợt rồi tự sang đợt mới
+export const NGHI_GOC = 10;                      // giây nghỉ giữa hai đợt rồi tự sang đợt mới
 export const NHAN_MAU = [1, 1, 1];               // nhân máu mọi quái của cả world: 1.1 là trâu hơn 10%
 export const NHAN_VANG = [1, 1, 1];              // nhân vàng rơi từ quái của cả world
 export const TRUM = { mienCung: 8, chamToiDa: .4 };   // trùm: miễn nhiễm choáng, ngủ, trói, đóng băng 8 giây sau mỗi lần dính; chậm tối đa 40%
+
+export const NHAN_TOC = [1, 1, 1];               // nhân tốc độ mọi quái của cả world
+export const NHAN_MAN = Object.fromEntries([0, 1, 2].flatMap(w => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'inf'].map(n => [`${w}-${n}`, 1])));   // nhân máu mọi quái, cả trùm, của riêng một màn: '0-3' là màn 1-4
 
 /* ---------- Quái World 1: Rừng Thì Thầm ----------
  hp: máu gốc (nhân với hệ số máu của đợt), toc: ô mỗi giây, mang: số mạng mất khi lọt cổng, vang: vàng khi diệt
@@ -131,9 +134,9 @@ export const TRUNG = {
   ngocDuSao: { R: 10, SR: 20, SSR: 60, UR: 200 },    // trùng khi đã đủ mảnh cho 5 sao
   moiSao: { danh: .12, hoTro: .06 },                 // sức mạnh thêm mỗi sao: nhân vật đánh, nhân vật hỗ trợ hoặc kiếm vàng
 };
-/* ---------- Tài khoản: máy chủ Supabase, cách cài ở may-chu/HUONG-DAN.md ----------
- url: địa chỉ dự án (https://....supabase.co), khoa: khóa CÔNG KHAI (publishable hoặc anon). Không bao giờ dán khóa secret hay service_role vào đây.
- Để trống url thì game dùng máy chủ cũ MAY_CHU_CU; trống cả hai thì game không bắt đăng nhập */
-export const MAY_CHU = { url: 'https://ibmqyihzypibuolbtdjl.supabase.co', khoa: 'sb_publishable_alM2nGrvpb3GCrEdUIL0GA_hK4gwDeh' };
-// Máy chủ Apps Script cũ, chỉ để chuyển tài khoản cũ sang: ai đăng nhập lần đầu thì tiến trình tự được mang theo. Khi mọi người đã chuyển xong thì xóa địa chỉ này
-export const MAY_CHU_CU = 'https://script.google.com/macros/s/AKfycbzpCdLkhixA2g4rU0acisNzUKpnO-_WKG20pv-Aizfg_5iU_wZ3wn-xtKuaBcuncdpF/exec';
+export { MAY_CHU, MAY_CHU_CU } from './may-chu.js';
+/* ---------- Số do trang quản trị chỉnh, đè lên số ở trên. Ý nghĩa từng khóa ở js/chinh.js ---------- */
+import { CH } from './chinh-xa.js';
+import { datSo } from './chinh.js';
+datSo(CH, 'wmqtg', { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, QUAI: [QUAI_1, QUAI_2, QUAI_3], TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU });
+export const NGHI = CH['c.nghi'] ?? NGHI_GOC;       // giây nghỉ giữa hai đợt đang áp dụng

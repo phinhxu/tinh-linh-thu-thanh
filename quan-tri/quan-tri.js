@@ -2,10 +2,11 @@
 import { UNITS, byId } from '../js/data.js';
 import { MAY_CHU } from '../js/cau-hinh.js';
 import { WORLDS } from '../js/worlds.js';
+import * as CG from './chinh-game.js';
 const $ = s => document.querySelector(s), app = $('#app'), hop = $('#hop'), KHOA = 'tl-quan-tri', IM = 30 * 60e3;      // IM: để yên bấy lâu thì tự thoát
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), so = n => (+n || 0).toLocaleString('vi-VN'), gio = t => t ? new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 const cach = t => { const p = (Date.now() - t) / 6e4; return p < 2 ? 'Vừa xong' : p < 60 ? `${Math.floor(p)} phút trước` : p < 1440 ? `${Math.floor(p / 60)} giờ trước` : p < 43200 ? `${Math.floor(p / 1440)} ngày trước` : gio(t); };
-const LOI = { mang: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại', 'khong-quyen': 'Tài khoản này không có quyền làm việc đó', 'thieu-ly-do': 'Hãy ghi lý do, ít nhất 3 ký tự', 'khong-co': 'Không tìm thấy, có thể đã được đổi ở nơi khác', 'thieu-tieu-de': 'Hãy ghi tiêu đề thư', 'qua-tran': 'Số ngọc vượt mức cho phép trong một thư', 'qua-trong': 'Thư chưa có quà nào', 'qua-sai': 'Số lượng quà chưa đúng: nhân vật 1 tới 9, mảnh 1 tới 999', 'het-luot-tat-ca': 'Đã gửi đủ 3 thư cho tất cả trong 24 giờ qua', 'thieu-nguoi-nhan': 'Hãy nhập từ 1 tới 200 ID người nhận' };
+const LOI = { mang: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại', 'khong-quyen': 'Tài khoản này không có quyền làm việc đó', 'thieu-ly-do': 'Hãy ghi lý do, ít nhất 3 ký tự', 'khong-co': 'Không tìm thấy, có thể đã được đổi ở nơi khác', 'thieu-tieu-de': 'Hãy ghi tiêu đề thư', 'qua-tran': 'Số ngọc vượt mức cho phép trong một thư', 'qua-trong': 'Thư chưa có quà nào', 'qua-sai': 'Số lượng quà chưa đúng: nhân vật 1 tới 9, mảnh 1 tới 999', 'het-luot-tat-ca': 'Đã gửi đủ 3 thư cho tất cả trong 24 giờ qua', 'ch-cu': 'Có người vừa áp dụng một bản khác. Hãy tải lại trang để lấy bản mới rồi sửa tiếp', 'ch-sai': 'Bảng số không hợp lệ', 'thieu-nguoi-nhan': 'Hãy nhập từ 1 tới 200 ID người nhận' };
 const loiChu = r => r.loi === 'id-khong-co' ? `Không có ID: ${r.ds.join(', ')}` : LOI[r.loi] || 'Máy chủ báo lỗi, hãy thử lại';
 let phien = null, toi = null, tab = 'nguoi', xemId = '', loc = { tim: '', xep: 'choi', cam: false, trang: 0 }, trangKhac = 0, dongCuoi = Date.now(), henBao, luotVe = 0, goiY = '';
 try { phien = JSON.parse(sessionStorage.getItem(KHOA)); } catch { /* chưa đăng nhập */ }
@@ -23,25 +24,25 @@ async function vao(email, mk) {
   const t = await goi('toi'); if (!t.ok) { thoat(); return t.loi === 'khong-quyen' ? 'Tài khoản này chưa được cấp quyền quản trị' : loiChu(t); } toi = t; dongCuoi = Date.now(); return '';
 }
 let dangMoi = null; const lamMoi = () => dangMoi ||= gui('/auth/v1/token?grant_type=refresh_token', { refresh_token: phien?.moi }).then(r => { dangMoi = null; if (r.ma === 200) { nhanPhien(r.o); return true; } if (r.ma) thoat('Phiên đã hết, hãy đăng nhập lại'); return false; });
-async function goi(viec, d = {}) {
-  if (!phien) return { loi: 'het' }; if (Date.now() > phien.het && !await lamMoi()) return { loi: 'mang' }; const r = await gui('/rest/v1/rpc/quan_tri', { q: { viec, ...d } }, phien.the);
+async function goi(viec, d = {}, ham = 'quan_tri') {
+  if (!phien) return { loi: 'het' }; if (Date.now() > phien.het && !await lamMoi()) return { loi: 'mang' }; const r = await gui(`/rest/v1/rpc/${ham}`, { q: { viec, ...d } }, phien.the);
   if (r.ma === 401) { thoat('Phiên đã hết, hãy đăng nhập lại'); return { loi: 'het' }; } return r.ma === 200 ? r.o : { loi: r.ma ? 'may-chu' : 'mang' };
 }
 function thoat(nhan = '') { const t = phien?.the; giu(null); toi = null; if (hop.open) hop.close(); if (t) gui('/auth/v1/logout', {}, t); veVao(nhan); }
-for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { if (Date.now() - dongCuoi < IM) dongCuoi = Date.now(); });
+for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { if (Date.now() - dongCuoi < IM) dongCuoi = Date.now(); }, true);
 const xetIm = () => { if (toi && Date.now() - dongCuoi >= IM) thoat('Đã tự thoát vì để yên 30 phút'); }; setInterval(xetIm, 15e3); document.addEventListener('visibilitychange', xetIm);
 
 /* ---------- khung ---------- */
 function veVao(nhan = '') {
   app.innerHTML = `<div class="vao"><h1>Quản trị Tinh Linh Thủ Thành</h1><p class="nho">Dành cho người vận hành game</p><form id="fvao"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Mật khẩu<input type="password" name="mk" autocomplete="current-password" required></label><p class="loi" role="alert">${esc(nhan)}</p><button class="chinh">Đăng nhập</button></form></div>`;
 }
-const TAB = { nguoi: 'Người chơi', gui: 'Gửi quà', thu: 'Thư đã gửi', nhat: 'Nhật ký' }, VT = { chu: 'Chủ', van_hanh: 'Vận hành', ho_tro: 'Hỗ trợ' }, lamDuoc = () => toi.vai_tro !== 'ho_tro';
+const TAB = { nguoi: 'Người chơi', gui: 'Gửi quà', thu: 'Thư đã gửi', chinh: 'Chỉnh game', nhat: 'Nhật ký' }, VT = { chu: 'Chủ', van_hanh: 'Vận hành', ho_tro: 'Hỗ trợ' }, lamDuoc = () => toi.vai_tro !== 'ho_tro';
 function khung() {
-  app.innerHTML = `<header class="dau"><h1>Quản trị</h1><nav aria-label="Mục">${Object.entries(TAB).filter(([k]) => k !== 'gui' || lamDuoc()).map(([k, t]) => `<button data-tab="${k}" aria-current="${k === tab ? 'page' : 'false'}">${t}</button>`).join('')}</nav><div class="toi"><span>${esc(toi.email)}, ${VT[toi.vai_tro]}</span><button data-thoat>Thoát</button></div></header><main id="noi"><p class="cho">Đang tải...</p></main>`; ve();
+  app.innerHTML = `<header class="dau"><h1>Quản trị</h1><nav aria-label="Mục">${Object.entries(TAB).filter(([k]) => k !== 'gui' && k !== 'chinh' || lamDuoc()).map(([k, t]) => `<button data-tab="${k}" aria-current="${k === tab ? 'page' : 'false'}">${t}</button>`).join('')}</nav><div class="toi"><span>${esc(toi.email)}, ${VT[toi.vai_tro]}</span><button data-thoat>Thoát</button></div></header><main id="noi"><p class="cho">Đang tải...</p></main>`; ve();
 }
-async function ve() { const l = ++luotVe, h = await (xemId ? hoSo() : { nguoi, gui: guiQua, thu: thuDaGui, nhat: nhatKy }[tab]()); if (l === luotVe && toi && $('#noi')) $('#noi').innerHTML = h; }
+async function ve() { const l = ++luotVe, h = await (xemId ? hoSo() : { nguoi, gui: guiQua, thu: thuDaGui, chinh: CG.ve, nhat: nhatKy }[tab]()); if (l === luotVe && toi && $('#noi')) $('#noi').innerHTML = h; }
 const hong = r => `<div class="muc"><p class="loi">${esc(loiChu(r))}</p><button data-lai>Thử lại</button></div>`;
-const sang = (t, id = '') => { tab = t; xemId = id; trangKhac = 0; scrollTo(0, 0); khung(); };
+const sang = (t, id = '') => { if (t !== 'chinh') CG.dungLai(); tab = t; xemId = id; trangKhac = 0; scrollTo(0, 0); khung(); };
 const lat = (n, cu, moi) => cu || moi ? `<div class="trang"><button data-lat="-1" ${cu ? '' : 'disabled'}>Trước</button><span>Trang ${n + 1}</span><button data-lat="1" ${moi ? '' : 'disabled'}>Sau</button></div>` : '';
 
 /* ---------- người chơi ---------- */
@@ -67,8 +68,8 @@ async function hoSo() {
 }
 
 /* ---------- nhật ký, thư ---------- */
-const VIEC = { gui: 'Gửi quà', doi_ma: 'Đặt lại mã số', khoa: 'Khóa tài khoản', mo_khoa: 'Mở khóa', khoi_phuc: 'Khôi phục bản lưu', thu_hoi: 'Thu hồi thư', sao_luu: 'Tải bản sao lưu' };
-const chiTiet = q => { const c = q.chi_tiet; return q.viec === 'gui' ? `${c.tieu_de}: ${tenQua(c.qua)}${c.tat_ca ? `, gửi tất cả (${c.toi} người)` : c.toi > 1 ? `, ${c.toi} người` : ''}` : q.viec === 'thu_hoi' ? c.tieu_de : q.viec === 'khoi_phuc' ? `Về bản ${gio(c.ban_luc)}. Ngọc ${so(c.truoc?.ngoc)} thành ${so(c.sau?.ngoc)}` : ''; };
+const VIEC = { gui: 'Gửi quà', doi_ma: 'Đặt lại mã số', khoa: 'Khóa tài khoản', mo_khoa: 'Mở khóa', khoi_phuc: 'Khôi phục bản lưu', thu_hoi: 'Thu hồi thư', sao_luu: 'Tải bản sao lưu', chinh_game: 'Chỉnh game' };
+const chiTiet = q => { const c = q.chi_tiet; return q.viec === 'gui' ? `${c.tieu_de}: ${tenQua(c.qua)}${c.tat_ca ? `, gửi tất cả (${c.toi} người)` : c.toi > 1 ? `, ${c.toi} người` : ''}` : q.viec === 'chinh_game' ? `Bản ${c.so}. ${c.doi.slice(0, 6).map(([t, a, b]) => `${t}: ${a} thành ${b}`).join('; ')}${c.doi.length > 6 ? ` và ${c.doi.length - 6} chỗ nữa` : ''}` : q.viec === 'thu_hoi' ? c.tieu_de : q.viec === 'khoi_phuc' ? `Về bản ${gio(c.ban_luc)}. Ngọc ${so(c.truoc?.ngoc)} thành ${so(c.sau?.ngoc)}` : ''; };
 const bangNhat = (ds, ca = 1) => ds.length ? `<div class="bang gap"><table><thead><tr><th>Lúc</th><th>Việc</th>${ca ? '<th>Người chơi</th>' : ''}<th>Lý do</th><th>Chi tiết</th><th>Người làm</th></tr></thead><tbody>${ds.map(q => `<tr><td>${gio(q.luc)}</td><td class="kx"><b>${VIEC[q.viec] || esc(q.viec)}</b></td>${ca ? `<td>${q.id ? `<button class="lk" data-xem="${esc(q.id)}">${esc(q.id)}</button>` : ''}</td>` : ''}<td class="rong" data-t="Lý do">${esc(q.ly_do)}</td><td class="rong">${esc(chiTiet(q))}</td><td data-t="Người làm">${esc(q.email)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="nho">Chưa có việc nào được ghi.</p>';
 async function nhatKy() { const r = await goi('nhat_ky', { trang: trangKhac }); return r.ok ? `<h2>Nhật ký</h2><p class="nho">Mọi thao tác quản trị đều được ghi, không sửa hay xóa được từ trang này.</p><br>${bangNhat(r.ds)}${lat(trangKhac, trangKhac > 0, r.ds.length === 50)}` : hong(r); }
 async function thuDaGui() {
@@ -117,12 +118,14 @@ document.addEventListener('submit', async e => {
   else if (f.id === 'fgui') xemTruoc(f);
   else if (f.id === 'fhoi') { if (!lamGi || n.disabled) return; n.disabled = true; const loi = await lamGi(Object.fromEntries(new FormData(f))); if (loi) { f.querySelector('.loi').textContent = loi; n.disabled = false; } else if (loi === undefined) hop.close(); }
 });
+document.addEventListener('input', e => { CG.sua(e); });
 document.addEventListener('change', e => { if (e.target.closest('#floc') && e.target.type !== 'search') e.target.form.requestSubmit(); if (e.target.name === 'toi') { const t = e.target.value === 'tat'; $('#oid').hidden = t; $('#tran').textContent = `tối đa ${so(t ? toi.tran_tat : toi.tran_mot)}`; } });
 document.addEventListener('click', e => {
-  const b = e.target.closest('button,tr[data-xem]'), D = b?.dataset; if (!b || b.disabled) return;
+  const b = e.target.closest('button,tr[data-xem]'), D = b?.dataset; if (!b || b.disabled) return; if (tab === 'chinh' && !xemId && b.closest('#noi') && CG.bam(D)) return;
   if (D.tab) sang(D.tab); else if ('thoat' in D) thoat(); else if (D.xem) sang('nguoi', D.xem); else if ('ve' in D) sang('nguoi'); else if ('lai' in D) ve(); else if (D.lat) { if (tab === 'nguoi') loc.trang += +D.lat; else trangKhac += +D.lat; scrollTo(0, 0); ve(); }
   else if (D.lam) LAM[D.lam](xemId); else if (D.guicho) { goiY = D.guicho; sang('gui'); } else if ('themqua' in D) $('#dsqua').insertAdjacentHTML('beforeend', dongQua()); else if ('boqua' in D) b.closest('.qua').remove(); else if ('dong' in D) hop.close(); else if ('saoluu' in D) saoLuu(b);
   else if (D.khoiphuc) { const id = xemId; hoi(`<h2>Khôi phục bản lưu này cho ${id}?</h2><p>Tiến trình hiện tại được cất thành một bản cũ, nên có thể khôi phục ngược lại. Người chơi bị thoát ra và phải đăng nhập lại.</p>${oLyDo()}`, 'Khôi phục', async d => { const r = await goi('khoi_phuc', { id, so: +D.khoiphuc, ...d }); if (!r.ok) return loiChu(r); bao('Đã khôi phục'); ve(); }, 1); }
   else if (D.thuhoi) hoi(`<h2>Thu hồi thư "${esc(D.ten)}"?</h2><p>Người chưa nhận sẽ không nhận được nữa. Quà đã nhận vẫn giữ nguyên.</p>${oLyDo()}`, 'Thu hồi', async d => { const r = await goi('thu_hoi', { so: +D.thuhoi, ...d }); if (!r.ok) return loiChu(r); bao('Đã thu hồi'); ve(); }, 1);
 });
+CG.noi({ esc, gio, goi, hong, hoi: (...a) => hoi(...a), bao, loiChu, ve });
 if (!phien) veVao(); else goi('toi').then(r => { if (r.ok) { toi = r; khung(); } else if (phien) thoat(r.loi === 'mang' ? LOI.mang : 'Hãy đăng nhập lại'); });

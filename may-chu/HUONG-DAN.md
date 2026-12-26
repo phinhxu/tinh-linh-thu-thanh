@@ -30,3 +30,5 @@ Mức trần quà nằm ở ba dòng `TRAN_MOT`, `TRAN_TAT`, `LAN_TAT` trong `su
 - Gói miễn phí tự tạm dừng dự án sau 7 ngày ít hoạt động: vào trang Supabase bấm **Resume project**.
 
 `Code.gs` là mã của máy chủ Google Sheet cũ.
+
+Mục Chỉnh game: chỉ vai trò `chu` áp dụng được. Mỗi lần áp dụng là một bản mới trong `rieng.cau_hinh`, game lấy bản số lớn nhất. Máy chủ sập thì game dùng bản nhớ trên máy hoặc số trong code.

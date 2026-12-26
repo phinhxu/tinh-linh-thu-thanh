@@ -240,11 +240,35 @@ begin
   return '{"loi":"viec-la"}';
 end $$;
 
+/* ================= PHẦN 3: CHỈNH GAME TỪ XA ================= */
+-- mỗi lần áp dụng là một bản mới, bản số lớn nhất đang chạy. ch: { khóa: số }, ý nghĩa ở js/chinh.js; game tự bỏ khóa lạ và số ngoài giới hạn
+create table if not exists rieng.cau_hinh (so int generated always as identity primary key, luc timestamptz not null default now(), email text not null, ly_do text not null, ch jsonb not null);
+alter table rieng.cau_hinh enable row level security;
+create or replace function public.cau_hinh() returns jsonb language sql stable security definer set search_path = '' as
+$$ select coalesce((select jsonb_build_object('so', so, 'ch', ch) from rieng.cau_hinh order by so desc limit 1), '{"so":0,"ch":{}}') $$;
+create or replace function public.quan_tri_chinh(q jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare toi rieng.quan_tri; viec text := q->>'viec'; ly text := left(trim(coalesce(q->>'ly_do', '')), 200); v_ch jsonb := q->'ch'; cu int; moi int;
+begin
+  select * into toi from rieng.quan_tri where uid = auth.uid(); if not found or toi.vai_tro = 'ho_tro' then return '{"loi":"khong-quyen"}'; end if;
+  if viec = 'dang' then return public.cau_hinh() || '{"ok":true}'; end if;
+  if viec = 'ds' then return jsonb_build_object('ok', true, 'ds', coalesce((select jsonb_agg(jsonb_build_object('so', x.so, 'luc', rieng.ms(x.luc), 'email', x.email, 'ly_do', x.ly_do, 'ch', x.ch) order by x.so desc) from (select * from rieng.cau_hinh order by so desc limit 30) x), '[]')); end if;
+  if viec <> 'ap_dung' then return '{"loi":"viec-la"}'; end if;
+  if toi.vai_tro <> 'chu' then return '{"loi":"khong-quyen"}'; end if;
+  if length(ly) < 3 then return '{"loi":"thieu-ly-do"}'; end if;
+  if v_ch is null or jsonb_typeof(v_ch) <> 'object' or length(v_ch::text) > 60000 or exists (select 1 from jsonb_each(v_ch) e where e.key !~ '^[a-zA-Z0-9.-]{3,40}$' or jsonb_typeof(e.value) <> 'number') then return '{"loi":"ch-sai"}'; end if;
+  perform pg_advisory_xact_lock(772); select coalesce(max(so), 0) into cu from rieng.cau_hinh;
+  if cu <> coalesce((q->>'nen')::int, -1) then return jsonb_build_object('loi', 'ch-cu', 'so', cu); end if;      -- người khác vừa áp dụng bản khác
+  insert into rieng.cau_hinh (email, ly_do, ch) values (toi.email, ly, v_ch) returning so into moi;
+  insert into rieng.nhat_ky (email, viec, ly_do, chi_tiet) values (toi.email, 'chinh_game', ly, jsonb_build_object('so', moi, 'doi', coalesce(q->'doi', '[]')));
+  return jsonb_build_object('ok', true, 'so', moi);
+end $$;
+
 revoke all on all tables in schema rieng from public, anon, authenticated;
 revoke all on all functions in schema rieng from public, anon, authenticated;
-revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb) from public, anon, authenticated;
-grant execute on function public.tai_khoan(jsonb) to anon, authenticated;
-grant execute on function public.quan_tri(jsonb) to authenticated;
+revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb) from public, anon, authenticated;
+grant execute on function public.tai_khoan(jsonb), public.cau_hinh() to anon, authenticated;
+grant execute on function public.quan_tri(jsonb), public.quan_tri_chinh(jsonb) to authenticated;
 
 -- Người chơi quên mã số: chép riêng dòng dưới ra một ô mới, bỏ hai gạch đầu dòng, thay ID và mã mới (6 tới 12 số) rồi chạy.
 -- update rieng.tai_khoan set ma = extensions.crypt('123456', extensions.gen_salt('bf', 10)), the = '', so_lan_sai = 0, khoa_toi = null where id = 'id_nguoi_choi';

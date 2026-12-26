@@ -56,7 +56,11 @@ export const UNITS = [
   U(35,'Hư Không','UR','chain','#b4bbd6',470,110,1.8,6.5,{n:3,wind:.4,khuyet:[.7,.5],kieu:'Khuyết không gian, tối đa 3 mục tiêu'},'Khuyết Điểm: xóa một mảnh không gian ngay trên thân mục tiêu chính (100% sát thương), vết nứt lan sang hai con gần nhất (70% và 50%), trúng cả quái bay. Nội tại Song Sinh Nguyên Thủy khi cùng Hi Vọng đạt cấp 4 và đứng gần nhau.'),
   U(36,'Hi Vọng','UR','single','#f4a6c6',420,45,1.6,7,{wind:.5},'Tâm Quang: gửi một trái tim năng lượng bay tới 1 mục tiêu, trúng cả quái bay. Tuyệt chiêu trả lại thời gian hồi tuyệt chiêu cho đồng minh. Nội tại Song Sinh Nguyên Thủy khi cùng Hư Không đạt cấp 4 và đứng gần nhau.'),
 ];
-for (const u of UNITS) { u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
+// số do trang quản trị chỉnh, đặt trước khi nhân tầm
+import { CH } from './chinh-xa.js';
+import { datSo } from './chinh.js';
+datSo(CH, 'u', { UNITS });
+for (const u of UNITS) { u.tamO = u.range; u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
 export const byId = Object.fromEntries(UNITS.map(u => [u.id, u]));
 export const STARTERS = [17, 24, 4];
 import { TEN, CHI_BAY } from './tuy-chinh.js';
@@ -64,3 +68,7 @@ import { TEN, CHI_BAY } from './tuy-chinh.js';
 for (const u of UNITS) { if (CHI_BAY.includes(u.id)) u.air = 'chi'; u.dung = !u.dmg ? 'ca' : u.air === 'chi' ? 'buc' : u.air ? 'ca' : 'dat'; }
 export const trung = (d, e) => d.air === 'chi' ? !!e.k.fly : d.air || !e.k.fly;   // nhân vật d có đánh được quái e không
 for (const u of UNITS) if (TEN[u.id]) u.name = TEN[u.id];
+// câu mô tả có số thì viết theo số đang áp dụng
+{ const p = v => String(Math.round(v * 1000) / 10).replace('.', ',') + '%', [a, b, c, d] = [7, 13, 16, 21].map(i => byId[i]);
+  a.desc = `Xoay một vòng thả cánh hoa bay tới đồng đội trong tầm, tăng sát thương: ${p(a.buff)} mỗi cấp, cấp 5 là ${p(a.buff * 5)}. Không đánh, không có tuyệt chiêu.`; b.desc = `Thầy đom đóm đội mũ sao, gom ánh đèn thành vàng sau mỗi đợt quái: ${b.gold} vàng mỗi cấp, cấp 5 là ${b.gold * 5}. Tạo hình gốc: @roly_wwc.`;
+  c.desc = `Tiểu thư nhạc sư gảy đàn tranh pha lê, tăng tốc độ đánh cho đồng đội trong tầm: ${p(c.haste)} ở cấp 1 tới ${p(c.haste * 2.2)} ở cấp 5.`; d.desc = `Nữ hoàng pudding tí hon, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: ${p(d.buff)} mỗi cấp, cấp 5 là ${p(d.buff * 5)}.`; }
