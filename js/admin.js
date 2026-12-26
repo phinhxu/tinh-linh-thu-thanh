@@ -7,8 +7,8 @@ import { tuaGio, KHUNG } from './trieu-hoi.js';
 export const ADMIN = new URLSearchParams(location.search).has('admin') || NHAP, VO_HAN = 999999;
 // chơi thử bản nháp (?nhap, mở từ trang quản trị): luật như người chơi thật, dùng bản chép đội hình của chính mình trên máy này
 const MAC = () => NHAP ? { ngoc: false, vang: false, chieu: false, batTu: false, dat: false } : { ngoc: true, vang: true, chieu: false, batTu: false, dat: true }; export let co = MAC(); let H = null;
-export const banDau = (moi = false) => { const s = fresh(); s.name = 'Admin'; s.quaSR = 1; if (NHAP && !moi) return { ...doc()[0], quaSR: 1 }; if (!moi) { s.owned = Object.fromEntries(UNITS.map(u => [u.id, 0])); s.team = [32, 31, 8, 27, 16]; s.gems = VO_HAN; } return s; };
-export const giuNgoc = s => { if (co.ngoc) s.gems = VO_HAN; return true; };
+export const banDau = (moi = false) => { const s = fresh(); s.name = 'Admin'; s.quaSR = 1; if (NHAP && !moi) return { ...doc()[0], quaSR: 1 }; if (!moi) { s.owned = Object.fromEntries(UNITS.map(u => [u.id, 0])); s.team = [32, 31, 8, 27, 16]; s.gems = s.vang = VO_HAN; } return s; };
+export const giuNgoc = s => { if (co.ngoc) s.gems = s.vang = VO_HAN; return true; };
 const nut = (k, t, x = '') => `<button class="ghost" data-ad="${k}" ${x}>${t}</button>`, bat = (k, t) => `<button class="ghost bat" data-adco="${k}" aria-pressed="${co[k]}">${t}<i></i></button>`;
 export function thanhAdmin() { return `<section class="adbar"><b>${NHAP ? 'Chơi thử bản nháp' : 'Chế độ thử'}</b><span>${NHAP ? 'Đội hình chép từ máy này, không lưu gì. Muốn đổi đội thì bấm Công cụ' : 'Không lưu gì, tải lại trang là về như đầu'}</span><button class="cta" data-admo>Công cụ</button>${nut('reset', 'Reset hết')}${nut('thoat', 'Thoát')}</section>`; }
 export function noi(h) {
@@ -25,14 +25,14 @@ export function mo() {
     <h4>Nhân vật</h4><div class="adh"><select id="adnv" aria-label="Nhân vật">${UNITS.map(u => `<option value="${u.id}">${u.name} (${u.rarity})</option>`).join('')}</select>${nut('dat', 'Đặt')}</div><div class="adl">${nut('cap5', `Tất cả lên cấp ${MAX_LEVEL}`)}${nut('donnv', 'Dọn hết nhân vật')}</div>
     <h4>Quái</h4><div class="adh"><select id="adq" aria-label="Quái">${Object.entries(S.foes).map(([k, f]) => `<option value="${k}">${f.name}${f.boss ? ' (trùm)' : ''}</option>`).join('')}</select><select id="adsl" aria-label="Số lượng">${[1, 5, 10, 30].map(v => `<option>${v}</option>`).join('')}</select>${nut('goi', 'Gọi ra')}</div><div class="adl">${nut('diet', 'Diệt hết quái')}</div>
     <h4>Đợt quái</h4><div class="adh"><input id="addot" type="number" inputmode="numeric" min="1" max="${S.inf ? 999 : S.waves}" value="${Math.max(1, s.wave)}" aria-label="Đợt">${nut('dot', 'Nhảy tới đợt')}</div><div class="adl">${nut('thang', 'Thắng ngay')}${nut('thua', 'Thua ngay')}${nut('lai', 'Chơi lại màn này')}</div>` : `
-    <h4>Ngọc</h4><div class="adl">${bat('ngoc', 'Ngọc vô hạn')}</div>
+    <h4>Ngọc, vàng</h4><div class="adl">${bat('ngoc', 'Ngọc và vàng vô hạn')}</div>
     <h4>Nhân vật</h4><div class="adl">${nut('sao', 'Có đủ nhân vật, 0 sao', 'data-v="0"')}${nut('sao', `Có đủ nhân vật, ${MAX_STAR} sao`, `data-v="${MAX_STAR}"`)}${nut('manh', 'Mỗi con +50 mảnh')}${nut('chua', 'Bỏ hết, chỉ giữ nhân vật đầu')}</div>
     <h4>Triệu hồi</h4><div class="adl">${nut('pity', 'Lượt tới chắc chắn SSR', 'data-v="SSR"')}${nut('pity', 'Lượt tới chắc chắn UR', 'data-v="UR"')}${nut('pool', 'Sang Pool kế tiếp')}</div>
     <h4>Khác</h4><div class="adl">${nut('ngay', 'Sang ngày mới')}${nut('moi', 'Xem như người chơi mới')}</div><p class="tip">Vào trận rồi bấm nút Thử để chỉnh vàng, quái, đợt và tốc độ.</p>`}
     <div class="adl cuoi">${nut('reset', 'Reset hết')}${nut('thoat', 'Thoát chế độ thử')}</div></div>`; if (!d.open) d.showModal();
 }
 export function bam(D) {
-  if ('admo' in D) return mo(), true; if (D.adco) { co[D.adco] = !co[D.adco]; const s = H.battle()?.sim; if (s) apCo(s); if (D.adco === 'ngoc') { H.save().gems = co.ngoc ? VO_HAN : 500; H.lobby(); } mo(); return true; }
+  if ('admo' in D) return mo(), true; if (D.adco) { co[D.adco] = !co[D.adco]; const s = H.battle()?.sim; if (s) apCo(s); if (D.adco === 'ngoc') { H.save().gems = co.ngoc ? VO_HAN : 500; H.save().vang = co.ngoc ? VO_HAN : 1000; H.lobby(); } mo(); return true; }
   if (!D.ad) return false; const $ = q => document.querySelector(q), v = D.v, s = H.save(), b = H.battle(), m = b?.sim, dong = () => H.d().close(), xong = t => { H.lobby(); H.toast(t); };
   const quaiMoi = () => { m.queue = []; m.wait = 0; m.nghi = 0; };
   switch (D.ad) {

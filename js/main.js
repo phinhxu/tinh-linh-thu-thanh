@@ -531,7 +531,8 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyU') ask('up', u.uid); else if (e.code === 'KeyX') ask('sell', u.uid); else if (e.code === 'KeyF' && ULT[u.id]) castUlt(u.id); else if (e.code === 'KeyZ' && ULT[u.id]) { save.auto[u.id] = !save.auto[u.id]; store(); panel(); }
 });
 lobby();
-if (ADMIN) { document.body.classList.add('admin'); $('#lobby').insertAdjacentHTML('afterbegin', AD.thanhAdmin()); AD.noi({ d: () => $('#dialog'), battle: () => battle, stage: () => stage, save: () => save, dat: s => { save = s; }, lobby, hud, toast, lai: () => enter(stage.w, stage.n, nid()), pool: () => { pool = null; lobby(); } }); }
+if (ADMIN) { document.body.classList.add('admin'); if (DT) $('.top h1').outerHTML = AD.thanhAdmin(); else $('#lobby').insertAdjacentHTML('afterbegin', AD.thanhAdmin());      // điện thoại: thanh thử nằm gọn trong hàng đầu, thay chỗ tên game
+  AD.noi({ d: () => $('#dialog'), battle: () => battle, stage: () => stage, save: () => save, dat: s => { save = s; }, lobby, hud, toast, lai: () => enter(stage.w, stage.n, nid()), pool: () => { pool = null; lobby(); } }); }
 if (TK.bat && !ADMIN) {
   TK.noi({ layLuu: () => save, coThu: n => { if (n !== thu.length) setTimeout(layThu); }, doi: () => { const e = $('#tkluc'); if (e) e.textContent = lucLuu(); }, hetPhien: () => { dangTai = false; kieuCua = 'vao'; if (net) leave(); if (battle) quit(); save = fresh(); thu = []; ghiMay(save); dropMatch(); lobby(); cua('Phiên chơi đã hết, thường là do tài khoản vừa đăng nhập ở máy khác. Hãy đăng nhập lại'); } });
   choAi(TK.dangVao()?.id); dangTai = !!TK.dangVao(); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mã số một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); if (s || TK.dangVao()) moAvatar(TK.dangVao()?.id); });
