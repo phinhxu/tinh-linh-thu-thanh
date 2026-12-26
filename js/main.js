@@ -11,7 +11,7 @@ import { ganSan, tatSan } from './san-ur.js';
 import { giaSao, tangDuoc, tangSao, nhanTrung } from './trung-lap.js';
 import * as AD from './admin.js';
 import { banDang, NHAP } from './chinh-xa.js';
-import { TIN, hoiTin, baoTri, chuaDoc, danhDau, gioMay, gioChu, demNguoc } from './tin.js';
+import { TIN, hoiTin, baoTri, chuaDoc, canMo, daXem, dungHien, boQua, choAi, gioMay, gioChu, demNguoc } from './tin.js';
 import * as TK from './tai-khoan.js';
 import { doc, fresh, ghi as ghiMay, maSaoLuu, docMa, sangNgay, nhanDuoc, homNay, cap } from './luu.js';
 import { Net, clean, COLORS, MAX_PLAYERS } from './net.js';
@@ -45,11 +45,13 @@ const ranh = () => !battle && !net && !dangGoi && !dangNhan && !$('#dialog').ope
 const khoaBT = () => !KHOI && baoTri() === 'dang';
 function coTin() {      // vừa hỏi máy chủ xong
   // có bản chỉnh số mới: tải lại trang lúc đang ở sảnh, không bao giờ cắt ngang trận. Mỗi bản chỉ tải lại một lần
-  if (!NHAP && TIN.so >= 0 && TIN.so !== banDang() && ranh()) { let da; try { da = sessionStorage.getItem('tl-ban'); if (da !== String(TIN.so)) sessionStorage.setItem('tl-ban', TIN.so); } catch { da = String(TIN.so); } if (da !== String(TIN.so)) return location.reload(); }
+  if (!NHAP && TIN.so >= 0 && TIN.so !== banDang() && ranh()) { let da; try { da = sessionStorage.getItem('tl-ban'); if (da !== String(TIN.so)) sessionStorage.setItem('tl-ban', TIN.so); } catch { da = String(TIN.so); } if (da !== String(TIN.so)) { boQua(); return location.reload(); } }
   veTin();
 }
 const xemTin = cach => hoiTin(cach).then(r => r && coTin());
-const moTin = () => { $('#dialog').innerHTML = `<div class="tin"><h2 tabindex="-1" autofocus>Thông báo</h2>${TIN.tb.map(t => `<article><h3>${esc(t.tieu_de)}</h3><small>${gioChu(t.tu)}</small><p>${esc(t.noi_dung)}</p></article>`).join('') || '<p>Chưa có thông báo nào.</p>'}<button class="cta" data-close>Đã đọc</button></div>`; $('#dialog').showModal(); $('#dialog').scrollTo(0, 0); danhDau(); veTin(); };
+// L: các tin tự mở sau khi đăng nhập, kèm ô không hiện lại; không có L là người chơi bấm xem tất cả
+let dangHien = []; const moTin = L => { dangHien = L || TIN.tb; daXem(dangHien, !!L); $('#dialog').innerHTML = `<div class="tin"><h2 tabindex="-1" autofocus>Thông báo</h2>${dangHien.map(t => `<article><h3>${esc(t.tieu_de)}</h3><small>${gioChu(t.tu)}</small><p>${esc(t.noi_dung)}</p></article>`).join('') || '<p>Chưa có thông báo nào.</p>'}${L ? `<label class="thoihien"><input type="checkbox" id="thoihien">Không hiện lại ${L.length > 1 ? 'các thông báo này' : 'thông báo này'} nữa</label>` : ''}<button class="cta" data-close>${L ? 'Đóng' : 'Đã đọc'}</button></div>`; $('#dialog').showModal(); $('#dialog').scrollTo(0, 0); veTin(); };
+document.addEventListener('change', e => { if (e.target.id === 'thoihien') dungHien(dangHien, e.target.checked); });
 let nhac = 99, truocBT = '';
 function veTin() {
   if (KHOI) return; const k = baoTri(), b = TIN.bt, o = $('#tin'), con = k === 'sap' ? b.tu - gioMay() : 0;
@@ -60,7 +62,7 @@ function veTin() {
   }
   const moi = chuaDoc(), t = TIN.tb[0], h = `${k === 'sap' ? `<p class="sapbt"><b>Bảo trì lúc ${gioChu(b.tu)}</b><span>còn ${demNguoc(con)}. ${b.den ? `Mở lại lúc ${gioChu(b.den)}. ` : ''}${esc(b.loi_nhan)}</span></p>` : ''}${t && tab === 'home' ? `<button data-tin>${moi.length ? '<i class="cham"></i>' : ''}<b>${esc(t.tieu_de)}</b><span>${TIN.tb.length > 1 ? `Xem ${TIN.tb.length} thông báo` : 'Xem thông báo'}</span></button>` : ''}`;
   if (o.dataset.h !== h) { o.innerHTML = h; o.dataset.h = h; }
-  if (k !== 'dang' && tab === 'home' && !$('#cua') && ranh() && moi.some(q => q.hien)) moTin();
+  if (k !== 'dang' && !$('#cua') && ranh()) { const L = canMo(); if (L.length) moTin(L); }      // #cua còn đó là chưa đăng nhập xong
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) xemTin(2e4); }); setInterval(() => { if (!document.hidden || battle) xemTin(baoTri() === 'dang' ? 2e4 : 9e4); if (TIN.bt) veTin(); }, 1000);
 
@@ -187,7 +189,7 @@ document.addEventListener('submit', async e => {
   if (e.target.id !== 'cuaform') return; e.preventDefault(); const moi = kieuCua === 'tao', id = TK.chuanId($('#tkid').value), ma = $('#tkma').value.trim(), L = t => { $('.loicua').textContent = t; }, n = e.target.querySelector('.cta'); if (n.disabled) return;
   if (!TK.idDung(id)) return L(TK.LOI['id-sai']); if (!TK.maDung(ma)) return L(TK.LOI['ma-sai-dang']); if (moi && $('#tkma2').value.trim() !== ma) return L('Hai lần nhập mã số chưa giống nhau'); L(''); n.disabled = true; n.textContent = 'Đang kết nối...';
   const r = moi ? await TK.tao(id, ma, save) : await TK.vao(id, ma, save, !loiNhan && coBan); if (r.loi) { n.disabled = false; n.textContent = moi ? 'Tạo tài khoản' : 'Vào chơi'; return L(r.loi); }
-  if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); layThu(); toast(`Chào ${save.name}`); lobby();
+  if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); layThu(); toast(`Chào ${save.name}`); choAi(id); lobby();
 });
 function caiDat() {
   $('#dialog').innerHTML = `<div class="result back"><h2>Cài đặt</h2><label>Tên của bạn<input id="tenmoi" maxlength="14" autocomplete="nickname" value="${esc(save.name)}" placeholder="Ví dụ: Tín"></label><div class="row"><button class="ghost" id="mute">${save.muted ? 'Bật tiếng' : 'Tắt tiếng'}</button>${TK.bat || ADMIN ? '' : '<button class="ghost" id="backup">Sao lưu tiến trình</button>'}</div>${TK.dangVao() && !ADMIN ? `<div class="tkcd"><p>ID <b>${TK.dangVao().id}</b><small id="tkluc">${lucLuu()}</small></p><button class="ghost" data-dangxuat>Đăng xuất</button></div>` : ''}${DT && !daCai() ? `<p class="caimh"><b>Chơi toàn màn hình, không vướng thanh trình duyệt:</b> ${IOS ? 'bấm nút Chia sẻ của Safari, chọn Thêm vào Màn hình chính, rồi mở game từ biểu tượng đó. ' + (TK.bat ? 'Lần đầu mở, bạn đăng nhập lại đúng ID của mình là có đủ tiến trình.' : 'Bản này lưu tiến trình riêng, nên hãy bấm Sao lưu tiến trình và chép mã trước để nhập lại.') : 'mở menu trình duyệt, chọn Thêm vào màn hình chính, rồi mở game từ biểu tượng đó.'}</p>` : ''}<button class="cta" data-luuten>Xong</button></div>`; if (!$('#dialog').open) $('#dialog').showModal();
@@ -469,7 +471,7 @@ lobby();
 if (ADMIN) { document.body.classList.add('admin'); $('#lobby').insertAdjacentHTML('afterbegin', AD.thanhAdmin()); AD.noi({ d: () => $('#dialog'), battle: () => battle, stage: () => stage, save: () => save, dat: s => { save = s; }, lobby, hud, toast, lai: () => enter(stage.w, stage.n, nid()), pool: () => { pool = null; lobby(); } }); }
 if (TK.bat && !ADMIN) {
   TK.noi({ layLuu: () => save, coThu: n => { if (n !== thu.length) setTimeout(layThu); }, doi: () => { const e = $('#tkluc'); if (e) e.textContent = lucLuu(); }, hetPhien: () => { dangTai = false; kieuCua = 'vao'; if (net) leave(); if (battle) quit(); save = fresh(); thu = []; ghiMay(save); dropMatch(); lobby(); cua('Phiên chơi đã hết, thường là do tài khoản vừa đăng nhập ở máy khác. Hãy đăng nhập lại'); } });
-  dangTai = !!TK.dangVao(); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mã số một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); });
+  choAi(TK.dangVao()?.id); dangTai = !!TK.dangVao(); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mã số một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); });
 }
 if (loiNhan) toast(loiNhan); xemTin(0);
 /* ---------- Điện thoại chơi ngang: cầm dọc thì hiện màn che, trận vẫn chạy ---------- */
