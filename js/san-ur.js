@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { makeFigure, pose } from './models.js';
 import { nhe, chon, diemAnh } from './lod.js';
-const PHONG = { 31: 1.16, 32: 1.3, 35: 1.12, 36: 1.26 };      // vương miện và hào quang cao làm người trông nhỏ, phóng lên cho năm UR bằng nhau, chân vẫn chạm cùng một chỗ
+// Mọi nhân vật dùng chung một tỉ lệ như trong trận: khung cao CAO đơn vị thế giới tính từ mặt đất (y = 0) là điểm đứng. Ảnh tĩnh ở assets/to chụp cùng quy ước này.
+const CAO = 6, HA = { 4: 2.4 };      // HA: nhân vật bay cao trong trận thì hạ xuống bấy nhiêu cho đứng ngang hàng với mọi người
 let S = null, hong = false, hen = 0; const giam = matchMedia('(prefers-reduced-motion:reduce)'), GOC = Math.tan(10 * Math.PI / 180);
 function tao() {
   const canvas = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true }), s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 200); canvas.className = 'sanve'; canvas.setAttribute('aria-hidden', 'true');
@@ -15,8 +16,7 @@ function tao() {
 }
 function datNguoi(id) {
   if (S.id === id) return; if (S.root) S.s.remove(S.root); const { root, J } = makeFigure(id); J.at = 9; S.id = id; S.root = root; S.J = J; S.s.add(root); S.lod = null; S.san = false; S.t = 0; for (let i = 0; i < 24; i++) pose(J, id, S.t += 1 / 24, 0, 1); root.updateMatrixWorld(true);
-  const h = new THREE.Box3(); (J.body || root).traverse(m => { if (!m.isMesh || !m.visible || m.material.transparent || m.material.blending !== THREE.NormalBlending) return; m.geometry.computeBoundingBox(); h.union(new THREE.Box3().copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); });
-  const c = h.max.y - h.min.y; S.cao = Math.max(c, (h.max.x - h.min.x) * .8) / (PHONG[id] || 1); S.giua = h.min.y + S.cao / 2; S.kich = '';
+  root.position.y -= HA[id] || 0; S.cao = CAO; S.giua = CAO / 2; S.kich = '';
 }
 // Vị trí lấy từ CSS của ô: --sx --sy tâm người, --sh chiều cao người so với khung, --nx --ny chỗ canh ảnh nền
 function canh(o) {

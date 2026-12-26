@@ -118,6 +118,7 @@ export class Sim {
   placeError(id, x, z) {
     const d = byId[id];
     if (this.money < d.cost) return 'Chưa đủ vàng';
+    if (this.thu?.dat) return this.spotError(x, z, d);      // chế độ thử (js/admin.js)
     const mine = this.units.filter(u => u.o === this.me); if (mine.length >= this.cap) return `Mỗi người đặt tối đa ${this.cap} nhân vật`;
     if (mine.filter(u => u.id === id).length >= MAX_SAME) return `Mỗi nhân vật đặt tối đa ${MAX_SAME}`;
     return this.spotError(x, z, d);
@@ -320,7 +321,7 @@ export class Sim {
       if (e.tg) { this.thaoTung(e, dt); if (e.dead) continue; }
       const P = this.duong(e); Object.assign(e, P.at(e.d));
       if (e.d >= P.len) {
-        e.dead = e.leaked = true; this.lives = Math.max(0, this.lives - (e.k.mang || (e.k.boss ? 10 : 1))); this.emit('leak', { e });
+        e.dead = e.leaked = true; if (!this.thu?.batTu) this.lives = Math.max(0, this.lives - (e.k.mang || (e.k.boss ? 10 : 1))); this.emit('leak', { e });
         if (!this.lives) { this.over = 'lose'; this.emit('over', { win: false }); return; }
       }
     }

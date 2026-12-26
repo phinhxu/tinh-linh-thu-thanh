@@ -44,8 +44,9 @@ export function quay(s, n, P, r, luc) {
 }
 
 /* ---------- giờ chung: lấy từ tiêu đề Date của máy chủ web, để máy chỉnh sai đồng hồ vẫn thấy đúng Pool ---------- */
-let lech = null, goc = 0, chuan = false; const maiMai = () => performance.now();
-export const gio = () => lech === null ? Date.now() : lech + maiMai() - goc, daCoGio = () => lech !== null, gioChuan = () => chuan;
+let tua = 0, lech = null, goc = 0, chuan = false; const maiMai = () => performance.now();
+export const tuaGio = (ms, cong) => { tua = (cong ? tua : 0) + ms; };      // chỉ chế độ thử dùng
+export const gio = () => tua + (lech === null ? Date.now() : lech + maiMai() - goc), daCoGio = () => lech !== null, gioChuan = () => chuan;
 export async function layGio() {
   try { const c = new AbortController(), h = setTimeout(() => c.abort(), 3000), t0 = maiMai(), r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store', signal: c.signal }); clearTimeout(h); const d = Date.parse(r.headers.get('date')); if (!d) throw 0; goc = maiMai(); lech = d + 500 + (goc - t0) / 2; chuan = true; }
   catch { if (!chuan) { goc = maiMai(); lech = Date.now(); } }
