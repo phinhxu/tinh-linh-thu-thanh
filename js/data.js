@@ -55,8 +55,8 @@ export const UNITS = [
   U(32,'Thái Dương','UR','chain','#ffd75e',460,95,1.1,7,{n:7},'Tia nắng lan qua 7 mục tiêu.'),
   U(33,'Song Xà','SSR','single','#4fd08a',250,34,.55,6,{},'Bạch xà và thanh xà thay nhau vung kiếm.'),
   U(34,'Trấn Nguyên','SSR','splash','#7ea84a',280,72,1.8,5.6,{r:2.8,air:false},'Động đất diện rộng, không trúng quái bay.'),
-  U(35,'Hư Không','UR','splash','#a13dff',470,110,1.8,6.5,{r:2.4,exec:.15},'Hố đen xóa quái thường dưới 15% máu.'),
-  U(36,'Hy Vọng','UR','support','#ffb3d9',420,0,1,6.5,{buff:.35,haste:.15},'Tăng 35% sát thương, 15% tốc đánh.'),
+  U(35,'Hư Không','UR','splash','#b4bbd6',470,110,1.8,6.5,{r:2.4,exec:.15},'Hố đen xóa quái thường dưới 15% máu.'),
+  U(36,'Hi Vọng','UR','support','#f4a6c6',420,0,1,6.5,{buff:.35,haste:.15},'Tăng 35% sát thương, 15% tốc đánh.'),
 ];
 for (const u of UNITS) { u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
 export const byId = Object.fromEntries(UNITS.map(u => [u.id, u]));

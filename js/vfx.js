@@ -187,7 +187,7 @@ const AURA = {
     F.wait(1.6, () => { F.add('ball', '#fff3b8', .35, m => m.position.set(p.x, 5.2, p.z), (m, k) => { m.scale.setScalar(.3 + k * .9); m.material.opacity = 1 - k; }); F.rise(V(p.x, 0, p.z), .8, '#ffc22e', { n: 4, geo: 'hex', s: .4, h: 5.6, T: .7, spin: 9 }); }); },
   16: () => {}, // khucNhac trong vfx-huyen-am.js
   21: () => {}, // tiecNgot trong vfx-flan.js, battle.js gọi đầu mỗi đợt quái
-  36: (F, p, c, a) => { F.pillar(p, 1.8, '#fff3c4', 12, 1.1, .4); F.add('hoop', '#ffd75e', 1.4, m => { m.rotation.x = PI / 2; }, (m, k) => { m.position.set(a.x, a.y + 2.4 + k * .4, a.z); m.scale.setScalar(1.3 * Math.min(1, k * 5)); m.material.opacity = 1 - k * k; }, 1); F.rise(p, 2.6, c, { n: 9, s: .22, h: 5, T: 1.4 }); F.rise(p, 2.2, '#ffe9a8', { n: 7, s: .18, h: 5, T: 1.4 }); },
+  36: (F, p, c) => F.rise(p, 2.2, '#ffd3e4', { n: 9, s: .13, h: 3.2, T: 1.3, spin: 2 }),
 };
 // Tuyệt chiêu: o = { a: vị trí tung chiêu, c: tâm, foes, allies, W: nửa chiều rộng sân, dome: bán kính phủ sân }
 const some = l => l.slice(0, 14);
