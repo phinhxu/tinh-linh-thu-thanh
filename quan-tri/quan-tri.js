@@ -118,7 +118,7 @@ document.addEventListener('submit', async e => {
   else if (f.id === 'fgui') xemTruoc(f);
   else if (f.id === 'fhoi') { if (!lamGi || n.disabled) return; n.disabled = true; const loi = await lamGi(Object.fromEntries(new FormData(f))); if (loi) { f.querySelector('.loi').textContent = loi; n.disabled = false; } else if (loi === undefined) hop.close(); }
 });
-document.addEventListener('input', e => { CG.sua(e); });
+document.addEventListener('input', e => { CG.sua(e); }); document.addEventListener('paste', e => CG.dan(e));
 document.addEventListener('change', e => { if (e.target.closest('#floc') && e.target.type !== 'search') e.target.form.requestSubmit(); if (e.target.name === 'toi') { const t = e.target.value === 'tat'; $('#oid').hidden = t; $('#tran').textContent = `tối đa ${so(t ? toi.tran_tat : toi.tran_mot)}`; } });
 document.addEventListener('click', e => {
   const b = e.target.closest('button,tr[data-xem]'), D = b?.dataset; if (!b || b.disabled) return; if (tab === 'chinh' && !xemId && b.closest('#noi') && CG.bam(D)) return;

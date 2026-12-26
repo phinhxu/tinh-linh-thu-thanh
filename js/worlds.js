@@ -4,6 +4,8 @@ import { O, VANG_DAU, NGHI, NHAN_MAU, NHAN_TOC, NHAN_VANG, NHAN_MAN, QUAI_1, QUA
 import DOT_1 from './dot-rung.js';
 import DOT_2 from './dot-bien.js';
 import DOT_3 from './dot-banh.js';
+import { CH } from './chinh-xa.js';
+import { datSo } from './chinh.js';
 
 // Số liệu quái ở js/cau-hinh.js, đợt quái ở js/dot-rung.js, js/dot-bien.js, js/dot-banh.js. Ở đây chỉ có tên, hình và cỡ
 // [hình, tên, màu, ghi chú, cỡ, thêm]
@@ -79,7 +81,8 @@ const LOI_B = { 6: [[[-34,-14],[-14,-14]], 2], 7: [[[-32,14],[-12,14]], 2], 8: [
 export const STAGE_COUNT = 10;
 // đọc một đợt trong js/dot-*.js thành { k: hệ số máu, v: vàng thưởng, L: [[loài, giây chờ sau khi con này ra, lối vào]] }
 const docDot = s => { const [dau, sau] = s.split(' | '), [k, v] = dau.split(' ').map(Number), T = []; for (const q of sau.split('; ')) { const [t, n, g, b, l] = q.split(' '); for (let i = 0; i < +n; i++) T.push([+b + i * +g, t, l === 'B' ? 1 : 0]); } T.sort((a, b) => a[0] - b[0]); return { k, v, dau: T[0][0], L: T.map(([t, x, l], i) => [x, +((T[i + 1]?.[0] ?? t) - t).toFixed(3), l]) }; };
-const DOT = [DOT_1, DOT_2, DOT_3].map(D => D.map(m => ({ ...m, dot: m.dot.map(docDot) })));
+export const DOT = [DOT_1, DOT_2, DOT_3].map(D => D.map(m => ({ ...m, dot: m.dot.map(docDot) })));
+datSo(CH, 'd', { DOT });      // hệ số máu từng đợt do trang quản trị chỉnh
 // vô tận: mỗi đợt bốc quái theo trọng số trong js/cau-hinh.js, loài khó mở dần; cứ 5 đợt có tinh nhuệ, cứ 10 đợt có trùm. Cùng số đợt thì luôn ra cùng một bầy
 const MO = { basic: 1, runner: 2, tank: 3, fly: 4, noc: 4, special: 6, rua: 7, nhen: 8, muc: 8, slime: 9, dom: 10, keo: 7, sukem: 8, keoque: 9 };
 const voTan = (foes, k) => { let sd = k * 7919 + 13; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, L = Object.entries(foes).filter(([t, f]) => f.trong && k >= MO[t]), tong = L.reduce((a, [, f]) => a + f.trong, 0), g = Math.max(.55, 1.5 - k * .05), out = [], tn = Object.keys(foes).filter(t => foes[t].elite); if (k % 10 === 0) out.push(['boss', 2, 0]); if (k % 5 === 0) for (let i = 0; i < 1 + Math.floor(k / 15); i++) out.push([tn[(k / 5 + i) % tn.length], 1.6, 0]); for (let i = 0, n = Math.min(30, 9 + k); i < n; i++) { let r = rnd() * tong; out.push([L.find(([, f]) => (r -= f.trong) <= 0)?.[0] || 'basic', g, 0]); } return out; };

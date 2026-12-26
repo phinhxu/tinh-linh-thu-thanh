@@ -29,7 +29,7 @@ export function choi(w, n, doi, sao, muc, seed = 1, moi, buoc) {   // moi: màn 
   let nghi = 0, t = 0, mat = []; const D = doi.map(i => byId[i]);
   const datDuoc = d => { const L = cho(s, d), top = L[0]?.[2] || 0, [a, b] = m.phu; let k = L.filter(q => q[2] >= top * a && q[2] <= top * b + .01); if (muc === 'tb') { k = [...k]; for (let i = k.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [k[i], k[j]] = [k[j], k[i]]; } } else k = L; for (const q of k) if (!s.spotError(q[0], q[1], d)) return q; if (muc === 'tb') for (const q of L) if (q[2] < top * b && !s.spotError(q[0], q[1], d)) return q; return null; };
   const mua = () => {   // chọn món lời nhất trên mỗi đồng vàng, chưa đủ tiền thì để dành
-    let hay = null; const xet = (v, gia, f) => { const k = v / gia; if (!hay || k > hay[0]) hay = [k, gia, f]; };
+    let hay = null; const xet = (v, gia, f) => { if (!s.units.length && gia > s.money) return; const k = v / gia; if (!hay || k > hay[0]) hay = [k, gia, f]; };
     const bay = s.units.some(u => u.d.air);
     for (const d of D) { if (!d.dmg) continue; const c = s.units.filter(u => u.id === d.id).length; if (c < 4 && s.units.length < s.cap) xet(suc(d) * Math.pow(d.range, .8) * (c ? 1 : 1.15) * (!bay && d.air ? 1.5 : 1), d.cost, () => { const q = datDuoc(d); return q && s.place(d.id, q[0], q[1]); }); }
     for (const u of s.units) { const c = s.upCost(u); if (c == null) continue; const a = s.stats(u), b = s.stats(u, u.level + 1); xet(suc(u.d) * Math.pow(u.d.range, .8) * (b.dmg / u.d.dmg - a.dmg / u.d.dmg) * 1.05 / (1 + .12 * sao), c, () => s.upgrade(u)); }
