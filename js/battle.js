@@ -58,6 +58,7 @@ import { makeMonster, walk } from './monsters.js';
 import { quaiRung, diRung, laQuaiRung, GIO } from './quai-rung.js';
 import './quai-bien.js';
 import './quai-banh.js';
+import { nhe, chon, nheBanDo, diemAnh } from './lod.js';
 import { QuaiRung } from './vfx-rung.js';
 import { WORLDS } from './worlds.js';
 
@@ -89,6 +90,10 @@ export class View {
     r.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches ? 1.5 : 2, devicePixelRatio)); r.shadowMap.enabled = true;
     this.scene = new THREE.Scene(); this.vfx = new Vfx(this.scene); this.matOng = new MatOng(this.scene); this.nhip = new NhipNhanh(this.scene); this.hoaChuc = new HoaChuc(this.scene); this.congHuong = new CongHuong(this.scene); this.songSinh = new SongSinh(this.scene); this.nhatNguyet = new NhatNguyetDoi(this.scene); this.dauTrang = new DauTrang(this.scene); this.dauCho = new DauCho(this.scene); this.dauNang = new DauNang(this.scene); this.rung = new QuaiRung(this.vfx); this.vfx.cao = (x, z) => this.sim.cao?.(x, z) || 0; this.vfx.may = () => this.cam.quaternion; this.vfx.eyeN = () => this.cam.position; this.vfx.cam = this.cam; this.vfx.camN = () => this.cam; this.vfx.noi = uid => this.uv?.get(uid)?.J; this.vfx.quai = uid => this.ev?.get(uid); this.vfx.ds = () => this.sim.enemies.filter(e => !e.dead).slice(0, 24).map(e => ({ uid: e.uid, x: e.x, z: e.z, fly: e.k.fly })); this.vfx.nguoi = pid => pid === this.sim.me ? this.player?.pos : this.friends?.get(pid)?.p.pos; this.vfx.quake = t => { this.shake = Math.max(this.shake, t); }; this.cam = new THREE.PerspectiveCamera(58, 1, .3, 900);
   }
+  nheHinh() {                      // chọn mức chi tiết theo cỡ đang thấy, và vẽ lại bóng đổ tối đa 30 lần mỗi giây
+    const h = this.r.domElement.height, c = this.cam; for (const L of [this.uv, this.ev]) for (const o of L.values()) if (o.lod) { const p = o.g.position; chon(o.lod, diemAnh(c, h, p.x, p.y + 1.5, p.z)); }
+    const t = performance.now(), S = this.r.shadowMap; S.autoUpdate = false; if (t - (this.bongT || 0) > 28) { this.bongT = t; S.needsUpdate = true; }
+  }
   resize() {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.w = w; this.h = h;
     this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 68 : 58; this.cam.updateProjectionMatrix();
@@ -103,11 +108,11 @@ export class View {
     const { root: body, J } = makeFigure(u.id); body.traverse(m => { m.userData.u = u; });
     // đứng yên, mặt quay về đoạn đường gần nhất
     let near = 1e9, face = 0; for (const D of [this.sim.path, this.sim.path2]) if (D) for (let d = 0; d < D.len; d += 1) { const p = D.at(d), q = Math.hypot(p.x - u.x, p.z - u.z); if (q < near) { near = q; face = Math.atan2(p.x - u.x, p.z - u.z); } }
-    body.rotation.y = face; g.add(body); this.scene.add(g); this.uv.set(u.uid, { g, body, J, u, pop: 0, atk: 9, face, side: 1 });
+    body.rotation.y = face; g.add(body); this.scene.add(g); this.uv.set(u.uid, { g, body, J, u, pop: 0, atk: 9, face, side: 1, lod: nhe(body) });
   }
   addEnemy(e) {
     const k = e.k, g = new THREE.Group(), moi = laQuaiRung(k.art), { root, J } = moi ? quaiRung(k.art, k.elite) : makeMonster(k.art); root.rotation.y = Math.PI / 2; g.add(root);
-    g.scale.setScalar(k.size * BIG * (k.boss ? .6 + .4 * this.sim.stage.bossHp : 1)); g.position.set(e.x, 0, e.z); this.scene.add(g); const o = { g, J, e, bob: Math.random() * 6 }; if (moi) this.rung.moi = 1;
+    g.scale.setScalar(k.size * BIG * (k.boss ? .6 + .4 * this.sim.stage.bossHp : 1)); g.position.set(e.x, 0, e.z); this.scene.add(g); const o = { g, J, e, bob: Math.random() * 6, lod: nhe(g) }; if (moi) this.rung.moi = 1;
     if (k.shield && !moi) { o.bubble = new THREE.Mesh(G.shield, new THREE.MeshBasicMaterial({ color: '#8fe8ff', transparent: true, opacity: .35, depthWrite: false })); o.bubble.position.y = .7; g.add(o.bubble); }
     this.ev.set(e.uid, o);
   }
@@ -261,7 +266,7 @@ export class Battle extends View {
   constructor(canvas, overlay, stage, stars, hooks, me = 'toi', saved = null, shirt = 0) {
     const sim = new Sim(stage, stars, Math.random, me); if (saved) { sim.load(saved); sim.join(me, stars); } super(canvas, overlay, sim, hooks); this.friends = new Map();
     this.yaw = Math.PI / 2; this.pitch = .42; this.dist = this.wantDist = 17; this.focus = new THREE.Vector3(); this.overview = false;
-    this.world = buildWorld(this.scene, this.sim); this.player = new Player(this.scene, this.world.start, this.world.solids, this.world.blocks, COLORS[shirt]); this.player.pos.x -= shirt * 2.6; this.focus.copy(this.player.pos);
+    this.world = buildWorld(this.scene, this.sim); nheBanDo(this.scene); this.lamNong(); this.player = new Player(this.scene, this.world.start, this.world.solids, this.world.blocks, COLORS[shirt]); this.player.pos.x -= shirt * 2.6; this.focus.copy(this.player.pos);
     const over = (geo, op) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: op, depthWrite: false })); m.visible = false; m.renderOrder = 2; this.scene.add(m); return m; };
     this.buc = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c8ff6a', transparent: true, opacity: .35, depthWrite: false }), Math.max(1, this.sim.hills.length)); { const d = new THREE.Object3D(); this.sim.hills.forEach((h, i) => { d.position.set(h.x, h.h + .3, h.z); d.scale.set(h.w - 1.4, 1, h.d - 1.4); d.updateMatrix(); this.buc.setMatrixAt(i, d.matrix); }); this.buc.count = this.sim.hills.length; this.buc.frustumCulled = false; this.buc.visible = false; this.scene.add(this.buc); }   // chỗ sáng cho biết đặt được ở đâu
     this.rangeDisc = over(G.disc, .18); this.rangeRing = over(G.ring, .9);
@@ -357,8 +362,11 @@ export class Battle extends View {
     while (this.acc >= S) { this.sim.step(S); this.acc -= S; }
     this.events(); this.walk(dt); for (const o of this.friends.values()) o.p.follow(dt); this.camera(dt); this.world.update(this.time, dt, this.focus);
     this.actors(gdt, dt);
-    this.markers();
+    this.markers(); this.nheHinh();
     this.r.render(this.scene, this.cam); this.draw(dt); this.minimap();
+  }
+  lamNong() {                      // dựng sẵn đội hình và quái của màn lúc rảnh, để lần đặt đầu tiên và lần quái đầu tiên không khựng
+    const V = [...(this.hooks.team || []).map(id => () => makeFigure(id).root), ...Object.values(this.sim.stage.foes || {}).filter(k => laQuaiRung(k.art)).map(k => () => quaiRung(k.art, k.elite).root)], lam = () => { if (!this.alive || !V.length) return; try { const g = V.shift()(); const b = nhe(g); chon(b, 40); this.r.compileAsync(g, this.cam, this.scene).catch(() => 0); } catch (e) { console.warn(e); } setTimeout(lam, 140); }; setTimeout(lam, 500);
   }
   markers() {
     let x, z, r, col = '#ffffff'; const hover = this.placing && this.mouse && this.aim(this.mouse);
@@ -416,6 +424,6 @@ export class Demo extends View {
     this.events(); this.show = (this.show || 0) - dt; this.far = (this.far ?? 1) + ((this.show > 0 ? 1.75 : 1) - (this.far ?? 1)) * Math.min(1, dt * 5);
     const w = this.w / this.h, k = Math.max(1, 1.45 / w) * this.far, q = this.cam.position; q.set(Math.sin(this.time * .3) * 2.4, 7.4 * k, 11.5 * k); if (this.shake > 0) { this.shake -= dt; q.x += (Math.random() - .5) * this.shake; q.y += (Math.random() - .5) * this.shake; } this.cam.lookAt(0, 1.9 + (this.far - 1) * 4, -1.8); this.cam.updateMatrixWorld();
     if (this.main.d.kind === 'farm' && !(this.main.aura > 0)) this.pop(0, 5, -3.8, '+' + this.main.d.gold + ' vàng', '#ffd75e', 1);
-    this.actors(dt, dt); this.r.render(this.scene, this.cam); this.draw(dt);
+    this.actors(dt, dt); this.nheHinh(); this.r.render(this.scene, this.cam); this.draw(dt);
   }
 }

@@ -2,8 +2,9 @@
 // Cả game chỉ dùng một khung vẽ, trang nào có ô [data-san] thì gắn vào đó. Máy không có WebGL thì giữ ảnh tĩnh.
 import * as THREE from 'three';
 import { makeFigure, pose } from './models.js';
+import { nhe, chon, diemAnh } from './lod.js';
 const PHONG = { 31: 1.16, 32: 1.3, 35: 1.12, 36: 1.26 };      // vương miện và hào quang cao làm người trông nhỏ, phóng lên cho năm UR bằng nhau, chân vẫn chạm cùng một chỗ
-let S = null, hong = false; const giam = matchMedia('(prefers-reduced-motion:reduce)'), GOC = Math.tan(10 * Math.PI / 180);
+let S = null, hong = false, hen = 0; const giam = matchMedia('(prefers-reduced-motion:reduce)'), GOC = Math.tan(10 * Math.PI / 180);
 function tao() {
   const canvas = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true }), s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 200); canvas.className = 'sanve'; canvas.setAttribute('aria-hidden', 'true');
   r.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches ? 1.5 : 2, devicePixelRatio));
@@ -13,7 +14,7 @@ function tao() {
   return { canvas, r, s, cam, nen, id: 0, t: 0, last: 0, kich: '' };
 }
 function datNguoi(id) {
-  if (S.id === id) return; if (S.root) S.s.remove(S.root); const { root, J } = makeFigure(id); J.at = 9; S.id = id; S.root = root; S.J = J; S.s.add(root); S.t = 0; for (let i = 0; i < 24; i++) pose(J, id, S.t += 1 / 24, 0, 1); root.updateMatrixWorld(true);
+  if (S.id === id) return; if (S.root) S.s.remove(S.root); const { root, J } = makeFigure(id); J.at = 9; S.id = id; S.root = root; S.J = J; S.s.add(root); S.lod = null; S.san = false; S.t = 0; for (let i = 0; i < 24; i++) pose(J, id, S.t += 1 / 24, 0, 1); root.updateMatrixWorld(true);
   const h = new THREE.Box3(); (J.body || root).traverse(m => { if (!m.isMesh || !m.visible || m.material.transparent || m.material.blending !== THREE.NormalBlending) return; m.geometry.computeBoundingBox(); h.union(new THREE.Box3().copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); });
   const c = h.max.y - h.min.y; S.cao = Math.max(c, (h.max.x - h.min.x) * .8) / (PHONG[id] || 1); S.giua = h.min.y + S.cao / 2; S.kich = '';
 }
@@ -26,10 +27,11 @@ function canh(o) {
 function vong(now) {
   if (!S) return; const o = S.canvas.parentElement; if (!o?.isConnected || !o.offsetParent) { S.chay = false; return; } requestAnimationFrame(vong);
   const b = o.getBoundingClientRect(); if (document.querySelector('dialog[open]') || b.bottom < 0 || b.top > innerHeight || giam.matches && o.classList.contains('song') && S.ve === S.kich) { S.last = now; return; }
-  if (!canh(o)) return; S.t += Math.min(.05, (now - S.last) / 1000); S.last = now; S.ve = S.kich; pose(S.J, S.id, S.t, 0, 1); S.root.rotation.y = -.08 + .1 * Math.sin(S.t * .55); S.r.render(S.s, S.cam); if (S.s.background) o.classList.add('song');
+  if (!canh(o)) return; if (!S.san) { if (!S.dich) { const A = S, i = S.id; A.dich = true; const xong = () => { A.dich = false; if (A.id === i) A.san = true; }; A.r.compileAsync(A.s, A.cam).then(xong, xong); } S.last = now; return; } S.t += Math.min(.05, (now - S.last) / 1000); S.last = now; S.ve = S.kich; pose(S.J, S.id, S.t, 0, 1); S.root.rotation.y = -.08 + .1 * Math.sin(S.t * .55); S.lod ||= nhe(S.root); chon(S.lod, diemAnh(S.cam, S.canvas.height, 0, S.giua, 0)); S.r.render(S.s, S.cam); if (S.s.background) o.classList.add('song');
 }
 export function ganSan() {
-  const o = document.querySelector('[data-san]'); if (!o || hong) return; try { S ||= tao(); datNguoi(+o.dataset.san); } catch (e) { console.warn('Không dựng được sân khấu 3D, dùng ảnh tĩnh', e); hong = true; S = null; return; }
-  o.prepend(S.canvas); if (S.ve) o.classList.add('song'); if (!S.chay) { S.chay = true; S.last = performance.now(); requestAnimationFrame(vong); }
+  const o = document.querySelector('[data-san]'); if (!o || hong) return; if (!S && !hen) { hen = 1; return void setTimeout(() => { hen = 2; ganSan(); }, 180); } if (hen === 1) return; hen = 0;      // trang hiện xong với ảnh tĩnh rồi mới dựng 3D, để bấm chuyển trang không khựng
+  try { S ||= tao(); if (S.id && S.id !== +o.dataset.san) o.classList.remove('song'); datNguoi(+o.dataset.san); } catch (e) { console.warn('Không dựng được sân khấu 3D, dùng ảnh tĩnh', e); hong = true; S = null; return; }
+  o.prepend(S.canvas); if (S.ve && S.san) o.classList.add('song'); if (!S.chay) { S.chay = true; S.last = performance.now(); requestAnimationFrame(vong); }
 }
 export function tatSan() { if (!S) return; const { r, canvas } = S; S = null; canvas.remove(); r.dispose(); r.forceContextLoss(); }      // vào trận thì trả bộ nhớ đồ họa
