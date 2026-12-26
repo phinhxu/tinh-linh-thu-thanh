@@ -1,22 +1,29 @@
-// Tài khoản: ID và mã số, tiến trình lưu theo ID trên máy chủ (mã máy chủ ở thư mục may-chu). Địa chỉ máy chủ là MAY_CHU trong js/cau-hinh.js, để trống thì tắt.
-import { MAY_CHU } from './cau-hinh.js';
+// Tài khoản: ID và mã số, tiến trình lưu theo ID trên Supabase (mã máy chủ: may-chu/supabase.sql). Địa chỉ là MAY_CHU trong js/cau-hinh.js.
+import { MAY_CHU, MAY_CHU_CU } from './cau-hinh.js';
 import { dong, moGoi } from './luu.js';
 const KHOA = 'tinh-linh-thu-thanh-tk', CU = 'tinh-linh-thu-thanh-truoc-khi-vao'; let tk = null, hen = 0, dangGui = null, tre = 4000, hetPhien = () => {}, doi = () => {}, layLuu = null;
-export const bat = !!MAY_CHU; try { tk = JSON.parse(localStorage.getItem(KHOA)); } catch { /* chưa có */ } if (!tk?.id || !tk.the) tk = null; const noCu = !!tk?.no; let cho = !!tk;      // cho: chưa biết bản nào mới nhất thì chưa gửi gì lên
+const SB = !!MAY_CHU.url, VER = SB ? 2 : 1; export const bat = SB || !!MAY_CHU_CU; try { tk = JSON.parse(localStorage.getItem(KHOA)); } catch { /* chưa có */ } if (!tk?.id || !tk.the) tk = null;
+// tài khoản đang đăng nhập ở máy chủ cũ: hỏi lại mã số một lần để chuyển sang máy chủ mới, tiến trình trên máy giữ nguyên
+let chuyen = SB && tk && tk.v !== 2 ? tk.id : ''; if (chuyen) tk = null; export const canChuyen = () => chuyen;
+ const noCu = !!tk?.no; let cho = !!tk;      // cho: chưa biết bản nào mới nhất thì chưa gửi gì lên
 export const dangVao = () => tk; const giu = () => { try { tk ? localStorage.setItem(KHOA, JSON.stringify(tk)) : localStorage.removeItem(KHOA); } catch { /* máy không cho lưu */ } };
 export const LOI = { 'trung-id': 'ID này đã có người dùng, hãy chọn ID khác', 'id-sai': 'ID dài 3 tới 16 ký tự, chỉ gồm chữ không dấu, số và dấu _', 'ma-sai-dang': 'Mã số dài 6 tới 12 chữ số', sai: 'Sai ID hoặc mã số', ban: 'Máy chủ đang bận, hãy thử lại sau ít phút', mang: 'Không kết nối được, hãy kiểm tra mạng rồi thử lại' };
-async function goi(viec, d, o = {}) {
+async function goi(viec, d, o = {}, cu = !SB) {
   const c = new AbortController(), h = setTimeout(() => c.abort(), 25000);
-  try { const r = await fetch(MAY_CHU, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ viec, ...d }), signal: c.signal, ...o }); return await r.json(); } catch { return { loi: 'mang' }; } finally { clearTimeout(h); }
+  try { const q = { viec, ...d }, r = await (cu ? fetch(MAY_CHU_CU, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q), signal: c.signal, ...o }) : fetch(`${MAY_CHU.url.replace(/\/+$/, '')}/rest/v1/rpc/tai_khoan`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MAY_CHU.khoa }, body: JSON.stringify({ q }), signal: c.signal, ...o })); return await r.json(); } catch { return { loi: 'mang' }; } finally { clearTimeout(h); }
 }
 const loiChu = r => r.loi === 'khoa' ? `Sai quá nhiều lần, thử lại sau ${r.phut} phút` : LOI[r.loi] || 'Có lỗi ở máy chủ, hãy thử lại';
 export const chuanId = t => t.trim().toLowerCase(), idDung = t => /^[a-z0-9_]{3,16}$/.test(t), maDung = t => /^\d{6,12}$/.test(t);
 // tạo tài khoản: tiến trình đang có trên máy đi theo tài khoản mới
-export async function tao(id, ma, save) { const r = await goi('tao', { id, ma, luu: dong(save) }); if (!r.ok) return { loi: loiChu(r) }; tk = { id: r.id, the: r.the, luc: r.luc, no: 0 }; giu(); return { ok: 1 }; }
+export async function tao(id, ma, save) { const r = await goi('tao', { id, ma, luu: dong(save) }); if (!r.ok) return { loi: loiChu(r) }; tk = { id: r.id, the: r.the, luc: r.luc, no: 0, v: VER }; chuyen = ''; giu(); return { ok: 1 }; }
 // đăng nhập: dùng tiến trình của tài khoản, bản đang có trên máy được cất riêng chứ không trộn vào
-export async function vao(id, ma, save) {
-  const r = await goi('vao', { id, ma }); if (!r.ok) return { loi: loiChu(r) }; const s = moGoi(r.luu); if (!s) return { loi: 'Tiến trình trên máy chủ bị hỏng, hãy báo người làm game' };
-  try { localStorage.setItem(CU, dong(save)); } catch { /* hết chỗ thì bỏ qua */ } tk = { id: r.id, the: r.the, luc: r.luc, no: 0 }; giu(); return { ok: 1, save: s };
+export async function vao(id, ma, save, lanh) {
+  let r = await goi('vao', { id, ma }); if (SB && r.loi === 'sai' && MAY_CHU_CU) r = await mangSang(id, ma, chuyen === id && lanh ? save : null) || r; if (!r.ok) return { loi: loiChu(r) }; const s = moGoi(r.luu); if (!s) return { loi: 'Tiến trình trên máy chủ bị hỏng, hãy báo người làm game' };
+  try { localStorage.setItem(CU, dong(save)); } catch { /* hết chỗ thì bỏ qua */ } tk = { id: r.id, the: r.the, luc: r.luc, no: 0, v: VER }; chuyen = ''; giu(); return { ok: 1, save: s };
+}
+// ID chưa có ở máy chủ mới: hỏi máy chủ cũ, đúng mã số thì lập lại đúng tài khoản đó. save: bản trên máy, có khi máy này đang giữ chính tài khoản ấy và bản lành lặn, lúc đó nó là bản mới nhất
+async function mangSang(id, ma, save) {
+  const c = await goi('vao', { id, ma }, {}, true); if (c.loi === 'sai') return null; if (!c.ok) return c; const luu = save ? dong(save) : c.luu, r = await goi('tao', { id, ma, luu }); return r.ok ? { ...r, luu } : r.loi === 'trung-id' ? null : r;
 }
 // mở game khi đã đăng nhập từ trước. Lần trước còn phần chưa gửi và bản trên máy lành lặn (lanh) thì gửi lên, không thì lấy bản trên máy chủ. Không có mạng thì chơi tiếp bằng bản trên máy, có mạng lại thì gửi
 export async function moLai(lanh) {

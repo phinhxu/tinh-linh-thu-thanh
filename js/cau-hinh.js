@@ -131,5 +131,9 @@ export const TRUNG = {
   ngocDuSao: { R: 10, SR: 20, SSR: 60, UR: 200 },    // trùng khi đã đủ mảnh cho 5 sao
   moiSao: { danh: .12, hoTro: .06 },                 // sức mạnh thêm mỗi sao: nhân vật đánh, nhân vật hỗ trợ hoặc kiếm vàng
 };
-/* ---------- Tài khoản: dán URL ứng dụng web Apps Script vào đây, cách cài ở may-chu/HUONG-DAN.md. Để trống thì game không bắt đăng nhập ---------- */
-export const MAY_CHU = 'https://script.google.com/macros/s/AKfycbzpCdLkhixA2g4rU0acisNzUKpnO-_WKG20pv-Aizfg_5iU_wZ3wn-xtKuaBcuncdpF/exec';
+/* ---------- Tài khoản: máy chủ Supabase, cách cài ở may-chu/HUONG-DAN.md ----------
+ url: địa chỉ dự án (https://....supabase.co), khoa: khóa CÔNG KHAI (publishable hoặc anon). Không bao giờ dán khóa secret hay service_role vào đây.
+ Để trống url thì game dùng máy chủ cũ MAY_CHU_CU; trống cả hai thì game không bắt đăng nhập */
+export const MAY_CHU = { url: 'https://ibmqyihzypibuolbtdjl.supabase.co', khoa: 'sb_publishable_alM2nGrvpb3GCrEdUIL0GA_hK4gwDeh' };
+// Máy chủ Apps Script cũ, chỉ để chuyển tài khoản cũ sang: ai đăng nhập lần đầu thì tiến trình tự được mang theo. Khi mọi người đã chuyển xong thì xóa địa chỉ này
+export const MAY_CHU_CU = 'https://script.google.com/macros/s/AKfycbzpCdLkhixA2g4rU0acisNzUKpnO-_WKG20pv-Aizfg_5iU_wZ3wn-xtKuaBcuncdpF/exec';

@@ -1,16 +1,23 @@
-# Cài máy chủ tài khoản (khoảng 5 phút, làm một lần)
+# Cài máy chủ tài khoản trên Supabase (làm một lần)
 
-1. Mở https://sheets.new để tạo một Google Sheet mới, đặt tên tùy ý, ví dụ "Tài khoản Tinh Linh".
-2. Trên thanh menu chọn **Tiện ích mở rộng**, rồi **Apps Script**.
-3. Xóa hết chữ có sẵn, dán toàn bộ nội dung file `Code.gs` vào, bấm biểu tượng lưu.
-4. Bấm **Triển khai**, chọn **Tùy chọn triển khai mới**. Bấm bánh răng, chọn **Ứng dụng web**.
-   - Thực thi bằng tên: **Tôi**
-   - Người có quyền truy cập: **Bất kỳ ai**
-5. Bấm **Triển khai**, cho phép quyền khi Google hỏi. Google có thể báo "ứng dụng chưa được xác minh", vì đây là mã của chính bạn: bấm **Nâng cao** rồi đi tiếp.
-6. Chép **URL ứng dụng web** (kết thúc bằng `/exec`) và dán vào dòng `MAY_CHU` trong `js/cau-hinh.js`.
+1. Vào https://supabase.com, tạo tài khoản, bấm **New project**.
+   - Region: **Southeast Asia (Singapore)**
+   - Database password: để Supabase tạo giúp, tự cất ở nơi an toàn. Không gửi cho ai.
+2. Mở **SQL Editor**, bấm **New query**, dán toàn bộ nội dung file `supabase.sql`, bấm **Run**. Hiện "Success" là xong.
+3. Mở **Project Settings**, **API Keys**, chép khóa công khai (**publishable**, hoặc **anon**). Địa chỉ dự án có dạng `https://....supabase.co`.
+4. Dán hai giá trị đó vào dòng `MAY_CHU` trong `js/cau-hinh.js`.
 
-Google Sheet này chứa tiến trình của người chơi, đừng chia sẻ cho người khác.
+Khóa **secret** và **service_role** mở được toàn bộ dữ liệu: không dán vào game, không gửi cho ai.
 
-Sửa `Code.gs` về sau: vào **Triển khai**, **Quản lý các bản triển khai**, bấm bút chì, chọn **Phiên bản mới**. Làm vậy thì URL không đổi.
+## Chuyển tài khoản từ máy chủ Google Sheet cũ
 
-Người chơi quên mã số: xem hàm `datLaiMa` ở cuối `Code.gs`.
+Không phải làm gì. Người chơi nhập ID và mã số như cũ, game tự hỏi máy chủ cũ rồi mang tiến trình sang. Giữ bản triển khai Apps Script chạy tới khi mọi người đã đăng nhập lại, sau đó xóa địa chỉ ở dòng `MAY_CHU_CU`.
+
+## Việc hay gặp
+
+- Người chơi quên mã số: xem dòng cuối của `supabase.sql`.
+- Xem người chơi: **Table Editor**, chọn schema `rieng`, bảng `tai_khoan`.
+- Khôi phục bản lưu cũ: bảng `rieng.ban_luu` giữ 10 bản gần nhất của mỗi người, cách nhau ít nhất 6 giờ.
+- Gói miễn phí tự tạm dừng dự án sau 7 ngày ít hoạt động: vào trang Supabase bấm **Resume project**.
+
+`Code.gs` là mã của máy chủ Google Sheet cũ.

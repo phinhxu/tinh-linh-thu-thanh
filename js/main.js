@@ -155,12 +155,12 @@ function cua(nhan = '') {
   const moi = kieuCua === 'tao', o = (id, t, phu, them) => `<label>${t}<input id="${id}" ${them} required>${phu ? `<small>${phu}</small>` : ''}</label>`, so = 'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12"';
   c.innerHTML = `<h1>Tinh Linh Thủ Thành</h1><form id="cuaform" novalidate><div class="modes"><button type="button" data-cua="vao" aria-pressed="${!moi}">Đăng nhập</button><button type="button" data-cua="tao" aria-pressed="${moi}">Tạo tài khoản</button></div>
     ${o('tkid', 'ID', moi ? '3 tới 16 ký tự: chữ không dấu, số, dấu _' : '', 'maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"')}${o('tkma', 'Mã số', moi ? '6 tới 12 chữ số. Đừng dùng mã PIN ngân hàng' : '', `${so} autocomplete="${moi ? 'new-password' : 'current-password'}"`)}${moi ? o('tkma2', 'Nhập lại mã số', '', `${so} autocomplete="new-password"`) : ''}
-    <p class="loicua" role="alert">${esc(nhan)}</p><button class="cta">${moi ? 'Tạo tài khoản' : 'Vào chơi'}</button><p class="tip">${moi ? 'Tiến trình đang có trên máy này sẽ đi theo tài khoản mới. Hãy nhớ mã số, quên thì phải nhờ người làm game đặt lại.' : 'Tiến trình được lưu theo ID, đăng nhập ở máy nào cũng có.'}</p></form>`;
+    <p class="loicua" role="alert">${esc(nhan || '')}</p><button class="cta">${moi ? 'Tạo tài khoản' : 'Vào chơi'}</button><p class="tip">${moi ? 'Tiến trình đang có trên máy này sẽ đi theo tài khoản mới. Hãy nhớ mã số, quên thì phải nhờ người làm game đặt lại.' : 'Tiến trình được lưu theo ID, đăng nhập ở máy nào cũng có.'}</p></form>`;
 }
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'cuaform') return; e.preventDefault(); const moi = kieuCua === 'tao', id = TK.chuanId($('#tkid').value), ma = $('#tkma').value.trim(), L = t => { $('.loicua').textContent = t; }, n = e.target.querySelector('.cta'); if (n.disabled) return;
   if (!TK.idDung(id)) return L(TK.LOI['id-sai']); if (!TK.maDung(ma)) return L(TK.LOI['ma-sai-dang']); if (moi && $('#tkma2').value.trim() !== ma) return L('Hai lần nhập mã số chưa giống nhau'); L(''); n.disabled = true; n.textContent = 'Đang kết nối...';
-  const r = moi ? await TK.tao(id, ma, save) : await TK.vao(id, ma, save); if (r.loi) { n.disabled = false; n.textContent = moi ? 'Tạo tài khoản' : 'Vào chơi'; return L(r.loi); }
+  const r = moi ? await TK.tao(id, ma, save) : await TK.vao(id, ma, save, !loiNhan && coBan); if (r.loi) { n.disabled = false; n.textContent = moi ? 'Tạo tài khoản' : 'Vào chơi'; return L(r.loi); }
   if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); lobby(); toast(`Chào ${save.name}`);
 });
 function caiDat() {
@@ -428,7 +428,7 @@ lobby();
 if (ADMIN) { document.body.classList.add('admin'); $('#lobby').insertAdjacentHTML('afterbegin', AD.thanhAdmin()); AD.noi({ d: () => $('#dialog'), battle: () => battle, stage: () => stage, save: () => save, dat: s => { save = s; }, lobby, hud, toast, lai: () => enter(stage.w, stage.n, nid()), pool: () => { pool = null; lobby(); } }); }
 if (TK.bat && !ADMIN) {
   TK.noi({ layLuu: () => save, doi: () => { const e = $('#tkluc'); if (e) e.textContent = lucLuu(); }, hetPhien: () => { dangTai = false; kieuCua = 'vao'; if (net) leave(); if (battle) quit(); save = fresh(); ghiMay(save); dropMatch(); lobby(); cua('Tài khoản vừa đăng nhập ở máy khác, hãy đăng nhập lại để chơi ở đây'); } });
-  dangTai = !!TK.dangVao(); cua(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); });
+  dangTai = !!TK.dangVao(); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mã số một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); });
 }
 if (loiNhan) toast(loiNhan);
 /* ---------- Điện thoại chơi ngang: cầm dọc thì hiện màn che, trận vẫn chạy ---------- */
