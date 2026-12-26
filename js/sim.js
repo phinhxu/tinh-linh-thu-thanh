@@ -217,6 +217,7 @@ export class Sim {
   kill(e) {
     if (e.dead) return; e.dead = true; e.hp = 0; this.kills++;
     const g = e.qua ? 0 : Math.round(e.k.gold * (this.stage.goc ? 1 : 1 + this.wave * .04)); this.earn(g); this.emit('kill', { e, gold: g });
+    if (e.k.noKem) { const N = e.k.noKem, L = this.gan(e, N.r, 'cham'); this.yeu(L, 'cham', N.cham, N.keo); this.emit('noKem', { uid: e.uid, x: e.x, z: e.z, R: N.r, ai: L.map(u => u.uid), keo: N.keo }); }
     if (e.k.split) for (let i = 0; i < e.k.split; i++) this.spawn('mini', Math.max(0, e.d - i * 1.6), e.lane, e.qua);
   }
   strike(u, e, dmg) {
@@ -245,7 +246,9 @@ export class Sim {
     return list.reduce((a, b) => key(b) < key(a) ? b : a);
   }
   // tốc độ đi của một con quái lúc này. Trùm không bao giờ chậm quá một nửa
-  toc(e) { const k = (1 - (e.slowT > 0 ? e.slow : 0)) * (e.choi > 0 ? .6 : 1); return e.k.spd * (e.k.boss ? Math.max(1 - TRUM.chamToiDa, k) * (e.k.pha?.toc?.[(e.ph || 1) - 1] || 1) : k); }
+  toc(e) { const k = (1 - (e.slowT > 0 ? e.slow : 0)) * (e.choi > 0 ? .6 : 1) * (1 + (e.thoi || 0)); return e.k.spd * (e.k.boss ? Math.max(1 - TRUM.chamToiDa, k) * (e.k.pha?.toc?.[(e.ph || 1) - 1] || 1) : k); }
+  // Pháp Sư Kẹo Que: quái khác đứng trong vòng sáng chạy nhanh hơn, chỉ lấy mức cao nhất, trùm không được hưởng
+  tinhThoi() { const L = this.enemies.filter(e => e.k.thoi && !e.dead); if (!L.length && !this.coThoi) return; this.coThoi = L.length; for (const e of this.enemies) { e.thoi = 0; if (!e.k.boss) for (const q of L) if (q !== e && Math.hypot(q.x - e.x, q.z - e.z) <= q.k.thoi.r) e.thoi = Math.max(e.thoi, q.k.thoi.muc); } }
   // nhân vật biết đánh đứng gần một điểm, ai chưa dính thì chọn trước
   gan(p, r, loai) { const T = { cham: 'toT', tam: 'tamT' }[loai] || 'ngT'; return this.units.map(u => [Math.hypot(u.x - p.x, u.z - p.z), u]).filter(q => q[0] <= r && q[1].d.dmg).sort((a, b) => (a[1][T] > 0) - (b[1][T] > 0) || a[0] - b[0]).map(q => q[1]); }
   // làm yếu nhân vật, không cộng dồn, lấy mức cao hơn. cham: giảm tốc đánh, tam: giảm tầm, choang và troi: ngừng đánh
@@ -299,7 +302,7 @@ export class Sim {
     this.emit('attack', { u, to }); return true;
   }
   step(dt) {
-    this.time0 += dt; if (this.remote) return this.ghost(dt); if (this.over) return; this.tinhSong(dt); this.tinhNhat();
+    this.time0 += dt; this.tinhThoi(); if (this.remote) return this.ghost(dt); if (this.over) return; this.tinhSong(dt); this.tinhNhat();
     if (this.active && this.queue.length) {
       this.wait -= dt;
       while (this.wait <= 0 && this.queue.length) { const [t, gap, lane] = this.queue.shift(); this.spawn(t, 0, lane); this.wait += gap; }

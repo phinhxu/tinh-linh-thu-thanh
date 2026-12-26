@@ -1,5 +1,5 @@
 // ===== MỌI CON SỐ CÂN BẰNG CỦA QUÁI, VÀNG, NGỌC, TRIỆU HỒI NẰM Ở ĐÂY =====
-// Đợt quái từng màn: js/dot-rung.js (World 1), js/dot-bien.js (World 2). Chỉ số nhân vật: js/data.js. Tuyệt chiêu: js/ult.js.
+// Đợt quái từng màn: js/dot-rung.js (World 1), js/dot-bien.js (World 2), js/dot-banh.js (World 3). Chỉ số nhân vật: js/data.js. Tuyệt chiêu: js/ult.js.
 // Tầm và tốc độ tính bằng ô (1 ô = 2,3 mét trong game). Thời gian tính bằng giây.
 export const O = 2.3;
 
@@ -61,6 +61,34 @@ export const QUAI_2 = {
     [{ ky: 'quat', loai: 'choang', hoi: 8, tam: 2.5, keo: 1.5, bao: .7 }],
     [{ ky: 'muc', loai: 'tam', hoi: 12, tam: 4, muc: .2, keo: 4, bao: 1.5 }],
     [{ ky: 'quan', loai: 'troi', hoi: 14, tam: 4, keo: 4, bao: .6 }, { ky: 'goi', loai: 'goi', hoi: 20, toi: 2, con: { basic: 6 }, bao: .7 }],
+  ] } },
+};
+
+/* ---------- Quái World 3: Tiệm Làm Bánh ----------
+ noKem: chết thì nổ kem { tam, cham: giảm tốc đánh, keo }, thoi: quái khác trong tam ô chạy nhanh hơn { tam, muc }, không cộng dồn, không tác dụng lên trùm */
+export const QUAI_3 = {
+  basic:    { hp: 90,  toc: 1.7, mang: 1, vang: 5,  trong: 100 },
+  runner:   { hp: 65,  toc: 2.9, mang: 1, vang: 5,  trong: 70 },
+  tank:     { hp: 480, toc: 1.1, mang: 3, vang: 17, trong: 30, khangCham: .2 },
+  fly:      { hp: 115, toc: 2.1, mang: 1, vang: 8,  trong: 45 },
+  special:  { hp: 170, toc: 1.5, mang: 2, vang: 10, trong: 25, tach: 3 },
+  mini:     { hp: 45,  toc: 2.2, mang: 1, vang: 2 },
+  keo:      { hp: 190, toc: 1.4, mang: 2, vang: 14, trong: 20, khien: .8, khangChoang: .3 },
+  sukem:    { hp: 130, toc: 1.7, mang: 2, vang: 13, trong: 25, noKem: { tam: 2.5, cham: .25, keo: 3 } },
+  keoque:   { hp: 170, toc: 1.5, mang: 2, vang: 15, trong: 20, thoi: { tam: 3, muc: .25 } },
+  basicE:   { hp: 270, toc: 1.7, mang: 3, vang: 25, khien: .4 },
+  runnerE:  { hp: 195, toc: 3.3, mang: 2, vang: 25 },
+  tankE:    { hp: 1440, toc: 1,  mang: 6, vang: 60, giam: .25, khangCham: .3 },
+  flyE:     { hp: 345, toc: 2.5, mang: 2, vang: 35 },
+  keoE:     { hp: 570, toc: 1.3, mang: 4, vang: 55, khien: 1.2, khangChoang: .4 },
+  trumPhu:  { hp: 9500, toc: 1.15, mang: 10, vang: 200, pha: { ten: ['Ca Nướng Đêm', 'Lửa Lò Bùng Cháy'], nguong: [.5], nghi: [1.5], tocPha: [1.15, 1.3], kn: [
+    [{ ky: 'can', loai: 'choang', hoi: 10, tam: 2.2, keo: 1.5, bao: .8 }],
+    [{ ky: 'can', loai: 'choang', hoi: 9, tam: 2.2, keo: 1.5, bao: .8 }, { ky: 'goi', loai: 'goi', hoi: 18, toi: 2, con: { basic: 4 }, bao: .7 }],
+  ] } },
+  boss:     { hp: 17000, toc: .95, mang: 20, vang: 500, pha: { ten: ['Ngai Vàng Đường', 'Mứt Đỏ Sôi Trào', 'Vương Miện Rực Lửa'], nguong: [.7, .35], nghi: [2.5, 3], tocPha: [.95, 1.1, 1.2], kn: [
+    [{ ky: 'gay', loai: 'choang', hoi: 8, tam: 2.5, keo: 1.5, bao: .7 }],
+    [{ ky: 'mua', loai: 'cham', hoi: 11, tam: 4, muc: .3, keo: 4, bao: 1.5 }, { ky: 'goi', loai: 'goi', hoi: 20, toi: 1, con: { runner: 5 }, bao: .7 }],
+    [{ ky: 'nhot', loai: 'troi', hoi: 13, tam: 4, keo: 4, bao: .6 }, { ky: 'gay', loai: 'choang', hoi: 7, tam: 2.5, keo: 1.5, bao: .7 }, { ky: 'goi', loai: 'goi', hoi: 20, toi: 2, con: { basic: 5, keo: 1 }, bao: .7 }],
   ] } },
 };
 

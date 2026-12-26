@@ -1,23 +1,11 @@
 // Ba thế giới của chế độ đi cảnh và chế độ vô tận: đường đi, hình quái, cách xếp màn. Số cân bằng nằm ở js/cau-hinh.js.
-import { SPEED_SCALE } from './data.js';
 import { CO_BAN_DO } from './tuy-chinh.js';
-import { O, VANG_DAU, NGHI, NHAN_MAU, NHAN_VANG, QUAI_1, QUAI_2, SAO } from './cau-hinh.js';
+import { O, VANG_DAU, NGHI, NHAN_MAU, NHAN_VANG, QUAI_1, QUAI_2, QUAI_3, SAO } from './cau-hinh.js';
 import DOT_1 from './dot-rung.js';
 import DOT_2 from './dot-bien.js';
+import DOT_3 from './dot-banh.js';
 
-// vai trò quái: basic thường, runner chạy nhanh, tank trâu, fly bay, special có khả năng riêng, boss trùm
-const ROLE = {
-  basic:   { hp: 1,   spd: 2.1,  gold: 9,   size: .85 },
-  runner:  { hp: .6,  spd: 3.6,  gold: 9,   size: .75 },
-  tank:    { hp: 3.6, spd: 1.35, gold: 22,  size: 1.15 },
-  fly:     { hp: .85, spd: 2.7,  gold: 12,  size: .8, fly: true },
-  special: { hp: 1.8, spd: 1.8,  gold: 18,  size: 1 },
-  mini:    { hp: .45, spd: 2.8,  gold: 4,   size: .5 },
-  boss:    { hp: 24,  spd: 1.15, gold: 160, size: 2, boss: true },
-};
-const foe = (role, art, name, color, note = '', x = {}) => ({ ...ROLE[role], role, art, name, color, note, ...x, spd: ROLE[role].spd * SPEED_SCALE });
-
-// World 1 và 2: số liệu ở js/cau-hinh.js, đợt quái ở js/dot-rung.js và js/dot-bien.js. Ở đây chỉ có tên, hình và cỡ
+// Số liệu quái ở js/cau-hinh.js, đợt quái ở js/dot-rung.js, js/dot-bien.js, js/dot-banh.js. Ở đây chỉ có tên, hình và cỡ
 // [hình, tên, màu, ghi chú, cỡ, thêm]
 const HINH_1 = {
   basic: ['ech', 'Ếch Cỏ', '#3fcf95', 'Quái thường', .85], runner: ['tho', 'Thỏ Rừng', '#e9c99a', 'Chạy rất nhanh, ít máu', .75], tank: ['goc', 'Gốc Cây Già', '#8f6236', 'Trâu, đi chậm, khó làm chậm', 1.15], fly: ['ong', 'Ong Vò Vẽ', '#ffb41f', 'Bay trên cao', .8, { fly: true }],
@@ -31,15 +19,20 @@ const HINH_2 = {
   basicE: ['cua', 'Cua Đỏ Tinh Nhuệ', '#ffcf5a', 'Vỏ vàng, giảm 20% sát thương nhận', 1.19], tankE: ['ruada', 'Rùa Đá Tinh Nhuệ', '#ffcf5a', 'Mai phát sáng, giảm 25% sát thương nhận', 1.5], nocE: ['noc', 'Cá Nóc Tinh Nhuệ', '#ff5a4a', 'Giáp đỏ chặn 10 đòn đầu', 1.25],
   trumPhu: ['cuahoang', 'Cua Hoàng Đế', '#ff5a3a', 'Trùm phụ màn 2-5, đập càng làm choáng nhân vật đứng gần', 1.35, { boss: true, cao: 1.75 }], boss: ['bachtuoc', 'Bạch Tuộc Khổng Lồ', '#a05aff', 'Trùm 3 giai đoạn: quật xúc tu, phun mực, quấn nhân vật', 1.75, { boss: true, cao: 2.5 }],
 };
-const dung = (H, Q, w) => Object.fromEntries(Object.entries(H).map(([k, [art, name, color, note, size, x = {}]]) => { const q = Q[k], E = k.endsWith('E'); return [k, { role: k, art, name, color, note, size, ...(E && { elite: true, db: true }), ...x, goc: 1, hp: q.hp * NHAN_MAU[w], spd: q.toc * O, gold: Math.round(q.vang * NHAN_VANG[w]), mang: q.mang, trong: q.trong || 0, khien: q.khien, shield: q.giap, giam: q.giam, khangCham: q.khangCham, khangChoang: q.khangChoang, ne: q.ne, split: q.tach,
+// World 3: bánh kẹo sống dậy
+const HINH_3 = {
+  basic: ['quykep', 'Quy Kẹp', '#e0a050', 'Hai chiếc bánh quy kẹp kem, nắp mở ra khép vào như hàm', .85], runner: ['songluan', 'Song Luân Quế', '#e8a860', 'Hai cuộn bánh quế làm bánh xe, lăn rất nhanh', .7], tank: ['phaodai', 'Pháo Đài Bánh Kem', '#ff9ab8', 'Trâu, đi chậm, khó làm chậm', 1.05], fly: ['donutquat', 'Donut Cánh Quạt', '#ff7fb0', 'Bay trên cao', .85, { fly: true }],
+  special: ['phuthuy', 'Phù Thủy Cupcake', '#6fdcc4', 'Chết thì ba Bé Cake Pop trên mũ nhảy ra', .95, { db: true }], mini: ['cakepop', 'Bé Cake Pop', '#ff8ab0', '', .55, { role: 'mini' }], keo: ['keoboc', 'Kẹo Bọc Giáp', '#ff5a78', 'Giáp mảnh kẹo bằng 80% máu, vỡ dần khi trúng đòn', .92, { db: true }], sukem: ['sukem', 'Su Kem Phình', '#ffd486', 'Chết thì nổ kem, nhân vật gần đó đánh chậm 25% trong 3 giây', .95, { db: true }], keoque: ['phapsu', 'Pháp Sư Kẹo Que', '#b07aff', 'Quái trong vòng sáng chạy nhanh hơn 25%', .98, { db: true }],
+  basicE: ['quykep', 'Quy Kẹp Tinh Nhuệ', '#ffcf5a', 'Có khiên, máu gấp 3', 1.15], runnerE: ['songluan', 'Song Luân Quế Tinh Nhuệ', '#ffb02e', 'Nhanh nhất cả bầy', .92], tankE: ['phaodai', 'Pháo Đài Sô-cô-la', '#c8843a', 'Giáp vàng, giảm 25% sát thương nhận', 1.35], flyE: ['donutquat', 'Donut Hai Tầng Quạt', '#ffd23a', 'Bay nhanh hơn', 1.08, { fly: true }], keoE: ['keoboc', 'Kẹo Hổ Phách', '#ffa02e', 'Giáp mảnh kẹo bằng 120% máu', 1.2],
+  trumPhu: ['beptruong', 'Bếp Trưởng Bột Nhào', '#e8b878', 'Trùm phụ màn 3-5, đập cây cán làm choáng nhân vật đứng gần', 1.45, { boss: true, cao: 2.5 }], boss: ['hoangde', 'Hoàng Đế Bánh Gừng', '#c8603a', 'Trùm 3 giai đoạn: đập gậy kẹo, mưa đường, nhốt nhân vật trong lồng caramel', 1.6, { boss: true, cao: 3.2 }],
+};
+const dung = (H, Q, w) => Object.fromEntries(Object.entries(H).map(([k, [art, name, color, note, size, x = {}]]) => { const q = Q[k], E = k.endsWith('E'); return [k, { role: k, art, name, color, note, size, ...(E && { elite: true, db: true }), ...x, goc: 1, hp: q.hp * NHAN_MAU[w], spd: q.toc * O, gold: Math.round(q.vang * NHAN_VANG[w]), mang: q.mang, trong: q.trong || 0, khien: q.khien, shield: q.giap, giam: q.giam, khangCham: q.khangCham, khangChoang: q.khangChoang, ne: q.ne, split: q.tach, ...(q.noKem && { noKem: { ...q.noKem, r: q.noKem.tam * O } }), ...(q.thoi && { thoi: { muc: q.thoi.muc, r: q.thoi.tam * O } }),
   ...(q.hoi && { heal: q.hoi.muc, healMoi: q.hoi.moi, healR: q.hoi.tam * O }), ...(q.to && { to: { loai: 'cham', muc: q.to.cham, keo: q.to.keo, hoi: q.to.hoi, xa: q.to.tam * O } }), ...(q.mu && { to: { loai: 'tam', muc: q.mu.giam, keo: q.mu.keo, hoi: q.mu.hoi, xa: q.mu.tam * O, ca: 1 } }), ...(q.pha && { pha: { ...q.pha, toc: q.pha.tocPha.map(t => t / q.toc), kn: q.pha.kn.map(l => l.map(n => ({ ...n, r: (n.tam || 0) * O }))) } }) }]; }));
 
 export const WORLDS = [
   { name: 'Rừng', full: 'Rừng Thì Thầm', core: "Tinh thể rừng", theme: 'forest', gems: 0, ground: '#86d95c', hill: '#5fbf45', path: '#f6dc9c', edge: '#e0a868', sky: '#d4f4ff', zenith: '#4fb4f5', fog: [170, 520], foes: dung(HINH_1, QUAI_1, 0) },
   { name: 'Thủy Cung', full: 'Thủy Cung Lãng Quên', core: "Viên ngọc trai", theme: 'ocean', gems: 40, ground: '#3aa893', hill: '#4a8fa8', path: '#d2e2dc', edge: '#8a6a44', sky: '#6fd2e2', zenith: '#1f6fb8', fog: [95, 330], foes: dung(HINH_2, QUAI_2, 1) },
-  { name: 'Tiệm bánh', full: 'Tiệm Làm Bánh', core: "Bánh kem dâu", theme: 'bakery', gems: 80, ground: '#ffc4d6', hill: '#f6c8cf', path: '#8a4c2e', edge: '#e8b070', sky: '#ffe2ee', zenith: '#7cbcf8', fog: [150, 480],
-    foes: { basic: foe('basic', 'quy', 'Bánh Quy', '#c98a4a', 'Quái thường'), runner: foe('runner', 'banhmi', 'Bánh Mì Chạy', '#e8b05a', 'Chạy rất nhanh'), tank: foe('tank', 'kemtang', 'Bánh Kem Tầng', '#ff9ab8', 'Trâu, đi chậm'), fly: foe('fly', 'vong', 'Donut Bay', '#ff7fb0', 'Bay'),
-      special: foe('special', 'cupcake2', 'Cupcake Mẹ', '#8fe0d0', 'Chết thì tách thành 3 cupcake con', { split: 3 }), mini: foe('mini', 'cupcake2', 'Cupcake Con', '#8fe0d0'), boss: foe('boss', 'vuagung', 'Vua Bánh Gừng', '#a8622e', 'Trùm') } },
+  { name: 'Tiệm bánh', full: 'Tiệm Làm Bánh', core: "Bánh kem dâu", theme: 'bakery', gems: 80, ground: '#ffc4d6', hill: '#f6c8cf', path: '#8a4c2e', edge: '#e8b070', sky: '#ffe2ee', zenith: '#7cbcf8', fog: [150, 480], foes: dung(HINH_3, QUAI_3, 2) },
 ];
 
 // 10 kiểu đường đi, từ ngắn tới dài. Mỗi thế giới lật hoặc đảo chiều để không trùng nhau
@@ -84,44 +77,18 @@ const DUONG_2 = [
 // lối vào thứ hai của màn 2-7, 2-8, 2-9: đi riêng một đoạn rồi nhập vào đường chính ở đỉnh thứ mấy
 const LOI_B = { 6: [[[-34,-14],[-14,-14]], 2], 7: [[[-32,14],[-12,14]], 2], 8: [[[-34,16],[-20,16]], 2] };
 export const STAGE_COUNT = 10;
-const WAVE_N = [5, 6, 7, 8, 10, 10, 11, 12, 13, 15];
-// World 3: hệ số máu quái từng màn, cân bằng bằng máy chơi tự động (World 1 và 2 lấy trong js/dot-*.js)
-export const HP = [
-  [],
-  [],
-  [3.6, 3.5, 7, 6.5, 3.2, 8, 10, 9.5, 11, 2.4],
-];
-export const HP_INF = [1, 1.2, 1.4];
-
-function waveOf(w, power, last, boss) {   // power: độ sâu trong hành trình, mở dần loại quái
-  const out = [], add = (t, n, gap) => { for (let i = 0; i < n; i++) out.push([t, gap]); };
-  if (boss) add('boss', Math.min(3, boss), 2);
-  if (power >= 3 && w >= 4 && w % 2 === 0) add('tank', Math.min(9, 1 + Math.floor(w / 4)), 1.2);
-  add('basic', Math.min(18, 4 + Math.floor(w * .9)), .75);
-  if (power >= 5 && w >= 4 && w % 3 !== 0) add('special', Math.min(7, 1 + Math.floor(w / 5)), 1.1);
-  if (power >= 2 && w >= 3) add('runner', Math.min(14, 2 + Math.floor(w * .6)), .5);
-  if (power >= 4 && w >= 3 && w % 2) add('fly', Math.min(12, 2 + Math.floor(w / 2)), .7);
-  if (last && !boss) add('tank', 2 + Math.floor(power / 4), 1);
-  return out;
-}
 // đọc một đợt trong js/dot-*.js thành { k: hệ số máu, v: vàng thưởng, L: [[loài, giây chờ sau khi con này ra, lối vào]] }
 const docDot = s => { const [dau, sau] = s.split(' | '), [k, v] = dau.split(' ').map(Number), T = []; for (const q of sau.split('; ')) { const [t, n, g, b, l] = q.split(' '); for (let i = 0; i < +n; i++) T.push([+b + i * +g, t, l === 'B' ? 1 : 0]); } T.sort((a, b) => a[0] - b[0]); return { k, v, dau: T[0][0], L: T.map(([t, x, l], i) => [x, +((T[i + 1]?.[0] ?? t) - t).toFixed(3), l]) }; };
-const DOT = [DOT_1, DOT_2].map(D => D.map(m => ({ ...m, dot: m.dot.map(docDot) })));
-// vô tận của World 1 và 2: mỗi đợt bốc quái theo trọng số trong js/cau-hinh.js, loài khó mở dần; cứ 5 đợt có tinh nhuệ, cứ 10 đợt có trùm. Cùng số đợt thì luôn ra cùng một bầy
-const MO = { basic: 1, runner: 2, tank: 3, fly: 4, noc: 4, special: 6, rua: 7, nhen: 8, muc: 8, slime: 9, dom: 10 };
+const DOT = [DOT_1, DOT_2, DOT_3].map(D => D.map(m => ({ ...m, dot: m.dot.map(docDot) })));
+// vô tận: mỗi đợt bốc quái theo trọng số trong js/cau-hinh.js, loài khó mở dần; cứ 5 đợt có tinh nhuệ, cứ 10 đợt có trùm. Cùng số đợt thì luôn ra cùng một bầy
+const MO = { basic: 1, runner: 2, tank: 3, fly: 4, noc: 4, special: 6, rua: 7, nhen: 8, muc: 8, slime: 9, dom: 10, keo: 7, sukem: 8, keoque: 9 };
 const voTan = (foes, k) => { let sd = k * 7919 + 13; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, L = Object.entries(foes).filter(([t, f]) => f.trong && k >= MO[t]), tong = L.reduce((a, [, f]) => a + f.trong, 0), g = Math.max(.55, 1.5 - k * .05), out = [], tn = Object.keys(foes).filter(t => foes[t].elite); if (k % 10 === 0) out.push(['boss', 2, 0]); if (k % 5 === 0) for (let i = 0; i < 1 + Math.floor(k / 15); i++) out.push([tn[(k / 5 + i) % tn.length], 1.6, 0]); for (let i = 0, n = Math.min(30, 9 + k); i < n; i++) { let r = rnd() * tong; out.push([L.find(([, f]) => (r -= f.trong) <= 0)?.[0] || 'basic', g, 0]); } return out; };
 const heSoInf = k => .8 * Math.pow(1.17, Math.min(k, 20) - 1) * Math.pow(1.1, Math.max(0, k - 20));
 // n: 0..9 là màn đi cảnh, 'inf' là vô tận
 export function makeStage(w, n) {
   const W = WORLDS[w], inf = n === 'inf', M = Math.max(1, Math.min(1.6, CO_BAN_DO[w] || 1)), vang = VANG_DAU[w];
-  if (w < 2) {
-    const D = DOT[w][inf ? 9 : n], pts = (w ? DUONG_2 : DUONG_1)[inf ? 8 : n], b = w === 1 && !inf && LOI_B[n], at = k => D.dot[Math.min(k, D.dot.length) - 1];
-    return { ...W, M, w, n, inf, vang, nghi: NGHI, goc: 1, waves: inf ? Infinity : D.dot.length, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}: ${D.ten}`, kn: inf ? 0 : D.kn, pts, pts2: b ? [...b[0], ...pts.slice(b[1])] : null,
-      list: k => inf ? voTan(W.foes, k) : at(k).L, thuong: k => inf ? 20 + 5 * Math.min(k, 20) : at(k).v, hpAt: k => inf ? heSoInf(k) : at(k).k, trumK: k => inf ? heSoInf(k) / heSoInf(12) : 1, bossHp: 1 };
-  }
-  const waves = inf ? Infinity : WAVE_N[n], power = inf ? 9 : n + 1 + w * 2, hp = inf ? HP_INF[w] : HP[w][n];
-  return { ...W, M, w, n, inf, vang, nghi: NGHI, waves, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}`, kn: inf ? 0 : 700 + 30 * n, pts: variant(LAYOUT[inf ? 4 + w : n]).map(([x, z]) => [x, z]),
-    list: k => waveOf(k, power, k === waves, inf ? (k % 5 ? 0 : 1 + Math.floor(k / 20)) : k === waves && (n === 4 || n === 9) ? 1 : 0),
-    hpAt: k => NHAN_MAU[w] * 30 * hp * (inf ? Math.pow(1.21, Math.min(k, 20) - 1) * Math.pow(1.13, Math.max(0, k - 20)) : Math.pow(1.22, k - 1)), bossHp: n === 9 ? 1.6 : n === 4 ? .8 : 1 };
+  const D = DOT[w][inf ? 9 : n], pts = w === 2 ? variant(LAYOUT[inf ? 6 : n]) : (w ? DUONG_2 : DUONG_1)[inf ? 8 : n], b = w === 1 && !inf && LOI_B[n], at = k => D.dot[Math.min(k, D.dot.length) - 1];
+  return { ...W, M, w, n, inf, vang, nghi: NGHI, goc: 1, waves: inf ? Infinity : D.dot.length, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}: ${D.ten}`, kn: inf ? 0 : D.kn, pts, pts2: b ? [...b[0], ...pts.slice(b[1])] : null,
+    list: k => inf ? voTan(W.foes, k) : at(k).L, thuong: k => inf ? 20 + 5 * Math.min(k, 20) : at(k).v, hpAt: k => inf ? heSoInf(k) : at(k).k, trumK: k => inf ? heSoInf(k) / heSoInf(12) : 1, bossHp: 1 };
 }
 export const starsFor = lives => lives >= SAO[0] ? 3 : lives >= SAO[1] ? 2 : 1;
