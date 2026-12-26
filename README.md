@@ -20,6 +20,7 @@ Game thủ thành 3D chạy trên trình duyệt (PC và điện thoại), làm 
 ## Chỉnh cân bằng
 
 - `js/cau-hinh.js`: máu, tốc độ, vàng của quái, kỹ năng trùm, ngọc, điểm danh, nhiệm vụ, tỉ lệ triệu hồi, bảo hiểm. `NHAN_MAU` và `NHAN_VANG` chỉnh nhanh cả world.
+- `TRIEU_HOI` trong file đó: tỉ lệ, giá, bảo hiểm, giờ đổi Pool, danh sách unit. Luật chạy ở `js/trieu-hoi.js`, unit trùng ở `js/trung-lap.js`. Muốn thêm unit thì thêm dòng mới trong `duLieu` với mốc giờ ở tương lai.
 - `js/dot-rung.js`, `js/dot-bien.js`: từng đợt quái của World 1 và 2.
 - `js/data.js`: chỉ số nhân vật. `js/ult.js`: tuyệt chiêu.
 

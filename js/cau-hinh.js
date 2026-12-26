@@ -66,12 +66,11 @@ export const QUAI_2 = {
 
 /* ---------- Ngọc ---------- */
 export const GEM = {
-  luot: 100, muoiLuot: 1000,                     // giá triệu hồi
+  buSR: 100,                                     // đã có đủ SR khi qua World 1 thì quà đổi thành ngọc
   dau: [30, 40, 40],                             // thắng lần đầu mỗi màn, theo world (World 3 tạm lấy bằng World 2)
   baSao: [20, 25, 25],                           // lần đầu đủ 3 sao mỗi màn
   trum: [100, 150, 150],                         // thưởng thêm lần đầu hạ trùm cuối (màn 10)
   cay: [10, 14, 14], cayMoiNgay: 5,              // mỗi trận thắng lại, và số trận cày có ngọc mỗi ngày (tính chung mọi world, gồm cả vô tận từ 10 đợt)
-  trungDuSao: 20,                                // ra nhân vật trùng khi đã đủ sao
 };
 export const SAO = [18, 10];                     // còn từ 18 mạng là 3 sao, từ 10 mạng là 2 sao, còn lại 1 sao
 export const DIEM_DANH = [80, 100, 120, 120, 150, 180, 250];
@@ -81,6 +80,20 @@ export const NHIEM_VU = [                        // tổng 100 ngọc mỗi ngà
   { ma: 'ulti', ten: 'Tung 10 tuyệt chiêu', can: 10, gem: 25 },
   { ma: 'cap', ten: 'Nâng cấp nhân vật 15 lần trong trận', can: 15, gem: 20 },
 ];
-/* ---------- Triệu hồi ---------- */
-export const TI_LE = { UR: .01, SSR: .06, SR: .23, R: .7 };
-export const BAO_HIEM = { SSR: 50, UR: 100 };    // đếm riêng: SSR về 0 khi ra SSR hoặc UR, UR chỉ về 0 khi ra UR
+/* ---------- Triệu hồi: mọi con số của hệ thống nằm ở đây, luật chạy ở js/trieu-hoi.js ---------- */
+export const TRIEU_HOI = {
+  tiLe: { R: .6, SR: .3, SSR: .09, UR: .01 },    // cộng lại phải bằng 1
+  gia: { 1: 50, 10: 450 },                       // ngọc cho 1 lượt, 10 lượt
+  baoHiem: { SSR: 50, UR: 100 },                 // đếm riêng: SSR về 0 khi ra SSR hoặc UR, UR chỉ về 0 khi ra UR
+  chuKy: 2,                                      // giờ, tính theo mốc UTC 00:00, 02:00, 04:00...
+  trungToiDa: 2,                                 // Pool mới trùng tối đa bấy nhiêu unit với mỗi Pool trong 2 lần trước, tính riêng từng phẩm chất
+  // Danh sách unit được triệu hồi theo ID, và số unit mỗi lần đổi. UR luôn có mặt đủ.
+  // Muốn thêm unit hoặc đổi số lượng: thêm một dòng mới có mốc giờ "tu" ở tương lai, đừng sửa dòng cũ, để Pool đang chạy trên mọi máy không bị đổi giữa chừng.
+  // Để luôn giữ được luật chống trùng thì so <= (số unit cùng phẩm chất + 4) / 3
+  duLieu: [
+    { tu: '2026-12-26T00:00:00Z', so: { R: 4, SR: 5, SSR: 4 }, R: [4, 9, 14, 15, 17, 21, 24, 25, 28], SR: [1, 5, 7, 10, 11, 13, 16, 18, 20, 22, 26, 30], SSR: [2, 3, 6, 12, 19, 23, 27, 29, 33, 34], UR: [8, 31, 32, 35, 36] },
+  ],
+  lichSu: 100,                                   // số lượt gần nhất được lưu
+};
+/* ---------- Unit trùng: đổi thành mảnh của chính unit đó, dùng mảnh để tăng sao. Luật ở js/trung-lap.js ---------- */
+export const TRUNG = { manh: { R: 10, SR: 10, SSR: 10, UR: 10 }, ngocDuSao: { R: 20, SR: 20, SSR: 20, UR: 20 }, giaSao: [10, 10, 10, 10, 10] };   // giaSao: mảnh cần để lên sao 1, 2, 3, 4, 5

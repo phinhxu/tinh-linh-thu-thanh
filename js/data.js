@@ -1,9 +1,9 @@
 // Dữ liệu cân bằng game. Sửa số ở đây là đổi được độ khó, giá, sát thương.
 export const RARITY = {
-  R:   { name: 'Hiếm',        color: '#6fb7ff' },
-  SR:  { name: 'Siêu hiếm',   color: '#c58bff' },
-  SSR: { name: 'Cực phẩm',    color: '#ffc44d' },
-  UR:  { name: 'Huyền thoại', color: '#ff6f91' },
+  R:   { name: 'Hiếm',        color: '#ff4d5e' },
+  SR:  { name: 'Siêu hiếm',   color: '#45a6ff' },
+  SSR: { name: 'Cực phẩm',    color: '#b26bff' },
+  UR:  { name: 'Huyền thoại', color: '#ffc83d' },
 };
 export const MAX_LEVEL = 5, MAX_STAR = 5, MAX_UNITS = 24, MAX_SAME = 4, TEAM = 5;
 export const UP_COST = [0, 0.9, 1.5, 2.4, 3.8];   // nhân với giá gốc
