@@ -36,7 +36,7 @@ const dung = (H, Q, w) => Object.fromEntries(Object.entries(H).map(([k, [art, na
 
 export const WORLDS = [
   { name: 'Rừng', full: 'Rừng Thì Thầm', core: "Tinh thể rừng", theme: 'forest', gems: 0, ground: '#86d95c', hill: '#5fbf45', path: '#f6dc9c', edge: '#e0a868', sky: '#d4f4ff', zenith: '#4fb4f5', fog: [170, 520], foes: dung(HINH_1, QUAI_1, 0) },
-  { name: 'Thủy Cung', full: 'Thủy Cung Lãng Quên', core: "Viên ngọc trai", theme: 'ocean', gems: 40, ground: '#e2d3a0', hill: '#4a8fa8', path: '#b98f5c', edge: '#8a6a44', sky: '#3f9cc8', zenith: '#0d3f7a', fog: [55, 190], foes: dung(HINH_2, QUAI_2, 1) },
+  { name: 'Thủy Cung', full: 'Thủy Cung Lãng Quên', core: "Viên ngọc trai", theme: 'ocean', gems: 40, ground: '#3aa893', hill: '#4a8fa8', path: '#d2e2dc', edge: '#8a6a44', sky: '#6fd2e2', zenith: '#1f6fb8', fog: [95, 330], foes: dung(HINH_2, QUAI_2, 1) },
   { name: 'Tiệm bánh', full: 'Tiệm Làm Bánh', core: "Bánh kem dâu", theme: 'bakery', gems: 80, ground: '#fff0dc', hill: '#f6c8cf', path: '#7a4a30', edge: '#e8b070', sky: '#ffe6e0', zenith: '#ffc4cf', fog: [130, 330],
     foes: { basic: foe('basic', 'cookie', 'Bánh Quy', '#c98a4a', 'Quái thường'), runner: foe('runner', 'baguette', 'Bánh Mì Chạy', '#e8b05a', 'Chạy rất nhanh'), tank: foe('tank', 'cake', 'Bánh Kem Tầng', '#ff9ab8', 'Trâu, đi chậm'), fly: foe('fly', 'donut', 'Donut Bay', '#ff7fb0', 'Bay'),
       special: foe('special', 'cupcake', 'Cupcake Mẹ', '#8fe0d0', 'Chết thì tách thành 3 cupcake con', { split: 3 }), mini: foe('mini', 'cupcake', 'Cupcake Con', '#8fe0d0'), boss: foe('boss', 'gingerbread', 'Vua Bánh Gừng', '#a8622e', 'Trùm') } },

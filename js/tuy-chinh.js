@@ -43,10 +43,10 @@ export const ANH = {
   35: 'assets/ava/35.webp',
   36: 'assets/ava/36.webp',
 };
-// Độ rộng bản đồ: Rừng, Ocean, Tiệm bánh. 1 là cỡ gốc, tối đa 1.6
-export const CO_BAN_DO = [1.5, 1, 1];
+// Độ rộng bản đồ: Rừng, Thủy Cung, Tiệm bánh. 1 là cỡ gốc, tối đa 1.6
+export const CO_BAN_DO = [1.5, 1.5, 1];
 
-// Chỗ đứng ở bản đồ có bục đá (Rừng), tự suy ra từ loại quái đánh được:
+// Chỗ đứng ở bản đồ có bục đá (Rừng, Thủy Cung), tự suy ra từ loại quái đánh được:
 //   chỉ đánh quái đất: bắt buộc đứng dưới đất; đánh cả đất và bay (hoặc hỗ trợ): đứng đâu cũng được; chỉ đánh quái bay: bắt buộc đứng trên bục.
 // Ghi số id vào đây để nhân vật đó CHỈ đánh quái bay, ví dụ [20, 24]
 export const CHI_BAY = [];

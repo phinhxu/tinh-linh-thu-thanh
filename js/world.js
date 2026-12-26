@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { HALF_W, HALF_H, PATH_W, random } from './sim.js';
 import { buildForest } from './forest.js';
+import { buildSea, congVaNgoc } from './bien.js';
 import { Fig, MAT, GLOW } from './models.js';
 import { makeMonster } from './monsters.js';
 
@@ -27,13 +28,6 @@ const PROPS = {
     { w: 2, r: .6, view: 1.5, lo: 1.2, hi: 2.9, make: f => { f.p('body', 'cyl', '#fff0dc', [0, .9, 0], [.6, 1.8, .6]).p('body', 'ball', '#e8604f', [0, 2, 0], [2.4, 1.4, 2.4]).p('body', 'cyl', '#ffe4cc', [0, 1.72, 0], [2, .14, 2]); circle(6, .8, (x, z) => f.p('body', 'ball', '#ffffff', [x, 2.42, z], .36)); f.p('body', 'cyl', '#fff0dc', [.9, .35, .5], [.24, .7, .24]).p('body', 'ball', '#ffb04a', [.9, .8, .5], [.9, .5, .9]); } },
     { w: 2, rock: 1, r: 1.2, hi: 1.4, make: f => f.p('body', 'ball', '#9aa0a8', [0, .5, 0], [1.8, 1.3, 1.6]).p('body', 'ball', '#b0b6bc', [.6, .3, .5], [.9, .7, .8]).p('body', 'box', '#6fb85e', [-.1, 1.08, 0], [.9, .14, .8]) },
   ],
-  ocean: [
-    { w: 4, r: .8, view: 1.5, lo: .4, hi: 4.3, make: f => { f.p('body', 'cyl', '#ff6f7a', [0, .9, 0], [.6, 1.8, .6]); circle(5, .75, (x, z, a, i) => f.p('body', 'cyl', '#ff6f7a', [x, 2 + i * .15, z], [.36, 1.6, .36], [Math.sin(a) * .6, 0, -Math.cos(a) * .6]).p('body', 'ball', '#ffb0a8', [x * 1.7, 2.8 + i * .15, z * 1.7], .5)); f.p('body', 'cyl', '#ff8f90', [0, 2.6, 0], [.36, 1.8, .36]).p('body', 'ball', '#ffb0a8', [0, 3.6, 0], .55); } },
-    { w: 3, r: .8, view: 1.6, lo: .4, hi: 4, make: f => { f.p('body', 'box', '#a05ad8', [0, .7, 0], [.5, 1.4, .3]); [[0, 2.4, 2.8, 2.2, '#b878ec'], [-.9, 3.4, 1.1, 1, '#c88cf4'], [.9, 3.5, 1.2, 1.1, '#c88cf4'], [0, 3.8, .9, .9, '#d8a4fa']].forEach(([x, y, w, h, c]) => f.p('body', 'box', c, [x, y, 0], [w, h, .28])); } },
-    { w: 5, r: .5, view: .9, lo: .2, hi: 5.4, make: f => { [[0, 0, 5, '#2fa06a'], [.5, .3, 3.8, '#46b87c'], [-.45, .25, 4.3, '#268a5a'], [.1, -.5, 3.2, '#5cc88c']].forEach(([x, z, h, c], i) => { for (let j = 0; j < 5; j++) f.p('body', 'box', c, [x + (j % 2 ? .16 : -.16), h * (j + .5) / 5, z], [.42 - j * .05, h / 5 + .1, .14], [0, i, j % 2 ? .22 : -.22]); }); } },
-    { w: 2, r: 1, hi: 1.3, rock: 1, make: f => { f.p('body', 'ball', '#ffc4a0', [0, .45, 0], [2, .9, 1.8]).p('body', 'ball', '#ff9f8a', [0, .7, -.35], [2, 1.3, .8], [-.5, 0, 0]).g('body', 'ball', '#fffaf0', [0, .75, .35], .6); } },
-    { w: 3, rock: 1, r: 1.2, hi: 1.5, make: f => { f.p('body', 'ball', '#5f7f94', [0, .55, 0], [1.9, 1.5, 1.7]).p('body', 'ball', '#7796a8', [.7, .3, .4], [.9, .7, .9]); for (let i = 0; i < 5; i++) f.p('body', 'pyr', '#ff9a4a', [-.9, .2, .75], [.24, .7, .14], [0, 0, i * 1.257]); } },
-  ],
   bakery: [
     { w: 4, r: .6, view: 1.4, lo: 2, hi: 5.2, make: f => { f.p('body', 'cyl', '#fff6ee', [0, 1.6, 0], [.3, 3.2, .3]).p('body', 'cyl', '#ff6f9a', [0, 3.8, 0], [2.7, .5, 2.7], [PI / 2, 0, 0]).p('body', 'box', '#ffd23e', [0, 2.4, 0], [.9, .34, .3]); for (const z of [-.24, .24]) for (const s of [2.1, 1.3, .5]) f.p('body', 'ring', '#ffffff', [0, 3.8, z], [s, s, 1.2]); } },
     { w: 4, r: 1.1, view: 1.5, lo: 0, hi: 3.7, make: f => { f.p('body', 'cyl', '#6fd0e8', [0, .75, 0], [2, 1.5, 2]); circle(12, 1, (x, z) => f.p('body', 'box', '#4fb0c8', [x, .75, z], [.16, 1.5, .16])); f.p('body', 'ball', '#fff0f6', [0, 1.7, 0], [2.6, 1.2, 2.6]).p('body', 'ball', '#ffd0e4', [0, 2.3, 0], [1.9, 1.1, 1.9]).p('body', 'ball', '#fff0f6', [0, 2.9, 0], [1.1, .9, 1.1]).p('body', 'ball', '#ef3f4f', [0, 3.4, 0], .55); circle(7, .95, (x, z, a, i) => f.p('body', 'box', ['#ffd23e', '#6fd8ff', '#8fe0a0'][i % 3], [x, 2.15, z], [.3, .1, .1], [0, a, .4])); } },
@@ -49,11 +43,6 @@ const BIG = {
   forest: [[-58, 30, 1, .8, 4.6, 8, cabin('#4f7a3a', '#a87a4c')], [22, -46, 1, -.3, 4.6, 8, cabin('#c8553c', '#c89a68')], [60, 32, 1, -1.6, 4.6, 8, cabin('#4f7a3a', '#a87a4c')],
     [-40, -46, 1, .2, 5, 20, f => { f.p('body', 'cyl', '#7a5232', [0, 6, 0], [7, 12, 7]); circle(6, 3.6, (x, z) => f.p('body', 'box', '#6b4729', [x, 1, z], [2, 2.4, 2])); f.p('body', 'box', '#3a2414', [0, 1.8, 3.4], [2.2, 3.6, .6]).g('body', 'box', '#ffe9a0', [0, 7, 3.4], [1.4, 1.4, .4]); [[0, 14, 0, 14], [5, 12, 2, 9], [-5, 12.5, -1, 10], [0, 12, -5, 9], [1, 18, 0, 9]].forEach(([x, y, z, s], i) => f.p('body', 'ball', i % 2 ? '#4fa04c' : '#3f8f44', [x, y, z], [s, s * .7, s])); }],
     [4, 47, 1, 0, 3, 3, f => { f.p('body', 'cyl', '#7a5232', [0, 1.3, 0], [2.6, 9, 2.6], [0, 0, PI / 2]).p('body', 'cyl', '#d9b07a', [4.55, 1.3, 0], [2.3, .1, 2.3], [0, 0, PI / 2]).p('body', 'box', '#6fb85e', [-1, 2.5, 0], [4, .4, 1.8]); }]],
-  ocean: [[-52, 42, 1.3, .7, 9, 12, f => { for (let i = 0; i < 7; i++) f.p('body', 'box', i % 2 ? '#7a5232' : '#6b4526', [0, .7 + i * .7, 0], [5 + i * .5, .72, 12 + i * .7]); f.p('body', 'cyl', '#5b3a20', [0, 9, 1], [.7, 9, .7], [0, 0, .15]).p('body', 'box', '#d8d0b8', [.3, 10, 1], [5, 3.6, .15], [0, 0, .15]).p('body', 'box', '#6b4526', [0, 6, -5.5], [7, 2.4, 3]); for (const z of [-3, 0, 3]) f.p('body', 'cyl', '#20140c', [4.05, 3, z], [1.2, .3, 1.2], [0, 0, PI / 2]); }],
-    [54, -46, 1.4, -.5, 6, 14, f => { f.p('body', 'box', '#d8c48c', [0, 3, 0], [7, 6, 6]).p('body', 'cyl', '#e8d8a0', [-3.5, 4.5, 2], [3, 9, 3]).p('body', 'cyl', '#e8d8a0', [3.5, 5, 0], [3, 10, 3]).p('body', 'cone', '#ff8a8a', [-3.5, 10.2, 2], [3.8, 3, 3.8]).p('body', 'cone', '#ff8a8a', [3.5, 11.2, 0], [3.8, 3, 3.8]).p('body', 'box', '#3a5a78', [0, 1.6, 3.05], [2.2, 3.2, .2]); for (const [x, y, z] of [[-3.5, 5.5, 3.5], [3.5, 6, 1.5], [0, 4.6, 3.05]]) f.g('body', 'box', '#a8fff0', [x, y, z], [.8, 1.2, .2]); }],
-    [-30, -48, 1.2, .3, 5, 9, f => { f.p('body', 'cyl', '#7a8a94', [0, 1, 0], [6, 2, 6]); circle(6, 2.3, (x, z, a, i) => f.p('body', 'cyl', '#c4ccd0', [x, 2 + (i % 3 + 1) * .9, z], [.8, (i % 3 + 1) * 1.8, .8])); f.p('body', 'box', '#c4ccd0', [-1, 7.2, 1.6], [4, .8, 1.2], [0, .5, 0]); }],
-    [62, 36, 1.2, 1, 4, 9, f => { for (let i = 0; i < 9; i++) f.p('body', 'ball', i % 2 ? '#ff8f6a' : '#ff6f8a', [Math.cos(i * 2.4) * i * .4, 1 + i * .8, Math.sin(i * 2.4) * i * .4], 3 - i * .16); }],
-    [8, 48, 1, 0, 3, 3, f => { f.p('body', 'box', '#8a5a30', [0, 1.2, 0], [4, 2.2, 2.6]).p('body', 'cyl', '#a06a3a', [0, 2.6, -.9], [2.6, 4, 2.6], [0, 0, PI / 2]).p('body', 'box', '#e0b050', [0, 1.2, 1.32], [.7, .9, .1]).g('body', 'box', '#ffe14d', [0, 2.35, .2], [3.4, .3, 1.8]); }]],
   bakery: [[-50, -56, 2.4, 0, 9, 24, f => { f.p('body', 'box', '#c8553c', [0, 4, 0], [9, 8, 4]).p('body', 'box', '#a8402c', [0, 8.3, 0], [9.6, .8, 4.6]).p('body', 'box', '#8a8f98', [0, 11, -.5], [2.4, 5, 2.4]).p('body', 'box', '#3a2018', [0, 3, 2.05], [6, 4, .1]).g('body', 'box', '#ff9a3c', [0, 2.8, 2.12], [5.2, 3.2, .06]).g('body', 'box', '#ffe08a', [0, 2, 2.17], [4.2, 1.2, .06]).p('body', 'box', '#d0d4d8', [0, 5.6, 2.3], [5.6, .3, .3]); for (const x of [-3, -1, 1, 3]) f.p('body', 'cyl', '#ffd98a', [x, 7, 2.1], [.8, .3, .8], [PI / 2, 0, 0]); }],
     [32, -57, 2, 0, 0, 14, f => { f.p('body', 'box', '#e8b070', [0, 2.4, 0], [26, 4.8, 4]).p('body', 'box', '#fff6ee', [0, 5, .1], [27, .5, 4.8]).p('body', 'box', '#ff9ab8', [0, 2.4, 2.05], [26, 1, .1]); [-10, -5, 0, 5, 10].forEach((x, i) => { f.p('body', 'cyl', '#ffffff', [x, 5.4, 0], [3.4, .2, 3.4]); if (i % 2) f.p('body', 'cyl', '#fff0dc', [x, 6.4, 0], [2.6, 1.8, 2.6]).p('body', 'cyl', ['#ff9ab8', '#a86a40'][(i - 1) / 2], [x, 7.4, 0], [2.7, .4, 2.7]).p('body', 'ball', '#ef3f4f', [x, 7.9, 0], .7); else { for (const [a, b] of [[-.7, 0], [.7, 0], [0, .7]]) f.p('body', 'ball', '#e0a050', [x + a, 6, b], [1.5, 1, 1.5]); f.p('body', 'ball', '#e8b060', [x, 6.9, .2], [1.5, 1, 1.5]); } }); }],
     [-70, 30, 1.5, 1.2, 5, 5, f => f.p('body', 'cyl', '#e8c490', [0, 2, 0], [4, 14, 4], [0, 0, PI / 2]).p('body', 'cyl', '#c8985c', [8.5, 2, 0], [1.4, 3.4, 1.4], [0, 0, PI / 2]).p('body', 'cyl', '#c8985c', [-8.5, 2, 0], [1.4, 3.4, 1.4], [0, 0, PI / 2])],
@@ -63,7 +52,7 @@ const BIG = {
 const geoOf = make => { const f = new Fig(); make(f); return f.build(); };
 
 export function buildWorld(scene, sim) {
-  const st = sim.stage, th = st.theme, rnd = random(31 + st.seed), solids = [], anim = [], dummy = new THREE.Object3D(); flat = th === 'bakery'; level = th !== 'ocean'; const big = BIG[th], cliff = th === 'forest'; blocks = []; WALK_W = cliff ? HALF_W + 27 : HALF_W + 28; WALK_H = cliff ? HALF_H + 27 : HALF_H + 26;
+  const st = sim.stage, th = st.theme, rnd = random(31 + st.seed), solids = [], anim = [], dummy = new THREE.Object3D(); flat = th === 'bakery'; level = true; const big = BIG[th] || [], cliff = th !== 'bakery'; blocks = []; WALK_W = cliff ? HALF_W + 27 : HALF_W + 28; WALK_H = cliff ? HALF_H + 27 : HALF_H + 26;
   const box = (c, x, y, z, a, b, d, parent = scene) => { const m = new THREE.Mesh(BOX, lam(c)); m.position.set(x, y, z); m.scale.set(a, b, d); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const inst = (geo, mat, list, shadow = true) => {
     if (!list.length) return; const m = new THREE.InstancedMesh(geo, mat, list.length);
@@ -81,14 +70,9 @@ export function buildWorld(scene, sim) {
   if (th === 'forest') {
     const orb = new THREE.Mesh(new THREE.SphereGeometry(17, 20, 14), new THREE.MeshBasicMaterial({ color: '#fff3c4', fog: false })); orb.position.set(-190, 190, -230); sky.add(orb);
   }
-  if (th === 'ocean') {               // tia nắng xuyên nước và đàn cá bơi vòng
-    const m = new THREE.MeshBasicMaterial({ color: '#d8fbff', transparent: true, opacity: .07, side: 2, depthWrite: false, fog: false }), g = new THREE.CylinderGeometry(3, 9, 90, 8, 1, true);
-    for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(g, m); b.position.set((rnd() * 2 - 1) * 80, 40, (rnd() * 2 - 1) * 60); b.rotation.z = .25; clouds.add(b); }
-    for (let i = 0; i < 18; i++) { const { root } = makeMonster('fish'), R = 26 + rnd() * 44, h = 11 + rnd() * 16, v = .08 + rnd() * .08, a = Math.floor(i / 6) * 2.1 + rnd() * .5; root.scale.setScalar(1.3 + rnd()); root.traverse(o => { o.castShadow = false; }); clouds.add(root); anim.push(t => { const q = a + t * v; root.position.set(Math.cos(q) * R, h + Math.sin(t + i) * .8, Math.sin(q) * R * .8); root.rotation.y = -q; }); }
-  }
 
   // mặt đất
-  if (cliff) blocks = buildForest(scene, sim, { solids, clouds, anim });
+  if (cliff) blocks = (th === 'ocean' ? buildSea : buildForest)(scene, sim, { solids, clouds, anim });
   else if (flat) {                         // sàn gạch ca rô và bốn bức tường của tiệm bánh
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#fff4e4'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#fbd9d4'; x.fillRect(0, 0, 32, 32); x.fillRect(32, 32, 32, 32);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(17, 14); t.anisotropy = 8; const g = new THREE.Mesh(new THREE.PlaneGeometry(172, 140).rotateX(-PI / 2), new THREE.MeshLambertMaterial({ map: t })); g.receiveShadow = true; scene.add(g);
@@ -112,10 +96,10 @@ export function buildWorld(scene, sim) {
   if (!cliff) for (const [w, y, color] of [[PATH_W + .9, .03, st.edge], [PATH_W, .08, st.path]]) for (const s of [...sim.path.segs, ...(sim.path2?.segs || [])]) box(color, s.ax + s.dx * s.l / 2, y, s.az + s.dz * s.l / 2, Math.abs(s.dx) * s.l + w, .08, Math.abs(s.dz) * s.l + w).castShadow = false;
   const nhap = st.pts2 ? st.pts2.findIndex(q => st.pts.some(k => k[0] === q[0] && k[1] === q[1])) : 0, dRieng = st.pts2 ? sim.path2.segs.slice(0, nhap).reduce((a, q) => a + q.l, 0) : 0;   // đường B chỉ vẽ mũi tên ở đoạn đi riêng
   for (const [D, het] of [[sim.path, sim.path.len - 4], [sim.path2, dRieng]]) if (D) for (let d = 5; d < het; d += 9) { const p = D.at(d); for (const k of [-1, 1]) arrows.push({ x: p.x - p.dz * k * .42, y: cliff ? .04 : .13, z: p.z + p.dx * k * .42, ry: Math.atan2(-p.dz, p.dx) + k * .75, a: 1.3, b: .03, c: .3 }); }
-  inst(BOX, lam(cliff ? '#ecd6a2' : st.edge), arrows, false);
+  inst(BOX, lam(th === 'ocean' ? '#5fb0a8' : cliff ? '#ecd6a2' : st.edge), arrows, false);
 
   // cây, đá và đồ vật nhỏ theo chủ đề
-  const kinds = PROPS[th].map(k => ({ ...k, list: [], owner: [] })), pickKind = rock => { const l = kinds.filter(k => !!k.rock === rock); let n = rnd() * l.reduce((a, k) => a + k.w, 0); return l.find(k => (n -= k.w) <= 0) || l[0]; };
+  const kinds = (PROPS[th] || []).map(k => ({ ...k, list: [], owner: [] })), pickKind = rock => { const l = kinds.filter(k => !!k.rock === rock); let n = rnd() * l.reduce((a, k) => a + k.w, 0); return l.find(k => (n -= k.w) <= 0) || l[0]; };
   const add = o => {
     const k = pickKind(!!o.rock), s = (k.rock ? 1.25 : 1.5) * o.s, y = height(o.x, o.z); k.list.push({ x: o.x, y: y - .05, z: o.z, ry: rnd() * 6.3, a: s, b: s });
     const e = k.rock ? { x: o.x, z: o.z, r: k.r * s * .85, lo: 0, hi: y + k.hi * s } : { x: o.x, z: o.z, r: k.r * (k.lo ? 1 : s * .85), view: k.view * s, lo: y + k.lo * s, hi: y + k.hi * s, parts: [k, k.list.length - 1] }; solids.push(e);
@@ -141,17 +125,18 @@ export function buildWorld(scene, sim) {
 
   // cổng quái và vật cần bảo vệ
   const s0 = sim.path.at(0), s1 = sim.path.at(1e9), dark = { forest: '#5b3d22', ocean: '#2f5a78', bakery: '#7a4030' }[th], glow = { forest: '#b04dff', ocean: '#2fe0ff', bakery: '#ff6f9a' }[th];
+  if (th === 'ocean') { congVaNgoc(scene, [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])], s1, anim); for (const p of [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])]) for (const k of [-3.2, 3.2]) solids.push({ x: p.x, z: p.z + k, r: 1.2 }); solids.push({ x: s1.x, z: s1.z, r: 4, lo: 0, hi: 7 }); } else {
   const congs = [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])], gates = congs.map(s0 => {
   for (const k of [-3, 3]) box(dark, s0.x, 3.5, s0.z + k, 1.4, 7, 1.4); box(dark, s0.x, 7.4, s0.z, 1.8, 1.4, 8.6);
   const gate = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 6.8), new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: .7, side: 2 })); gate.position.set(s0.x, 3.4, s0.z); gate.rotation.y = PI / 2; scene.add(gate); solids.push({ x: s0.x, z: s0.z - 3, r: 1 }, { x: s0.x, z: s0.z + 3, r: 1 }); return gate; });
   box('#f4ead2', s1.x, .5, s1.z, 7, 1, 7); box('#e3b04b', s1.x, 1.3, s1.z, 4.6, .7, 4.6); solids.push({ x: s1.x, z: s1.z, r: 3.9, lo: 0, hi: 8.5 });
   const core = new THREE.Group(); scene.add(core);
   if (th === 'forest') { const m = new THREE.Mesh(new THREE.OctahedronGeometry(1), new THREE.MeshLambertMaterial({ color: '#5fe0d0', emissive: '#1b8f86', flatShading: true })); m.scale.set(1.8, 3, 1.8); m.position.y = 5.4; core.add(m); }
-  else for (const p of geoOf(th === 'ocean' ? f => { f.p('body', 'ball', '#ff9f8a', [0, 2.6, 0], [6, 1.8, 5.4]).p('body', 'ball', '#ffc4a0', [0, 4.6, -2], [6, 5.4, 1.8], [-.4, 0, 0]).g('body', 'ball', '#fffaf4', [0, 4.2, .4], 2.9).g('body', 'ball', '#ffe0f4', [.5, 4.7, 1.2], .9); } : f => { f.p('body', 'cyl', '#fff0dc', [0, 2.8, 0], [4.2, 2.2, 4.2]).p('body', 'cyl', '#ef7a94', [0, 2.8, 0], [4.26, .4, 4.26]).p('body', 'cyl', '#ffffff', [0, 4, 0], [4.5, .5, 4.5]); circle(6, 1.6, (x, z) => f.p('body', 'cone', '#ef3f4f', [x, 4.7, z], [1, 1.2, 1])); f.p('body', 'cone', '#ef3f4f', [0, 5.6, 0], [1.9, 2.6, 1.9]).p('body', 'ball', '#ffffff', [0, 4.5, 0], [2.4, 1, 2.4]); })) { const m = new THREE.Mesh(p.g, p.glow ? GLOW : MAT); m.castShadow = true; core.add(m); }
-  anim.push((t, dt) => { if (th !== 'ocean') core.rotation.y += dt * .6; core.position.set(s1.x, Math.sin(t * 2) * .18 + .1, s1.z); for (const g of gates) g.material.opacity = .6 + Math.sin(t * 4) * .15; }); if (th === 'ocean') core.rotation.y = -PI / 2;
+  else for (const p of geoOf(0 ? f => { f.p('body', 'ball', '#ff9f8a', [0, 2.6, 0], [6, 1.8, 5.4]).p('body', 'ball', '#ffc4a0', [0, 4.6, -2], [6, 5.4, 1.8], [-.4, 0, 0]).g('body', 'ball', '#fffaf4', [0, 4.2, .4], 2.9).g('body', 'ball', '#ffe0f4', [.5, 4.7, 1.2], .9); } : f => { f.p('body', 'cyl', '#fff0dc', [0, 2.8, 0], [4.2, 2.2, 4.2]).p('body', 'cyl', '#ef7a94', [0, 2.8, 0], [4.26, .4, 4.26]).p('body', 'cyl', '#ffffff', [0, 4, 0], [4.5, .5, 4.5]); circle(6, 1.6, (x, z) => f.p('body', 'cone', '#ef3f4f', [x, 4.7, z], [1, 1.2, 1])); f.p('body', 'cone', '#ef3f4f', [0, 5.6, 0], [1.9, 2.6, 1.9]).p('body', 'ball', '#ffffff', [0, 4.5, 0], [2.4, 1, 2.4]); })) { const m = new THREE.Mesh(p.g, p.glow ? GLOW : MAT); m.castShadow = true; core.add(m); }
+  anim.push((t, dt) => { if (th !== 'ocean') core.rotation.y += dt * .6; core.position.set(s1.x, Math.sin(t * 2) * .18 + .1, s1.z); for (const g of gates) g.material.opacity = .6 + Math.sin(t * 4) * .15; }); }
 
   // ánh sáng
-  const L = { forest: ['#ffffff', '#a8c88a', 2.3, '#fff4dc', 2.5], ocean: ['#c4f0ff', '#3a7a9c', 2.1, '#d8f6ff', 1.7], bakery: ['#ffffff', '#ffd8c8', 2.1, '#fff0d8', 1.7] }[th];
+  const L = { forest: ['#ffffff', '#a8c88a', 2.3, '#fff4dc', 2.5], ocean: ['#dcf8ff', '#4f9ab0', 2.25, '#f0fbff', 2.25], bakery: ['#ffffff', '#ffd8c8', 2.1, '#fff0d8', 1.7] }[th];
   scene.add(new THREE.HemisphereLight(L[0], L[1], L[2])); const sun = new THREE.DirectionalLight(L[3], L[4]); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 10, far: 170 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .08; scene.add(sun, sun.target);
   const start = { x: Math.max(-HALF_W + 6, s1.x - 25), z: s1.z - 5 }; for (const o of solids) if (Math.hypot(o.x - start.x, o.z - start.z) < o.r + 1) start.x += 6;
