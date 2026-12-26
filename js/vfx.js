@@ -1,4 +1,5 @@
 // Hiệu ứng chiêu. Mỗi nhân vật có một mục riêng trong CAST (theo số thứ tự).
+import { phienBai, troChoi } from './vfx-xoa-so.js';
 import { amBa, giaoHuong, congHuong } from './vfx-vang-vong.js';
 import { daoChieu, vanKiep, tuaVe, songSao } from './vfx-hoi-quy.js';
 import { vuLua, thienMon } from './vfx-xuyen-thau.js';
@@ -156,7 +157,7 @@ const CAST = {
   9: (F, a, b, c, r, to, u) => vungTa(F, a, b, r, u),
   10: (F, a, b, c, r, to, u) => thucVu(F, a, b, u, to[0]),
   11: (F, a, b, c, r, to, u) => loiKich(F, a, b, to, u),
-  12: (F, a, b, c) => { F.shoot(a, b, '#ffffff', { geo: 'box', s: .8, sy: .5, sz: 1.2, T: .18, spin: 14, end: () => { for (let i = 0; i < 18; i++) { const x = (i % 3 - 1) * .8, y = Math.floor(i / 6) * .85 + .5, z = (Math.floor(i / 3) % 2 - .5) * .9; F.add('box', i % 2 ? '#ffffff' : c, rnd(.4, .9), m => m.position.set(b.x + x, y, b.z + z), (m, k) => { m.scale.setScalar(.72 * (1 - k)); m.position.y = y + k * 1.6; }, .9); } } }); },
+  12: (F, a, b, c, r, to, u) => phienBai(F, a, b, u, to[0]),
   14: (F, a, b, c, r, to, u) => lienHoan(F, a, b, u, to[0]),
   15: (F, a, b, c, r, to, u) => mongQuang(F, a, b, u, to[0]),
   17: (F, a, b, c, r, to, u) => tienQuang(F, a, b, u, to[0]),
@@ -196,7 +197,7 @@ const ULTFX = {
   8: (F, { c, dome, foes }) => { const R = Math.min(20, dome * .6), p = V(c.x, 9, c.z - 2), face = m => m.lookAt(F.eye); F.dome(c, dome, '#5f8dff', 2.6, .28); F.add('disc', '#0e2860', 3, m => { m.position.copy(p); }, (m, k) => { m.scale.setScalar(R * .45 * Math.min(1, k * 7)); m.rotation.set(0, 0, 0); face(m); m.rotateX(PI / 2); m.material.opacity = .55 * Math.min(1, (1 - k) * 4); }); F.add('ring', '#ffe08a', 3, m => m.position.copy(p), (m, k) => { m.scale.setScalar(R * .47 * Math.min(1, k * 7)); face(m); m.rotateX(PI / 2); m.material.opacity = Math.min(1, (1 - k) * 4); }, 1);
     for (let i = 0; i < 14; i++) F.add('box', i > 11 ? '#ffffff' : '#ffe08a', 3, () => {}, (m, k) => { const q = i > 11 ? -Math.min(k, .22) * (i === 12 ? 26 : 5) : i / 12 * 6.283, l = i > 11 ? (i === 12 ? .3 : .2) * R : 1, r = i > 11 ? l / 2 : R * .37; m.position.copy(p); face(m); m.rotateZ(q); m.translateX(r); m.translateZ(.2); m.scale.set(l, i > 11 ? .4 : .28, .1); m.material.opacity = Math.min(1, (1 - k) * 4) * Math.min(1, k * 7); }, 1);
     for (const e of some(foes)) F.add('box', '#9fc4ff', 3, m => m.position.set(e.x, e.fly ? 4.6 : 1.3, e.z), (m, k) => { m.scale.setScalar(2.5); m.rotation.y = .4; m.material.opacity = .45 * Math.min(1, (1 - k) * 6); }, .45, () => F.burst(V(e.x, 1.5, e.z), '#9fc4ff', 7, 5)); },
-  12: (F, { foes, c, dome }) => { F.add('box', '#ffffff', .8, () => {}, (m, k) => { m.position.set(c.x - dome * .7 + dome * 1.4 * k, 4, c.z); m.scale.set(3, 8, dome); m.material.opacity = .85 * (1 - k * k); }, .85); F.wait(.55, () => { for (const e of some(foes)) for (let i = 0; i < 9; i++) F.add('box', i % 2 ? '#ffffff' : '#b06bff', rnd(.6, 1.4), () => {}, (m, k) => { m.position.set(e.x + (i % 3 - 1) * .9, (e.fly ? 3.4 : .3) + Math.floor(i / 3) * .9 + k * 4, e.z); m.scale.setScalar(.85 * (1 - k)); }, .95); }); },
+  12: (F, o) => troChoi(F, o),
   19: (F, o) => vanKiep(F, o),
   23: (F, o) => thienMon(F, o),
   27: (F, o) => giaoHuong(F, o),

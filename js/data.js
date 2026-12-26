@@ -32,7 +32,7 @@ export const UNITS = [
   U(9,'Lực Sĩ','R','splash','#b8794a',110,42,1.6,4,{r:1.4,air:false,wind:.36},'Vung tạ thép tầm gần, lan nhẹ sang quái sát bên, không đánh quái bay.'),
   U(10,'Vụ Ảnh','SR','single','#c3cbd9',170,15,2,9,{wind:.5,dot:5,dotT:4,anMon:true},'Thực Vụ Ăn Mòn: phóng luồng sương quấn lấy 1 mục tiêu, để lại vết ăn mòn tiếp tục gây sát thương.'),
   U(11,'Lôi Quyền','SR','chain','#28c8ff',180,19,1.2,5,{n:4,wind:.32},'Cú đấm điện nện một con rồi lan sang 3 con gần đó.'),
-  U(12,'Xóa Sổ','SSR','single','#b06bff',280,60,1.7,6,{exec:.12},'Xóa luôn quái thường còn dưới 12% máu.'),
+  U(12,'Xóa Sổ','SSR','single','#b06bff',280,60,1.8,9,{wind:.6,dot:12,dotT:4,riMau:true},'Phiến Bài Hư Vô: rút một lá bài ngọc từ khe hư không, phóng xuyên qua 1 mục tiêu và để lại dấu ấn lá rô, gây chảy máu 20% sát thương mỗi giây trong 4 giây, trúng cả quái bay.'),
   U(13,'Đom Đóm','SR','farm','#ffc24a',150,0,1,2,{gold:32},'Thầy đom đóm đội mũ sao, gom ánh đèn thành vàng sau mỗi đợt quái. Tạo hình gốc: @roly_wwc.'),
   U(14,'Đấu Thần','R','single','#3f86e0',90,20,1.4,3,{air:false,wind:.5},'Liên Hoàn Quyền: lướt tới đấm thẳng rồi xoay hông đá thấp vào 1 mục tiêu mặt đất.'),
   U(15,'Mộng Linh','R','single','#c3a4f0',120,15,1.8,8,{wind:.4},'Mộng Quang: phóng quả cầu giấc ngủ vào 1 mục tiêu, trúng cả quái bay.'),

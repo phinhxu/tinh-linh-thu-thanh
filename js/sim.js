@@ -1,7 +1,7 @@
 // Luật chơi thuần, không đụng tới đồ họa. Có thể chạy bằng Node để thử cân bằng.
 import { byId, UP_COST, UP_DMG, MAX_LEVEL, MAX_UNITS, MAX_SAME, trung } from './data.js';
 
-import { ULT } from './ult.js';
+import { ULT, tamUlt } from './ult.js';
 import { TAM_BUC } from './tuy-chinh.js';
 
 export let HALF_W = 46, HALF_H = 32;                 // nửa bề rộng sân, đổi theo từng thế giới
@@ -155,7 +155,7 @@ export class Sim {
   don(e, t) { const p = this.path.at(Math.min(this.path.len, e.d + (e.pull ? 0 : e.k.spd * (1 - (e.slow || 0)) * Math.max(0, t - Math.max(0, e.stunT))))); return { x: p.x, z: p.z }; }
   // Tung tuyệt chiêu. Trả về câu báo lỗi, hoặc null nếu thành công
   castUlt(id) {
-    const U = ULT[id], u = this.units.filter(o => o.id === id && o.o === this.me).sort((a, b) => b.level - a.level)[0], all = this.alive().filter(e => (!u || U?.dong || trung(u.d, e)) && (!U?.local || !u || Math.hypot(e.x - u.x, e.z - u.z) <= u.s.range * (U.tam || 1)));
+    const U = ULT[id], u = this.units.filter(o => o.id === id && o.o === this.me).sort((a, b) => b.level - a.level)[0], all = this.alive().filter(e => (!u || U?.dong || trung(u.d, e)) && (!U?.local || !u || Math.hypot(e.x - u.x, e.z - u.z) <= tamUlt(U, u)));
     if (!U || !u || this.over) return 'Chưa đặt nhân vật này'; if (this.ults[id] > 0) return `Còn ${Math.ceil(this.ults[id])} giây hồi chiêu`; if (!all.length && !U.always) return U.local ? 'Chưa có quái trong tầm đánh' : u.d.air ? 'Chưa có quái để đánh' : 'Chưa có quái đất để đánh';
     const khong = U.can?.(this, u); if (khong) return khong;
     // nhắm vào chỗ đông quái nhất, riêng Thần Ảnh và Tí Hon nhắm con nhiều máu nhất
@@ -192,10 +192,12 @@ export class Sim {
     if (d.slow && d.slow >= e.slow) { e.slow = d.slow * (e.k.boss ? .5 : 1); e.slowT = d.slowT; }
     if (d.stun && this.rng() < d.stun * (e.k.boss ? .3 : 1) && !(e.immune > 0)) { e.stunT = d.stunT; e.immune = d.stunT + 1.5; e.mong = 0; }
     if (d.push && !(e.pushCd > 0)) { e.d = Math.max(0, e.d - d.push * (e.k.boss ? .25 : 1)); e.pushCd = 3; }
-    if (d.anMon) this.anMon(e, u.s.dot * this.boost(u), d.dotT, u, true); else if (d.dot) e.dots.set(u.uid, { dps: u.s.dot * this.boost(u), t: d.dotT, u });
+    if (d.anMon) this.anMon(e, u.s.dot * this.boost(u), d.dotT, u, true); else if (d.riMau) this.riMau(e, u.s.dot * this.boost(u), d.dotT, u); else if (d.dot) e.dots.set(u.uid, { dps: u.s.dot * this.boost(u), t: d.dotT, u });
     this.hit(e, dmg, u);
     if (d.exec && !e.dead && !e.k.boss && e.hp < e.max * d.exec) { this.emit('exec', { e }); u.dealt += e.hp; this.kill(e); }
   }
+  // Rỉ Máu của Xóa Sổ: mỗi con quái một dấu ấn, mỗi giây một nhịp; trúng nữa thì làm mới thời gian, không cộng dồn, lấy mức cao hơn. le: giữ nhịp đang chạy để đánh nhanh không làm mất nhịp
+  riMau(e, dps, t, u) { const o = e.dots.get('riMau'); if (!o) { e.dots.set('riMau', { dps, t, u }); return; } if (dps >= o.dps) { o.dps = dps; o.u = u; } const le = o.t - Math.ceil(o.t) + 1; o.t = Math.max(o.t, t - 1 + le); }
   // Ăn Mòn: mỗi con quái chỉ có một tầng, mỗi giây một nhịp. noi: đòn đánh nối dài thêm thời gian (tối đa 12 giây), tuyệt chiêu chỉ làm mới
   anMon(e, dps, t, u, noi) {
     const o = e.dots.get('anMon'); if (!o) { e.dots.set('anMon', { dps, t, u }); return; } if (dps >= o.dps) { o.dps = dps; o.u = u; }
@@ -254,7 +256,7 @@ export class Sim {
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.pushCd = (e.pushCd || 0) - dt; e.immune = (e.immune || 0) - dt;
-      for (const [k, o] of e.dots) { if (k === 'anMon') { const cu = Math.ceil(o.t - 1e-6); o.t -= dt; if (Math.ceil(o.t - 1e-6) < cu) { this.emit('anMon', { e, dmg: o.dps }); this.hit(e, o.dps, o.u, true); } if (o.t <= 1e-6) e.dots.delete(k); if (e.dead) break; continue; } this.hit(e, o.dps * dt, o.u, true); if ((o.t -= dt) <= 0) e.dots.delete(k); }
+      for (const [k, o] of e.dots) { if (k === 'anMon' || k === 'riMau') { const cu = Math.ceil(o.t - 1e-6); o.t -= dt; if (Math.ceil(o.t - 1e-6) < cu) { this.emit(k, { e, dmg: o.dps }); this.hit(e, o.dps, o.u, true); } if (o.t <= 1e-6) e.dots.delete(k); if (e.dead) break; continue; } this.hit(e, o.dps * dt, o.u, true); if ((o.t -= dt) <= 0) e.dots.delete(k); }
       if (e.dead) continue;
       if (e.k.heal && e.stunT <= 0 && (e.healT -= dt) <= 0) { e.healT = 1.2; this.emit('heal', { e }); for (const o of this.enemies) if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 8) o.hp = Math.min(o.max, o.hp + o.max * e.k.heal * (o.k.boss ? .15 : 1)); }
       if ((e.slowT -= dt) <= 0) e.slow = 0;

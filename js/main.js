@@ -1,7 +1,7 @@
 import { UNITS, byId, RARITY, STARTERS, TEAM, PITY, COST1, COST10, MAX_STAR, MAX_LEVEL, trung } from './data.js';
 import { Battle, Demo, art, ava, short } from './battle.js';
 import { WORLDS, STAGE_COUNT, makeStage, reward, starsFor } from './worlds.js';
-import { ULT } from './ult.js';
+import { ULT, tamUlt } from './ult.js';
 import { sfx, setMuted } from './sound.js';
 import { Net, clean, COLORS, MAX_PLAYERS } from './net.js';
 
@@ -79,7 +79,7 @@ function restore(text) {
     if (!Object.keys(n.owned).length) throw 0; save = n; store(); setMuted(save.muted); $('#dialog').close(); lobby(); toast('Đã nạp tiến trình');
   } catch { toast('Mã không đúng, hãy chép lại đủ cả mã'); }
 }
-const effects = u => [u.crit && `${u.crit * 100}% chí mạng gấp đôi`, u.stun && `${Math.round(u.stun * 100)}% làm choáng ${u.stunT} giây`, u.slow && `Làm chậm ${u.slow * 100}% trong ${u.slowT} giây`, u.dot && (u.anMon ? `Ăn Mòn ${u.dot} mỗi giây, trong ${u.dotT} giây, đánh trúng nữa thì nối dài` : `Độc ${u.dot} mỗi giây, trong ${u.dotT} giây`), u.push && 'Đẩy lùi quái', u.exec && `Xóa quái dưới ${u.exec * 100}% máu`, u.n && `Lan qua ${u.n} con`, u.xuyen && `Xuyên tối đa ${u.xuyen} con`, u.buff && `Sát thương đồng đội +${Math.round(u.buff * 100)}%`, u.haste && `Tốc đánh đồng đội +${Math.round(u.haste * 100)}%`, u.gold && `+${u.gold} vàng mỗi đợt`].filter(Boolean).join(', ') || 'Chỉ gây sát thương';
+const effects = u => [u.crit && `${u.crit * 100}% chí mạng gấp đôi`, u.stun && `${Math.round(u.stun * 100)}% làm choáng ${u.stunT} giây`, u.slow && `Làm chậm ${u.slow * 100}% trong ${u.slowT} giây`, u.dot && (u.riMau ? `Chảy máu ${u.dot} mỗi giây, trong ${u.dotT} giây, trúng nữa thì làm mới` : u.anMon ? `Ăn Mòn ${u.dot} mỗi giây, trong ${u.dotT} giây, đánh trúng nữa thì nối dài` : `Độc ${u.dot} mỗi giây, trong ${u.dotT} giây`), u.push && 'Đẩy lùi quái', u.exec && `Xóa quái dưới ${u.exec * 100}% máu`, u.n && `Lan qua ${u.n} con`, u.xuyen && `Xuyên tối đa ${u.xuyen} con`, u.buff && `Sát thương đồng đội +${Math.round(u.buff * 100)}%`, u.haste && `Tốc đánh đồng đội +${Math.round(u.haste * 100)}%`, u.gold && `+${u.gold} vàng mỗi đợt`].filter(Boolean).join(', ') || 'Chỉ gây sát thương';
 function info(id) {                 // khung xem chiêu kèm chỉ số
   const u = byId[id], has = id in save.owned, inTeam = save.team.includes(id), d = $('#dialog');
   const rows = [['Kiểu chiêu', u.kieu || KIND[u.kind]], ['Hiệu ứng', effects(u)], ['Đánh được', u.dmg ? (u.air === 'chi' ? 'Chỉ quái bay' : u.air ? 'Quái đất và quái bay' : 'Chỉ quái đất') : 'Không tấn công'], ['Chỗ đứng', { dat: 'Chỉ dưới đất', buc: 'Chỉ trên bục đá', ca: 'Dưới đất hoặc trên bục đá' }[u.dung]], u.skill ? ['Kỹ năng', u.skill + (u.tiec ? ', tự tung đầu mỗi đợt quái' : u.id === 7 ? ', luôn tỏa ra quanh mình' : ', gảy liên tục')] : ['Tuyệt chiêu', ULT[id] ? `${ULT[id].name}, hồi ${ULT[id].cd} giây` : 'Không có, chỉ hỗ trợ đồng đội'], u.dmg && ['Sát thương', `${u.dmg}, ${(1 / u.cd).toFixed(1)} đòn/giây`], u.kind !== 'farm' && ['Tầm', u.range], u.cao && ['Chỗ đặt', 'Trên bục đá ở map Rừng, tầm đánh tăng 20%'], ['Giá đặt', u.cost + ' vàng']].filter(Boolean);
@@ -184,7 +184,7 @@ const held = {};                     // tự tung chiêu: chờ có từ 3 quái
 function autoUlt() {
   const s = battle.sim; if (!s.active) return;
   for (const id in s.ults) {
-    if (!save.auto[id] || s.ults[id] > 0) { held[id] = 0; continue; } const u = s.units.find(u => u.id === +id && u.o === s.me); if (!u) continue; const U = ULT[id], l = s.alive().filter(e => (U.dong || trung(u.d, e)) && (!U.local || Math.hypot(e.x - u.x, e.z - u.z) <= u.s.range * (U.tam || 1)));
+    if (!save.auto[id] || s.ults[id] > 0) { held[id] = 0; continue; } const u = s.units.find(u => u.id === +id && u.o === s.me); if (!u) continue; const U = ULT[id], l = s.alive().filter(e => (U.dong || trung(u.d, e)) && (!U.local || Math.hypot(e.x - u.x, e.z - u.z) <= tamUlt(U, u)));
     if (!l.length && (!U.always || U.dong) || U.can?.(s, u)) continue; held[id] = (held[id] || 0) + .3; if (l.length < 3 && !l.some(e => e.k.boss) && held[id] < 3) continue; held[id] = -1; if (net && !net.host) net.act('ult', [+id]); else run(meId(), 'ult', [+id]);
   }
 }
