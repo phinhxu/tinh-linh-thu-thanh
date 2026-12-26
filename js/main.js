@@ -1,7 +1,7 @@
 import { UNITS, byId, RARITY, TEAM, MAX_STAR, MAX_LEVEL, trung } from './data.js';
 import { Battle, art, ava, short } from './battle.js';
 import { WORLDS, STAGE_COUNT, makeStage, starsFor } from './worlds.js';
-import { batXoay, khoaNgang, daCai, DT, IOS } from './xoay.js';
+import { batXoay, khoaNgang, dangDoc, daCai, DT, IOS } from './xoay.js';
 import { ULT, KET_HOP, tamUlt } from './ult.js';
 import { sfx, setMuted } from './sound.js';
 import { GEM, TRIEU_HOI, TRUNG, DIEM_DANH, NHIEM_VU } from './cau-hinh.js';
@@ -314,13 +314,28 @@ async function resume() {
 async function invite() { const url = `${location.origin}${location.pathname}?phong=${net.code}${new URLSearchParams(location.search).get('peer') ? '&peer=' + +new URLSearchParams(location.search).get('peer') : ''}`, text = `Vào chơi Tinh Linh Thủ Thành với mình, mã phòng ${net.code}`; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: 'Tinh Linh Thủ Thành', text, url }); await navigator.clipboard.writeText(url); toast('Đã chép link, gửi cho bạn bè nhé'); } catch (e) { if (e.name !== 'AbortError') prompt('Chép link này gửi cho bạn', url); } }
 const keep = () => { if (ADMIN || !battle || battle.sim.over) return; try { localStorage.setItem(MKEY, JSON.stringify({ w: stage.w, n: stage.n, id: matchId, code: net?.code, at: Date.now(), s: battle.sim.save() })); } catch { /* đầy bộ nhớ */ } };
 addEventListener('pagehide', keep);
-// nhịp 10 lần/giây chạy trong worker nên không bị trình duyệt làm chậm khi chuyển tab
-let lastBeat = performance.now(), nb = 0; const clock = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })));
+/* ---------- Chạy ngầm: chuyển tab, thu nhỏ hay sang ứng dụng khác thì trận vẫn chạy ----------
+ Máy tính: nhịp 10 lần/giây chạy trong worker nên không bị trình duyệt làm chậm khi chuyển tab.
+ Điện thoại đóng băng cả trang khi sang ứng dụng khác, nên lúc quay lại thì chạy bù đúng bấy nhiêu giây, tối đa BU_TOI_DA. Trận người chơi tự bấm tạm dừng thì không chạy */
+const BU_TOI_DA = 1800; let nhipCuoi = Date.now(), an = document.hidden, bu = 0, vang = 0, nb = 0, buCuaTran = null;
+const chayDuoc = () => battle && !battle.paused && !battle.sim.over && !battle.sim.remote;
+function chayBu(ms) {                // chạy phần còn nợ, mỗi lần không quá ms mili giây để máy không đứng hình
+  const t0 = performance.now(); while (bu > .001 && chayDuoc() && buCuaTran === battle && performance.now() - t0 < ms) { const d = Math.min(bu, .1); bu -= d; battle.tick(d); if (!battle) break; if ((battle.nTu = (battle.nTu || 0) + 1) % 3 === 0 && chayDuoc()) autoUlt(); if (battle.nTu % 12 === 0) tuGoi(); }
+  if (bu > .001 && chayDuoc() && buCuaTran === battle) return false; bu = 0; if (battle) battle.dangBu = false; return true;
+}
+function veBu() { if (chayBu(24)) { if (battle) { battle.last = performance.now(); hud(); if (vang >= 10 && !battle.sim.over) toast(`Trận đã chạy tiếp ${vang >= 60 ? Math.floor(vang / 60) + ' phút ' : ''}${Math.round(vang % 60)} giây lúc bạn vắng mặt`); } vang = 0; if (dangDoc()) dungDoc(); } else requestAnimationFrame(veBu); }
+function nhip() {
+  const now = Date.now(), dt = Math.max(0, now - nhipCuoi) / 1000, truoc = an; nhipCuoi = now; an = document.hidden;
+  if (!truoc && an && battle && dungXoay === battle) { battle.paused = false; dungXoay = null; }      // chỉ dừng vì cầm dọc, giờ rời trang thì cho chạy tiếp
+  if (truoc && chayDuoc()) { if (buCuaTran !== battle) { buCuaTran = battle; bu = vang = 0; } bu = Math.min(net ? 2 : BU_TOI_DA, bu + dt); vang += dt; if (an) chayBu(80); }
+  if (truoc && !an) { if (bu > .001 && chayDuoc()) { battle.dangBu = true; veBu(); } else { vang = bu = 0; if (battle) hud(); if (dangDoc()) dungDoc(); } }
+}
+document.addEventListener('visibilitychange', nhip); addEventListener('pageshow', nhip);
+const clock = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })));
 clock.onmessage = () => {
-  const now = performance.now(), dt = Math.min(2, (now - lastBeat) / 1000); lastBeat = now; nb++; if (!battle) return; if (nb % 20 === 0) keep();
-  if (net?.host && document.hidden) for (let t = dt; t > .001 && battle; t -= 1 / 30) battle.tick(Math.min(t, 1 / 30)); if (!battle) return;
+  nb++; nhip(); if (!battle) return; if (nb % 20 === 0) keep();
   if (net?.host && net.conns.size && net.playing) { net.snap(battle.sim.save(nb % 5 === 0), bag, { sp: battle.speed, auto }); bag = []; } if (net) net.pos(battle.where());
-  if (nb % 3 === 0 && !battle.sim.over && !battle.paused) autoUlt();
+  if (nb % 3 === 0 && !an && !battle.dangBu && !battle.sim.over && !battle.paused) autoUlt();
 };
 function cutin(u, U) {               // bảng tên chiêu nép bên trái, không che giữa màn hình
   const c = $('#cut'); c.innerHTML = `${ava(u.id)}<div><small>${u.d.name}</small><b>${U.name}</b></div>`; c.style.setProperty('--c', RARITY[u.d.rarity].color); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
@@ -378,7 +393,7 @@ function over(win) {
     ${wait ? '<p>Chờ chủ phòng chọn màn tiếp theo.</p>' : ''}<div class="row">${wait ? '<button class="ghost" data-leave>Rời phòng</button></div></div>' : `${next ? `<button class="cta hot" data-next="${next}">Màn tiếp theo<small>${next[0] + 1}-${next[1] + 1}</small></button>` : ''}<button class="cta" data-again>Chơi lại</button><button class="ghost" data-home>${net ? 'Về phòng' : 'Về sảnh'}</button></div></div>`}`; setTimeout(() => battle && !$('#dialog').open && $('#dialog').showModal(), 700);
 }
 function quit(next) { battle?.destroy(); battle = null; $('#panel').hidden = true; $('#dialog').close(); $('#hand').dataset.t = ''; if (next) return next(); if (net?.host) net.lobby(); tab = net ? 'room' : 'battle'; lobby(); }
-setInterval(() => { if (battle && auto && !battle.sim.remote && !battle.paused && !battle.sim.active && !battle.sim.over && battle.sim.wave) { battle.sim.startWave(); } }, 1200);
+const tuGoi = () => { if (battle && auto && !battle.sim.remote && !battle.paused && !battle.sim.active && !battle.sim.over && battle.sim.wave) battle.sim.startWave(); }; setInterval(() => { if (!an && !battle?.dangBu) tuGoi(); }, 1200);
 
 /* ---------- Sự kiện ---------- */
 const speed = () => { if (net && !net.host) return toast('Chủ phòng chỉnh tốc độ'); battle.speed = battle.speed % 3 + 1; hud(); }, pause = () => { if (net) return toast('Chơi chung thì không tạm dừng được'); battle.paused = !battle.paused; hud(); };
@@ -411,7 +426,6 @@ addEventListener('keydown', e => {
   const u = battle?.selected; if (!u || u.o !== battle.sim.me || e.repeat || e.ctrlKey || e.metaKey) return;
   if (e.code === 'KeyU') ask('up', u.uid); else if (e.code === 'KeyX') ask('sell', u.uid); else if (e.code === 'KeyF' && ULT[u.id]) castUlt(u.id); else if (e.code === 'KeyZ' && ULT[u.id]) { save.auto[u.id] = !save.auto[u.id]; store(); panel(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && battle && !net && !battle.sim.over) { battle.paused = true; hud(); } });
 lobby();
 if (ADMIN) { document.body.classList.add('admin'); $('#lobby').insertAdjacentHTML('afterbegin', AD.thanhAdmin()); AD.noi({ d: () => $('#dialog'), battle: () => battle, stage: () => stage, save: () => save, dat: s => { save = s; }, lobby, hud, toast, lai: () => enter(stage.w, stage.n, nid()), pool: () => { pool = null; lobby(); } }); }
 if (TK.bat && !ADMIN) {
@@ -420,9 +434,9 @@ if (TK.bat && !ADMIN) {
 }
 if (loiNhan) toast(loiNhan);
 /* ---------- Điện thoại chơi ngang: cầm dọc thì tự tạm dừng trận chơi một mình, xoay ngang lại thì chạy tiếp, trừ khi người chơi đã tự tạm dừng từ trước ---------- */
-let dungXoay = null;
+let dungXoay = null; const dungDoc = () => { if (battle && !net && !battle.sim.over && !battle.paused) { battle.paused = true; dungXoay = battle; hud(); } };
 batXoay(k => {
   if (!battle) { dungXoay = null; return; } battle.keys.clear(); battle.stick = { x: 0, y: 0 };
-  if (k) { if (!net && !battle.sim.over && !battle.paused) { battle.paused = true; dungXoay = battle; hud(); } }
+  if (k) { if (!document.hidden && !battle.dangBu) dungDoc(); }      // xoay dọc vì đang sang ứng dụng khác thì không dừng
   else { if (dungXoay === battle && !net && !battle.sim.over && !$('#dialog').open) { battle.paused = false; hud(); } dungXoay = null; battle.resize(); }
 });
