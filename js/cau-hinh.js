@@ -101,6 +101,7 @@ export const GEM = {
   dau: [30, 40, 40],                             // thắng lần đầu mỗi màn, theo world (World 3 tạm lấy bằng World 2)
   baSao: [20, 25, 25],                           // lần đầu đủ 3 sao mỗi màn
   trum: [100, 150, 150],                         // thưởng thêm lần đầu hạ trùm cuối (màn 10)
+  vang: { dau: 200, thang: 50 },                 // vàng tài khoản để mua đồ avatar: thắng lần đầu mỗi màn, và mỗi trận thắng lại (gồm cả vô tận từ 10 đợt)
   cay: [10, 14, 14], cayMoiNgay: 5,              // mỗi trận thắng lại, và số trận cày có ngọc mỗi ngày (tính chung mọi world, gồm cả vô tận từ 10 đợt)
 };
 export const SAO = [18, 10];                     // còn từ 18 mạng là 3 sao, từ 10 mạng là 2 sao, còn lại 1 sao

@@ -488,13 +488,13 @@ function over(win) {
     else if (win || inf && done >= 10) { if (save.ngay.cay < GEM.cayMoiNgay) { save.ngay.cay++; G.push([GEM.cay[w], `cày lại, còn ${GEM.cayMoiNgay - save.ngay.cay} lượt hôm nay`]); } else G.push([0, 'hết lượt cày có ngọc hôm nay']); }
     if (got === 3 && old < 3) G.push([GEM.baSao[w], 'đủ 3 sao']); if (win) viec('thang'); viec('diet', s.kills || 0);
   }
-  const g = G.reduce((a, q) => a + q[0], 0), c1 = cap(save.xp += xp).c;
+  const vg = paid ? 0 : win && !old ? GEM.vang.dau : win || inf && done >= 10 ? GEM.vang.thang : 0; save.vang += vg; const g = G.reduce((a, q) => a + q[0], 0), c1 = cap(save.xp += xp).c;
   save.gems += g; if (inf) save.inf[w] = Math.max(save.inf[w], done); else if (got > old) save.cleared[`${w}-${n}`] = got; store(); sfx(win || rec ? 'win' : 'lose'); hud();
   const next = win && n < STAGE_COUNT - 1 ? [w, n + 1] : win && w < WORLDS.length - 1 ? [w + 1, 0] : null, opened = win && !old && n === 4 && w < WORLDS.length - 1;
   const top = s.units.filter(u => u.o === s.me).sort((a, b) => b.dealt - a.dealt)[0];
   $('#dialog').innerHTML = `<div class="result end"><h2>${inf ? `Trụ được ${done} đợt` : win ? 'Chiến thắng!' : 'Thất thủ'}</h2>${win ? `<div class="big">${'★'.repeat(got)}<s>${'★'.repeat(3 - got)}</s></div>` : ''}
     <p>${inf ? (rec ? 'Kỷ lục mới!' : `Kỷ lục của bạn là ${save.inf[w]} đợt.`) : win ? `${stage.title}: ${stage.core} an toàn, còn ${s.lives} mạng.${got < 3 ? ' Giữ từ 18 mạng để đủ 3 sao.' : ''}` : `Trụ qua ${done}/${stage.waves} đợt. Triệu hồi thêm rồi thử lại nhé.`}${opened ? `<br><b>Đã mở thế giới ${WORLDS[w + 1].name}!</b>` : ''}</p>
-    ${top?.dealt ? `<div class="mvp"><img src="${art(top.id)}" alt=""><p>Xuất sắc nhất<br><b>${top.d.name}</b><br>${short(top.dealt)} sát thương</p></div>` : ''}<p class="gain">${g ? `+${g} ngọc` : 'Không có ngọc'}, +${xp} kinh nghiệm</p>${G.length ? `<p>${G.map(q => q[0] ? `${q[0]} ${q[1]}` : q[1]).join(', ')}</p>` : ''}${c1 > c0 ? `<p><b>Lên cấp ${c1}!</b></p>` : ''}
+    ${top?.dealt ? `<div class="mvp"><img src="${art(top.id)}" alt=""><p>Xuất sắc nhất<br><b>${top.d.name}</b><br>${short(top.dealt)} sát thương</p></div>` : ''}<p class="gain">${g ? `+${g} ngọc` : 'Không có ngọc'}${vg ? `, +${vg} vàng` : ''}, +${xp} kinh nghiệm</p>${G.length ? `<p>${G.map(q => q[0] ? `${q[0]} ${q[1]}` : q[1]).join(', ')}</p>` : ''}${c1 > c0 ? `<p><b>Lên cấp ${c1}!</b></p>` : ''}
     ${wait ? '<p>Chờ chủ phòng: chơi lại, sang màn tiếp theo hoặc về phòng.</p>' : ''}<div class="row">${wait ? '<button class="ghost" data-leave>Rời phòng</button></div></div>' : `${next ? `<button class="cta hot" data-next="${next}">Màn tiếp theo<small>${next[0] + 1}-${next[1] + 1}</small></button>` : ''}<button class="cta" data-again>Chơi lại</button><button class="ghost" data-home>${net ? 'Về phòng' : 'Về sảnh'}</button></div></div>`}`; setTimeout(() => battle && !$('#dialog').open && $('#dialog').showModal(), 700);
 }
 function quit(next) { battle?.destroy(); battle = null; $('#panel').hidden = true; $('#dialog').close(); $('#hand').dataset.t = ''; if (next) return next(); if (net?.host) net.lobby(); tab = net ? 'room' : 'battle'; lobby(); }

@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 import { dungAvatar, boAvatar, dangDung, chuan, ngauNhien } from './avatar.js';
 import { dungVuon } from './avatar-vuon.js';
-import { NGAN, DO, DA, giaMon } from './avatar-do.js';
+import { NGAN, DO, DA } from './avatar-do.js';
+import { hangLuc, demNguoc } from './avatar-gia.js';
+import { gioMay } from './tin.js';
 import { boDo, luuDo, coMon, themMon } from './avatar-kho.js';
 const GOC = Math.tan(10 * Math.PI / 180); let vi = { co: () => 0, tru: () => false }, thu = {}, ngan = 'mat', S = null, C = null, hop = null, lanDau = false; const giam = matchMedia('(prefers-reduced-motion:reduce)');
 const den = s => { s.add(new THREE.HemisphereLight('#fff', '#cdbfd2', 2.2)); const a = new THREE.DirectionalLight('#fff3e4', 1.9), b = new THREE.DirectionalLight('#ffe6f0', 1.1); a.position.set(4, 7, 8); b.position.set(-6, 4, -6); s.add(a, b); };
@@ -25,10 +27,16 @@ export const matAvatar = o => anh(chuan(o), [2.78, 1.62, -.32], 'hoso');      //
 // ví vàng do js/main.js đưa vào; thu: món đang mặc thử, chưa mua thì không lưu
 export const datVi = v => { vi = v; };
 const mac = () => ({ ...boDo(), ...thu }), so = v => v.toLocaleString('vi-VN');
-const muaDo = () => { const L = Object.entries(thu).map(([n, [ma]]) => [n, DO[n].find(q => q.ma === ma)]); return L.length ? `<div class="muado">${L.map(([n, q]) => { const g = giaMon(n, q), thieu = g - vi.co(); return `<div><span><b>${q.ten}</b><small>${thieu > 0 ? `Đang thử, còn thiếu ${so(thieu)} vàng` : 'Đang thử'}</small></span><button class="ghost" data-bothu="${n}">Bỏ</button><button class="cta" data-muado="${n}" ${thieu > 0 ? 'disabled' : ''}>Mua ${so(g)} vàng</button></div>`; }).join('')}</div>` : ''; };
+const con = t => t - gioMay() / 1000, dem = (t, chu) => `<span class="dem" data-den="${t}">${chu} <i>${demNguoc(con(t))}</i></span>`, gia = h => `${h.cu ? `<s>${so(h.cu)}</s> ` : ''}${so(h.gia)} vàng`;
+// món còn hiện trong tủ: có sẵn, đã mua, hoặc đang bán
+const conBan = (n, q) => coMon(n, q) || !hangLuc(n, q.ma)?.het;
+const muaDo = () => { const L = Object.entries(thu).map(([n, [ma]]) => [n, DO[n].find(q => q.ma === ma)]); return L.length ? `<div class="muado">${L.map(([n, q]) => { const h = hangLuc(n, q.ma), thieu = h.gia - vi.co(); return `<div><span><b>${q.ten}</b><small>${h.het ? 'Đã hết hạn bán' : thieu > 0 ? `Đang thử, còn thiếu ${so(thieu)} vàng` : 'Đang thử'}</small></span><button class="ghost" data-bothu="${n}">Bỏ</button><button class="cta" data-muado="${n}" ${h.het || thieu > 0 ? 'disabled' : ''}>Mua ${gia(h)}</button></div>`; }).join('')}</div>` : ''; };
+// mỗi giây cập nhật đồng hồ, có món vừa hết giảm hoặc hết bán thì vẽ lại
+setInterval(() => { if (!hop?.isConnected || document.hidden) return; let het = false; hop.querySelectorAll('[data-den]').forEach(e => { const c = con(+e.dataset.den); if (c <= 0) het = true; else e.querySelector('i').textContent = demNguoc(c); }); if (het) lamMoi(1); }, 1000);
+const the2 = q => { if (coMon(ngan, q)) return ''; const h = hangLuc(ngan, q.ma); return `${h.giam || h.den ? `<span class="tags">${h.giam ? `<u class="giam">-${h.giam}%</u>` : ''}${h.den ? '<u class="han">Giới hạn</u>' : ''}</span>` : ''}<em>${gia(h)}</em>${h.hetGiam && (!h.den || h.hetGiam < h.den) ? dem(h.hetGiam, 'Giảm còn') : ''}${h.den ? dem(h.den, 'Bán còn') : ''}`; };
 const luoi = () => {
-  const o = mac(), N = NGAN[ngan], c = o[ngan]?.[1] ?? 0, the = q => `<button data-mac="${q.ma}" aria-pressed="${o[ngan]?.[0] === q.ma}">${anh({ ...o, ...(ngan === 'do' || ngan === 'phukien' ? { toc: ['gocnam', o.toc[1]], phukien: null } : { phukien: null }), [ngan]: [q.ma, o[ngan]?.[0] === q.ma ? c : q.m ?? c] }, q.khung || N.khung, ngan)}<b>${q.ten}</b>${coMon(ngan, q) ? '' : `<em>${so(giaMon(ngan, q))} vàng</em>`}</button>`;
-  const L = DO[ngan], chung = L.map(the).join('');
+  const o = mac(), N = NGAN[ngan], c = o[ngan]?.[1] ?? 0, the = q => `<button data-mac="${q.ma}" aria-pressed="${o[ngan]?.[0] === q.ma}">${anh({ ...o, ...(ngan === 'do' || ngan === 'phukien' ? { toc: ['gocnam', o.toc[1]], phukien: null } : { phukien: null }), [ngan]: [q.ma, o[ngan]?.[0] === q.ma ? c : q.m ?? c] }, q.khung || N.khung, ngan)}<b>${q.ten}</b>${the2(q)}</button>`;
+  const L = DO[ngan], chung = L.filter(q => conBan(ngan, q)).map(the).join('');
   const than = `<div class="luoido">${N.trong ? `<button data-mac="" aria-pressed="${!o[ngan]}"><span class="trongdo"></span><b>Không đeo</b></button>` : ''}${chung}</div>`;
   return `${ngan === 'mat' ? oMau('da', DA, o.da, 'Màu da') : ''}${N.mau ? oMau(ngan, N.mau, o[ngan] ? c : -1, N.chuMau) : ''}${than}`;
 };
@@ -46,7 +54,7 @@ export function bamTu(D) {
   if ('mac' in D) { const q = DO[ngan].find(q => q.ma === D.mac), m = q && [q.ma, q.m ?? (thu[ngan] || o[ngan])?.[1] ?? 0]; if (q && !coMon(ngan, q)) thu[ngan] = m; else { delete thu[ngan]; o[ngan] = m || null; luuDo(o); } lamMoi(1); if (S) S.nhun = 1; return true; }
   if (D.to) { const i = +D.i; if (D.to === 'da') o.da = i; else { o[D.to] = [o[D.to]?.[0] || DO[D.to][0].ma, i]; if (thu[D.to]) thu[D.to][1] = i; } luuDo(o); lamMoi(1); return true; }
   if (D.bothu) { delete thu[D.bothu]; lamMoi(1); return true; }
-  if (D.muado) { const n = D.muado, q = thu[n] && DO[n].find(q => q.ma === thu[n][0]); if (!q || coMon(n, q)) return true; if (!vi.tru(giaMon(n, q), q.ten)) { lamMoi(1); return true; } o[n] = thu[n]; delete thu[n]; themMon(n, q.ma, o); lamMoi(1); if (S) S.nhun = 1; return true; }
+  if (D.muado) { const n = D.muado, q = thu[n] && DO[n].find(q => q.ma === thu[n][0]); if (!q || coMon(n, q)) return true; const h = hangLuc(n, q.ma); if (h.het || !vi.tru(h.gia, q.ten)) { lamMoi(1); return true; } o[n] = thu[n]; delete thu[n]; themMon(n, q.ma, o); lamMoi(1); if (S) S.nhun = 1; return true; }
   if (D.xoay) { if (S) { if (D.xoay === 'lung') { const lung = Math.cos(S.dich) < 0, v = Math.round(S.dich / (2 * Math.PI)) * 2 * Math.PI; S.dich = lung ? v - .3 : v + Math.PI - .3; } else S.dich += D.xoay * Math.PI / 4; S.da = 0; S.can = 1; daXoay(); } return true; }
   if ('ngaunhien' in D) { thu = {}; luuDo(ngauNhien(coMon)); lamMoi(1); if (S) S.nhun = 1; return true; } if ('xongava' in D) { luuDo(o); return 'xong'; } return false;
 }

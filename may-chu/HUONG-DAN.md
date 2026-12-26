@@ -31,6 +31,8 @@ Mức trần quà nằm ở ba dòng `TRAN_MOT`, `TRAN_TAT`, `LAN_TAT` trong `su
 
 `Code.gs` là mã của máy chủ Google Sheet cũ.
 
+Thẻ Tủ đồ trong Chỉnh game: sửa giá, phần trăm giảm, giờ hết giảm, giờ hết bán của từng món avatar. Thẻ Triệu hồi, ngọc, vàng: vàng tài khoản mỗi trận thắng.
+
 Mục Chỉnh game: chỉ vai trò `chu` áp dụng được. Mỗi lần áp dụng là một bản mới trong `rieng.cau_hinh`, game lấy bản số lớn nhất. Máy chủ sập thì game dùng bản nhớ trên máy hoặc số trong code.
 
 Mục Thông báo: chu và van_hanh đăng tin được, chỉ chu bật bảo trì. Lỡ kẹt bảo trì mà không vào được trang quản trị thì chạy trong SQL Editor: `delete from rieng.bao_tri;`

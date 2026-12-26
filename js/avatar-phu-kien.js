@@ -2,7 +2,7 @@
 import { toi, sang } from './avatar-nan.js';
 const tron = (a, b, k) => a + (b - a) * k;
 export const PHU_KIEN = [
-  { ma: 'canh', ten: 'Đôi cánh lông vũ', khung: [1.75, 4, Math.PI - .35], ve(f) { const C = ['#cfd5f3', '#dde2f8', '#eaedfc', '#f8f9ff'];
+  { ma: 'canh', khung: [1.75, 4, Math.PI - .35], ve(f) { const C = ['#cfd5f3', '#dde2f8', '#eaedfc', '#f8f9ff'];
     // khung xương cánh: gốc lưng, vòng lên khuỷu, tới đỉnh. Mọi tọa độ tính từ gốc cánh, k là bên trái hay phải
     const X = [[0, 0], [.14, .08], [.27, .2], [.31, .44], [.33, .68], [.44, .88]], O = [0, 0, 6], tren = u => { const s = Math.min(X.length - 1.001, u * (X.length - 1)), i = Math.floor(s), g = s - i; return [tron(X[i][0], X[i + 1][0], g), tron(X[i][1], X[i + 1][1], g)]; };
     // đầu mút lông dài nhất, từ sát lưng ra đỉnh cánh
@@ -11,7 +11,7 @@ export const PHU_KIEN = [
       for (const m of t ? [1, -1] : [0]) f.lon(j, [[k * x, y, -.02 + m * z], [k * (tron(x, ex, .35) + cong * .6), tron(y, ey, .3) + cong * .5, -.05 * xa + m * z], [k * (tron(x, ex, .72) + cong), tron(y, ey, .68) + cong * .3, -.12 * xa + m * z], [k * ex, ey, -.2 * xa + m * z * .5]], w * (t ? 1 : .9 + g * .2), i % 2 ? C[t] : toi(C[t], .97), { day: .16, tam: O, bong: [], dam: .9, dau: .5, nhon: .5, doan: 11 }); }
       f.lon(j, X.map(([x, y], i) => [k * x, y + .02, -.03 - i * .006]), .15, C[3], { day: .75, tam: O, bong: [], dam: .92, dau: .9, nhon: .9, tron: 1, doan: 16 }); f.cau(j, C[3], [k * .02, 0, -.02], .1, .8); f.cau(j, C[3], [k * .45, .89, -.06], .075, .8); }); } },
   // trượng riêng của game: trục y chạy dọc thân trượng, gốc ở tay trên, đầu trượng phía +y. cam: chỗ hai bàn tay nắm, tính theo thân người
-  { ma: 'truong', ten: 'Trượng Hoa Đào', cam: { la: [-.44, 1.9, .56], ra: [.44, 1.3, .55] }, ve(f) { const j = 'truong', G = '#efe3d2', V = '#d9ab55', V2 = '#f3d48b', N = '#8a5a55', X = '#7fd0c3', H = ['#fff4f6', '#ffd0dd', '#f79dba'], PI = Math.PI;
+  { ma: 'truong', cam: { la: [-.44, 1.9, .56], ra: [.44, 1.3, .55] }, ve(f) { const j = 'truong', G = '#efe3d2', V = '#d9ab55', V2 = '#f3d48b', N = '#8a5a55', X = '#7fd0c3', H = ['#fff4f6', '#ffd0dd', '#f79dba'], PI = Math.PI;
     const vong = (y, L) => f.tien(j, L.map(([a, r, c]) => [y + a, r, r, c]), { n: 2, seg: 18 });
     vong(0, [[-1.8, .034, G], [-1.2, .042, G], [0, .044, G], [.62, .038, G]]); for (let i = 0; i < 2; i++) { const D = []; for (let q = 0; q <= 26; q++) { const a = q / 26 * PI * 5 + i * PI; D.push([Math.cos(a) * .047, .2 + q / 26 * .44, Math.sin(a) * .047]); } f.lon(j, D, .02, i ? V : '#a9cf9a', { day: .8, tron: 1, dau: .8, nhon: .9, doan: 44, tam: [0, .4, 0], bong: [], dam: .85 }); }
     for (const [y, s] of [[.6, 1], [-1.82, .92]]) vong(y, [[-.07, .044 * s, V], [-.045, .075 * s, V2], [-.02, .05 * s, V], [.02, .05 * s, V], [.045, .082 * s, V2], [.075, .042 * s, V]]);
