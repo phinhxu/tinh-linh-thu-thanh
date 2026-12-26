@@ -59,7 +59,7 @@ function unit() {
 }
 function hieu() {
   const doi2 = (u, a, b, don) => `<td><span class="cap">${o(`u.${u.id}.${a}`)}<i>${don}</i>${o(`u.${u.id}.${b}`)}<i>giây</i></span></td>`;
-  return `<p class="nho cach">Hiệu ứng của đòn đánh thường. Ô đầu để 0 là không có hiệu ứng đó, gõ số vào là gắn thêm cho nhân vật.</p>
+  return `<p class="nho cach">Hiệu ứng của đòn đánh thường. Ô đầu ghi 0 là bỏ hiệu ứng đó, ô giây không cần sửa. Gõ số vào ô đầu là gắn thêm cho nhân vật.</p>
     <div class="bang cuon"><table class="thieu"><thead><tr><th>Nhân vật</th><th>Chảy máu, đốt (mỗi giây)</th><th>Làm chậm</th><th>Choáng (tỉ lệ)</th><th>Chí mạng</th><th>Nổ lan (bán kính, sát thương)</th></tr></thead><tbody>${xep().filter(u => u.dmg).map(u => `<tr>${oTen(u)}${doi2(u, 'dot', 'dotT', 'trong')}${doi2(u, 'slow', 'slowT', '%, trong')}${doi2(u, 'stun', 'stunT', '%, trong')}<td><span class="cap">${o(`u.${u.id}.crit`)}<i>%</i></span></td><td>${u.kind === 'splash' ? `<span class="cap">${o(`u.${u.id}.r`)}<i>ô</i>${o(`u.${u.id}.lan`)}<i>%</i></span>` : ''}</td></tr>`).join('')}</tbody></table></div>
     <p class="nho">Chảy máu là số ở cấp 1, mạnh lên theo cấp và sao. Chí mạng gây gấp đôi sát thương. Trùm chỉ bị chậm tối đa 40%, khó bị choáng hơn quái thường, và choáng xong thì miễn choáng 8 giây. Quái vừa hết choáng thì 1,5 giây sau mới choáng lại được. Đổi bán kính nổ thì vùng trúng đòn đổi theo, còn hình nổ giữ nguyên cỡ. Hiệu ứng riêng của tuyệt chiêu chưa sửa được ở đây.</p>`;
 }
@@ -102,6 +102,8 @@ export function dan(e) {
 }
 export function sua(e) {      // đang gõ trong một ô số
   const k = e.target.dataset.k; if (!k) return false; const v = laK(k) ? e.target.value / he(k) : tron(e.target.value / he(k)), hop = e.target.closest('.os'), dung = e.target.value !== '' && hopLe(k, v), g = gioiHan(k); hop.classList.toggle('hong', !dung);
+  // ô giây của một hiệu ứng đang tắt (ô đầu bằng 0) thì ghi gì cũng được, coi như số gốc
+  const cap = k.match(/^(u\.\d+\.(?:dot|slow|stun))(T?)$/); if (cap) { const oT = document.querySelector(`[data-k="${cap[1]}T"]`), tat = cap[2] ? !gt(nhap, cap[1]) : dung && !v; if (cap[2] && !dung && tat) { delete nhap[k]; hop.classList.remove('hong', 'moi'); giu(); veThanh(); return true; } if (!cap[2] && oT && dung) { const h = oT.closest('.os'); if (tat) { delete nhap[`${cap[1]}T`]; h.classList.remove('hong', 'moi'); oT.value = hien(`${cap[1]}T`, goc(`${cap[1]}T`)); } else if (+oT.value === 0) { oT.value = hien(`${cap[1]}T`, gt(nhap, `${cap[1]}T`)); h.classList.remove('hong'); } } }
   if (!dung) { hop.querySelector('small').textContent = `từ ${chu(k, g[0])} tới ${chu(k, g[1])}${g[2] ? ', số tròn' : ''}`; return true; } if (Math.abs(v - goc(k)) < 1e-9) delete nhap[k]; else nhap[k] = v; hop.classList.toggle('k0', !v); hop.classList.toggle('moi', Math.abs(v - gt(dang, k)) > 1e-9); hop.querySelector('small').textContent = `đang là ${chu(k, gt(dang, k))}`;
   if (k.startsWith('t.tiLe')) { const p = document.querySelector('#tongtl'); p.textContent = chuTL(); p.className = Math.abs(tongTL() - 1) > 1e-6 ? 'loi' : 'nho'; } giu(); veThanh(); return true;
 }
