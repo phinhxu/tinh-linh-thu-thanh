@@ -57,6 +57,7 @@ import { ult9 } from './luc-si.js';
 import { makeMonster, walk } from './monsters.js';
 import { quaiRung, diRung, laQuaiRung, GIO } from './quai-rung.js';
 import './quai-bien.js';
+import './quai-banh.js';
 import { QuaiRung } from './vfx-rung.js';
 import { WORLDS } from './worlds.js';
 

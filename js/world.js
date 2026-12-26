@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { HALF_W, HALF_H, PATH_W, random } from './sim.js';
 import { buildForest } from './forest.js';
 import { buildSea, congVaNgoc } from './bien.js';
+import { buildBanh, congVaBanh } from './banh.js';
 import { Fig, MAT, GLOW } from './models.js';
 import { makeMonster } from './monsters.js';
 
@@ -52,7 +53,7 @@ const BIG = {
 const geoOf = make => { const f = new Fig(); make(f); return f.build(); };
 
 export function buildWorld(scene, sim) {
-  const st = sim.stage, th = st.theme, rnd = random(31 + st.seed), solids = [], anim = [], dummy = new THREE.Object3D(); flat = th === 'bakery'; level = true; const big = BIG[th] || [], cliff = th !== 'bakery'; blocks = []; WALK_W = cliff ? HALF_W + 27 : HALF_W + 28; WALK_H = cliff ? HALF_H + 27 : HALF_H + 26;
+  const st = sim.stage, th = st.theme, rnd = random(31 + st.seed), solids = [], anim = [], dummy = new THREE.Object3D(); flat = false; level = true; const big = [], cliff = true; blocks = []; WALK_W = cliff ? HALF_W + 27 : HALF_W + 28; WALK_H = cliff ? HALF_H + 27 : HALF_H + 26;
   const box = (c, x, y, z, a, b, d, parent = scene) => { const m = new THREE.Mesh(BOX, lam(c)); m.position.set(x, y, z); m.scale.set(a, b, d); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const inst = (geo, mat, list, shadow = true) => {
     if (!list.length) return; const m = new THREE.InstancedMesh(geo, mat, list.length);
@@ -72,7 +73,7 @@ export function buildWorld(scene, sim) {
   }
 
   // mặt đất
-  if (cliff) blocks = (th === 'ocean' ? buildSea : buildForest)(scene, sim, { solids, clouds, anim });
+  if (cliff) blocks = ({ ocean: buildSea, bakery: buildBanh }[th] || buildForest)(scene, sim, { solids, clouds, anim });
   else if (flat) {                         // sàn gạch ca rô và bốn bức tường của tiệm bánh
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#fff4e4'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#fbd9d4'; x.fillRect(0, 0, 32, 32); x.fillRect(32, 32, 32, 32);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(17, 14); t.anisotropy = 8; const g = new THREE.Mesh(new THREE.PlaneGeometry(172, 140).rotateX(-PI / 2), new THREE.MeshLambertMaterial({ map: t })); g.receiveShadow = true; scene.add(g);
@@ -96,7 +97,7 @@ export function buildWorld(scene, sim) {
   if (!cliff) for (const [w, y, color] of [[PATH_W + .9, .03, st.edge], [PATH_W, .08, st.path]]) for (const s of [...sim.path.segs, ...(sim.path2?.segs || [])]) box(color, s.ax + s.dx * s.l / 2, y, s.az + s.dz * s.l / 2, Math.abs(s.dx) * s.l + w, .08, Math.abs(s.dz) * s.l + w).castShadow = false;
   const nhap = st.pts2 ? st.pts2.findIndex(q => st.pts.some(k => k[0] === q[0] && k[1] === q[1])) : 0, dRieng = st.pts2 ? sim.path2.segs.slice(0, nhap).reduce((a, q) => a + q.l, 0) : 0;   // đường B chỉ vẽ mũi tên ở đoạn đi riêng
   for (const [D, het] of [[sim.path, sim.path.len - 4], [sim.path2, dRieng]]) if (D) for (let d = 5; d < het; d += 9) { const p = D.at(d); for (const k of [-1, 1]) arrows.push({ x: p.x - p.dz * k * .42, y: cliff ? .04 : .13, z: p.z + p.dx * k * .42, ry: Math.atan2(-p.dz, p.dx) + k * .75, a: 1.3, b: .03, c: .3 }); }
-  inst(BOX, lam(th === 'ocean' ? '#5fb0a8' : cliff ? '#ecd6a2' : st.edge), arrows, false);
+  inst(BOX, lam({ ocean: '#5fb0a8', bakery: '#ffe2c4' }[th] || '#ecd6a2'), arrows, false);
 
   // cây, đá và đồ vật nhỏ theo chủ đề
   const kinds = (PROPS[th] || []).map(k => ({ ...k, list: [], owner: [] })), pickKind = rock => { const l = kinds.filter(k => !!k.rock === rock); let n = rnd() * l.reduce((a, k) => a + k.w, 0); return l.find(k => (n -= k.w) <= 0) || l[0]; };
@@ -119,13 +120,13 @@ export function buildWorld(scene, sim) {
   if (!cliff) for (const [x, z, s, ry, r, hi, make] of big) { const g = new THREE.Group(); for (const p of geoOf(make)) { const m = new THREE.Mesh(p.g, p.glow ? GLOW : MAT); m.castShadow = m.receiveShadow = true; g.add(m); } g.position.set(x, height(x, z) - .3, z); g.scale.setScalar(s); g.rotation.y = ry; scene.add(g); if (r) solids.push({ x, z, r: r * s, lo: 0, hi: height(x, z) + hi * s }); else for (let i = -2; i <= 2; i++) solids.push({ x: x + i * 11, z, r: 6.5, lo: 0, hi: 12 }); }
 
   // hạt bay quanh người chơi: lá rơi, bong bóng nước, bột đường
-  const pc = { forest: ['#9ade64', '#ffd23e', '#ff9a5a'], ocean: ['#e8fbff', '#bff0ff', '#ffffff'], bakery: ['#ffffff', '#ffd0dd', '#fff3dc'] }[th], up = th === 'ocean' ? 1 : -1, N = 80, pm = new THREE.InstancedMesh(th === 'ocean' ? new THREE.IcosahedronGeometry(.5, 1) : BOX, new THREE.MeshBasicMaterial({ transparent: true, opacity: th === 'ocean' ? .5 : .9 }), N), P = [];
+  const pc = { forest: ['#9ade64', '#ffd23e', '#ff9a5a'], ocean: ['#e8fbff', '#bff0ff', '#ffffff'], bakery: ['#ffffff', '#ffc0d8', '#fff0b8'] }[th], up = th === 'ocean' ? 1 : -1, N = 80, pm = new THREE.InstancedMesh(th !== 'forest' ? new THREE.IcosahedronGeometry(.5, 1) : BOX, new THREE.MeshBasicMaterial({ transparent: true, opacity: th === 'ocean' ? .5 : .9 }), N), P = [];
   for (let i = 0; i < N; i++) { P.push([rnd() * 70, rnd() * 24, rnd() * 70, .6 + rnd(), .14 + rnd() * .26]); pm.setColorAt(i, c.set(pc[i % 3])); } pm.frustumCulled = false; scene.add(pm);
   anim.push((t, dt, f) => { P.forEach((p, i) => { p[1] = (p[1] + up * p[3] * (up > 0 ? 3 : 1.1) * dt + 24) % 24; const wrap = (v, o) => ((v - o) % 70 + 105) % 70 - 35 + o; dummy.position.set(wrap(p[0] + Math.sin(t * p[3] + i) * 1.2, f.x), p[1], wrap(p[2] + Math.cos(t * p[3] + i), f.z)); dummy.rotation.set(t * p[3], t + i, 0); dummy.scale.set(p[4], up > 0 ? p[4] : p[4] * .4, p[4]); dummy.updateMatrix(); pm.setMatrixAt(i, dummy.matrix); }); pm.instanceMatrix.needsUpdate = true; });
 
   // cổng quái và vật cần bảo vệ
   const s0 = sim.path.at(0), s1 = sim.path.at(1e9), dark = { forest: '#5b3d22', ocean: '#2f5a78', bakery: '#7a4030' }[th], glow = { forest: '#b04dff', ocean: '#2fe0ff', bakery: '#ff6f9a' }[th];
-  if (th === 'ocean') { congVaNgoc(scene, [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])], s1, anim); for (const p of [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])]) for (const k of [-3.2, 3.2]) solids.push({ x: p.x, z: p.z + k, r: 1.2 }); solids.push({ x: s1.x, z: s1.z, r: 4, lo: 0, hi: 7 }); } else {
+  if (th !== 'forest') { (th === 'ocean' ? congVaNgoc : congVaBanh)(scene, [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])], s1, anim); for (const p of [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])]) for (const k of [-3.2, 3.2]) solids.push({ x: p.x, z: p.z + k, r: 1.2 }); solids.push({ x: s1.x, z: s1.z, r: 4, lo: 0, hi: 7 }); } else {
   const congs = [s0, ...(sim.path2 ? [sim.path2.at(0)] : [])], gates = congs.map(s0 => {
   for (const k of [-3, 3]) box(dark, s0.x, 3.5, s0.z + k, 1.4, 7, 1.4); box(dark, s0.x, 7.4, s0.z, 1.8, 1.4, 8.6);
   const gate = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 6.8), new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: .7, side: 2 })); gate.position.set(s0.x, 3.4, s0.z); gate.rotation.y = PI / 2; scene.add(gate); solids.push({ x: s0.x, z: s0.z - 3, r: 1 }, { x: s0.x, z: s0.z + 3, r: 1 }); return gate; });
@@ -136,7 +137,7 @@ export function buildWorld(scene, sim) {
   anim.push((t, dt) => { if (th !== 'ocean') core.rotation.y += dt * .6; core.position.set(s1.x, Math.sin(t * 2) * .18 + .1, s1.z); for (const g of gates) g.material.opacity = .6 + Math.sin(t * 4) * .15; }); }
 
   // ánh sáng
-  const L = { forest: ['#ffffff', '#a8c88a', 2.3, '#fff4dc', 2.5], ocean: ['#dcf8ff', '#4f9ab0', 2.25, '#f0fbff', 2.25], bakery: ['#ffffff', '#ffd8c8', 2.1, '#fff0d8', 1.7] }[th];
+  const L = { forest: ['#ffffff', '#a8c88a', 2.3, '#fff4dc', 2.5], ocean: ['#dcf8ff', '#4f9ab0', 2.25, '#f0fbff', 2.25], bakery: ['#ffffff', '#e8b8c8', 2.15, '#fff2dc', 2.3] }[th];
   scene.add(new THREE.HemisphereLight(L[0], L[1], L[2])); const sun = new THREE.DirectionalLight(L[3], L[4]); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 10, far: 170 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .08; scene.add(sun, sun.target);
   const start = { x: Math.max(-HALF_W + 6, s1.x - 25), z: s1.z - 5 }; for (const o of solids) if (Math.hypot(o.x - start.x, o.z - start.z) < o.r + 1) start.x += 6;

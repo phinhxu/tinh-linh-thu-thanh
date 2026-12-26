@@ -37,9 +37,9 @@ const dung = (H, Q, w) => Object.fromEntries(Object.entries(H).map(([k, [art, na
 export const WORLDS = [
   { name: 'Rừng', full: 'Rừng Thì Thầm', core: "Tinh thể rừng", theme: 'forest', gems: 0, ground: '#86d95c', hill: '#5fbf45', path: '#f6dc9c', edge: '#e0a868', sky: '#d4f4ff', zenith: '#4fb4f5', fog: [170, 520], foes: dung(HINH_1, QUAI_1, 0) },
   { name: 'Thủy Cung', full: 'Thủy Cung Lãng Quên', core: "Viên ngọc trai", theme: 'ocean', gems: 40, ground: '#3aa893', hill: '#4a8fa8', path: '#d2e2dc', edge: '#8a6a44', sky: '#6fd2e2', zenith: '#1f6fb8', fog: [95, 330], foes: dung(HINH_2, QUAI_2, 1) },
-  { name: 'Tiệm bánh', full: 'Tiệm Làm Bánh', core: "Bánh kem dâu", theme: 'bakery', gems: 80, ground: '#fff0dc', hill: '#f6c8cf', path: '#7a4a30', edge: '#e8b070', sky: '#ffe6e0', zenith: '#ffc4cf', fog: [130, 330],
-    foes: { basic: foe('basic', 'cookie', 'Bánh Quy', '#c98a4a', 'Quái thường'), runner: foe('runner', 'baguette', 'Bánh Mì Chạy', '#e8b05a', 'Chạy rất nhanh'), tank: foe('tank', 'cake', 'Bánh Kem Tầng', '#ff9ab8', 'Trâu, đi chậm'), fly: foe('fly', 'donut', 'Donut Bay', '#ff7fb0', 'Bay'),
-      special: foe('special', 'cupcake', 'Cupcake Mẹ', '#8fe0d0', 'Chết thì tách thành 3 cupcake con', { split: 3 }), mini: foe('mini', 'cupcake', 'Cupcake Con', '#8fe0d0'), boss: foe('boss', 'gingerbread', 'Vua Bánh Gừng', '#a8622e', 'Trùm') } },
+  { name: 'Tiệm bánh', full: 'Tiệm Làm Bánh', core: "Bánh kem dâu", theme: 'bakery', gems: 80, ground: '#ffc4d6', hill: '#f6c8cf', path: '#8a4c2e', edge: '#e8b070', sky: '#ffe2ee', zenith: '#7cbcf8', fog: [150, 480],
+    foes: { basic: foe('basic', 'quy', 'Bánh Quy', '#c98a4a', 'Quái thường'), runner: foe('runner', 'banhmi', 'Bánh Mì Chạy', '#e8b05a', 'Chạy rất nhanh'), tank: foe('tank', 'kemtang', 'Bánh Kem Tầng', '#ff9ab8', 'Trâu, đi chậm'), fly: foe('fly', 'vong', 'Donut Bay', '#ff7fb0', 'Bay'),
+      special: foe('special', 'cupcake2', 'Cupcake Mẹ', '#8fe0d0', 'Chết thì tách thành 3 cupcake con', { split: 3 }), mini: foe('mini', 'cupcake2', 'Cupcake Con', '#8fe0d0'), boss: foe('boss', 'vuagung', 'Vua Bánh Gừng', '#a8622e', 'Trùm') } },
 ];
 
 // 10 kiểu đường đi, từ ngắn tới dài. Mỗi thế giới lật hoặc đảo chiều để không trùng nhau
@@ -119,10 +119,9 @@ export function makeStage(w, n) {
     return { ...W, M, w, n, inf, vang, nghi: NGHI, goc: 1, waves: inf ? Infinity : D.dot.length, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}: ${D.ten}`, kn: inf ? 0 : D.kn, pts, pts2: b ? [...b[0], ...pts.slice(b[1])] : null,
       list: k => inf ? voTan(W.foes, k) : at(k).L, thuong: k => inf ? 20 + 5 * Math.min(k, 20) : at(k).v, hpAt: k => inf ? heSoInf(k) : at(k).k, trumK: k => inf ? heSoInf(k) / heSoInf(12) : 1, bossHp: 1 };
   }
-  const waves = inf ? Infinity : WAVE_N[n], power = inf ? 9 : n + 1 + w * 2, hp = inf ? HP_INF[w] : HP[w][n], ease = 1 - (M - 1) * .34;   // đường dài hơn nên quái đi nhanh hơn, ít máu hơn một chút
-  const foes = Object.fromEntries(Object.entries(W.foes).map(([k, f]) => [k, { ...f, spd: f.spd * (1 + (M - 1) * .5) }]));
-  return { ...W, foes, M, w, n, inf, vang, nghi: NGHI, waves, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}`, kn: inf ? 0 : 700 + 30 * n, pts: variant(LAYOUT[inf ? 4 + w : n]).map(([x, z]) => [x * M, z * M]),
+  const waves = inf ? Infinity : WAVE_N[n], power = inf ? 9 : n + 1 + w * 2, hp = inf ? HP_INF[w] : HP[w][n];
+  return { ...W, M, w, n, inf, vang, nghi: NGHI, waves, seed: 11 + w * 97 + (inf ? 77 : n * 13), title: inf ? `${W.name}, Vô tận` : `${W.name} ${w + 1}-${n + 1}`, kn: inf ? 0 : 700 + 30 * n, pts: variant(LAYOUT[inf ? 4 + w : n]).map(([x, z]) => [x, z]),
     list: k => waveOf(k, power, k === waves, inf ? (k % 5 ? 0 : 1 + Math.floor(k / 20)) : k === waves && (n === 4 || n === 9) ? 1 : 0),
-    hpAt: k => NHAN_MAU[w] * ease * 30 * hp * (inf ? Math.pow(1.21, Math.min(k, 20) - 1) * Math.pow(1.13, Math.max(0, k - 20)) : Math.pow(1.22, k - 1)), bossHp: n === 9 ? 1.6 : n === 4 ? .8 : 1 };
+    hpAt: k => NHAN_MAU[w] * 30 * hp * (inf ? Math.pow(1.21, Math.min(k, 20) - 1) * Math.pow(1.13, Math.max(0, k - 20)) : Math.pow(1.22, k - 1)), bossHp: n === 9 ? 1.6 : n === 4 ? .8 : 1 };
 }
 export const starsFor = lives => lives >= SAO[0] ? 3 : lives >= SAO[1] ? 2 : 1;

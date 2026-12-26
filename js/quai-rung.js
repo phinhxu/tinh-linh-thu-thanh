@@ -147,7 +147,7 @@ export const laQuaiRung = art => art in QUAI;
 const kho2 = new Map();
 export function quaiRung(art, E = false) {
   const D = QUAI[art], k = art + (E ? 'E' : ''); if (!kho2.has(k)) { const K = new Nan(); D.ve(K, E); kho2.set(k, K.xong()); }
-  const root = new THREE.Group(), J = { root }, mt = D.rieng ? [mQ(false, ...({ gauchua: ['#9fffb0', .12], cuahoang: ['#ffe0a0', .16], bachtuoc: ['#8ad8ff', .22] }[art] || ['#c8f0ff', .5])), mQ(true, '#e0fbff', .8)] : M[E ? 1 : 0]; if (D.rieng) J.mat = mt; const dau = art === 'gauchua';
+  const root = new THREE.Group(), J = { root }, mt = D.rieng ? [mQ(false, ...({ gauchua: ['#9fffb0', .12], cuahoang: ['#ffe0a0', .16], bachtuoc: ['#8ad8ff', .22], vuagung: ['#ffd8b0', .14] }[art] || ['#c8f0ff', .5])), mQ(true, '#e0fbff', .8)] : M[E ? 1 : 0]; if (D.rieng) J.mat = mt; const dau = art === 'gauchua';
   for (const j in D.J) { const [x, y, z, cha] = D.J[j], g = J[j] = new THREE.Group(); g.position.set(x, y, z); g.userData.o = g.position.clone(); (cha ? J[cha] : root).add(g); } if (dau) J.head.scale.setScalar(1.22);
   for (const p of kho2.get(k)) { const m = new THREE.Mesh(p.g, mt[p.t ? 1 : 0]); m.castShadow = !p.t || art === 'slime'; if (p.t) m.renderOrder = 4; J[p.j].add(m); }
   return { root, J };
@@ -168,5 +168,5 @@ export const DI = {
     dv(J, 'body', a * .05, b * .06 - .06 * g - .1 * xg, .05 * xg); J.body.rotation.set(.1 * s + .05 * (ph - 1) - .32 * g - .22 * len + .5 * xg, a * .08, a * .05); J.body.scale.set(1 + .012 * th, 1 + .018 * th, 1 + .02 * th); J.head.rotation.set(-.08 + .04 * b - .5 * g + .1 * len - .28 * xg, -a * .08 + .28 * S(T * 26) * g * .22, -a * .04); J.ham.rotation.x = .1 + .04 * th + .72 * g + .3 * len; for (const [j, k] of [['ll', 1], ['rl', -1]]) { J[j].rotation.x = -a * k * .46; dv(J, j, 0, Math.max(0, C(t) * k) * .13 * s); }
     for (const [j, k] of [['la', 1], ['ra', -1]]) { J[j].rotation.x = mix(a * k * .42 - .1, -2.5, len) * (d >= .5 ? 1 - xg : 1) + (-.75) * xg - .35 * g; J[j].rotation.z = k * (-.1 - .75 * g - .2 * len); } J.tim.scale.setScalar(1 + .05 * S(T * (2 + ph)) + .12 * (ph - 1) + .3 * g); const nau = J.mat[0].userData.U.nau; nau.value += ((ph - 1) * .3 + .7 * g + .2 * xg - nau.value) * .1; },
 };
-const TO_LON = { gauchua: 1, cuahoang: 1, bachtuoc: 1 };
+const TO_LON = { gauchua: 1, cuahoang: 1, bachtuoc: 1, vuagung: 1 };
 export function diRung(J, art, t, still, T) { DI[art](J, t, still ? 0 : 1, T); const d = J.dn || 0; if (d > 0 && !TO_LON[art]) { J.root.scale.set(1 + .13 * d, 1 - .12 * d, 1 + .13 * d); } else if (art !== 'dom') J.root.scale.setScalar(1); }
