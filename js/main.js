@@ -1,6 +1,7 @@
 import { UNITS, byId, RARITY, TEAM, MAX_STAR, MAX_LEVEL, trung } from './data.js';
 import { Battle, art, ava, short } from './battle.js';
 import { WORLDS, STAGE_COUNT, makeStage, starsFor } from './worlds.js';
+import { batXoay, khoaNgang } from './xoay.js';
 import { ULT, KET_HOP, tamUlt } from './ult.js';
 import { sfx, setMuted } from './sound.js';
 import { GEM, TRIEU_HOI, TRUNG, DIEM_DANH, NHIEM_VU } from './cau-hinh.js';
@@ -254,7 +255,7 @@ addEventListener('storage', e => { if (ADMIN || e.key !== 'tinh-linh-thu-thanh-v
 /* ---------- Trận đấu ---------- */
 const paidOut = () => save.last.includes(matchId), nid = () => Math.random().toString(36).slice(2, 12), meCard = () => ({ name: save.name || 'Bạn', stars: save.owned });
 function start(w, n) {
-  if (!save.team.length) return toast('Hãy thêm nhân vật vào đội trước');
+  if (!save.team.length) return toast('Hãy thêm nhân vật vào đội trước'); khoaNgang();
   if (net && !net.host) return toast('Chủ phòng sẽ chọn màn');
   if (net) net.start(w, n, nid()); enter(w, n, net ? net.playing.id : nid()); if (net && battle) { for (const m of net.list) battle.sim.join(m.pid, m.stars); battle.sim.heads = net.online; net.announce(); }
 }
@@ -306,7 +307,7 @@ async function connect(code, back) {
 }
 function leave() { net?.close(); net = null; hooks.status(''); const q = new URLSearchParams(location.search); q.delete('phong'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); if (battle) { battle.destroy(); battle = null; } $('#dialog').close(); tab = 'home'; lobby(); }
 async function resume() {
-  const m = readMatch(); if (!m) return lobby(); if (!m.code) return enter(m.w, m.n, m.id, m.s), battle && (battle.paused = true, hud(), toast('Bấm Tiếp tục khi sẵn sàng'));
+  const m = readMatch(); if (!m) return lobby(); khoaNgang(); if (!m.code) return enter(m.w, m.n, m.id, m.s), battle && (battle.paused = true, hud(), toast('Bấm Tiếp tục khi sẵn sàng'));
   if (!await connect(m.code, true) || !net.host) return;                       // còn người giữ phòng: họ sẽ gửi trận mới nhất
   net.start(m.w, m.n, m.id); m.s.P[net.pid] ||= { money: makeStage(m.w, m.n).vang, stars: save.owned, ults: {} }; enter(m.w, m.n, m.id, m.s); if (battle) { battle.sim.heads = net.online; net.announce(); }
 }
@@ -388,14 +389,14 @@ document.addEventListener('click', e => {
   else if (D.chon) xemNV(+D.chon); else if (D.doi) { save.doi[save.doiSo] = [...save.team]; save.doiSo = +D.doi; save.team = [...save.doi[save.doiSo]]; store(); net?.refresh(meCard()); lobby(); toast(save.team.length ? `Đang dùng Đội ${save.doiSo + 1}` : `Đội ${save.doiSo + 1} đang trống, hãy thêm nhân vật`); } else if ('botdoi' in D) { save.team = []; store(); net?.refresh(meCard()); lobby(); } else if (D.team) { const id = +D.team, i = save.team.indexOf(id); if (i >= 0) save.team.splice(i, 1); else if (save.team.length >= TEAM) return toast(`Đội đã đủ ${TEAM}, hãy bỏ bớt một nhân vật`); else save.team.push(id); store(); net?.refresh(meCard()); lobby(); if ($('#dialog[open] .ct')) info(id); }
   else if ('create' in D) connect(); else if ('leave' in D) leave(); else if ('invite' in D) invite(); else if ('resume' in D) resume(); else if ('forget' in D) { dropMatch(); lobby(); }
   else if (D.cua) { kieuCua = D.cua; cua(); } else if ('dangxuat' in D) { b.disabled = true; b.textContent = 'Đang sao lưu...'; TK.ra().then(r => { if (!r) { b.disabled = false; b.textContent = 'Đăng xuất'; return toast('Chưa sao lưu được, hãy kiểm tra mạng rồi thử lại'); } $('#dialog').close(); save = fresh(); ghiMay(save); dropMatch(); tab = 'home'; kieuCua = 'vao'; lobby(); cua(); }); } else if (b.id === 'backup') backup(); else if ('copybk' in D) navigator.clipboard.writeText($('#bk').value).then(() => toast('Đã chép mã'), () => $('#bk').select()); else if ('loadbk' in D) restore($('#bkin').value);
-  else if ('later' in D) { keep(); battle.destroy(); battle = null; $('#dialog').close(); tab = 'battle'; lobby(); } else if ('giveup' in D) { dropMatch(); quit(); }
+  else if ('giveup' in D) { dropMatch(); quit(); }
   else if (b.id === 'mute') { save.muted = !save.muted; setMuted(save.muted); store(); b.textContent = save.muted ? 'Bật tiếng' : 'Tắt tiếng'; }
   else if (battle) {
     const s = battle.sim, u = battle.selected;
     if (D.ult) castUlt(+D.ult); else if (D.place) battle.setPlacing(battle.placing === +D.place ? null : +D.place); else if ('up' in D) ask('up', u.uid); else if ('sell' in D) ask('sell', u.uid); else if (D.autoult) { save.auto[D.autoult] = !save.auto[D.autoult]; store(); panel(); } else if ('unselect' in D) battle.select(null);
     else if ('target' in D) { const k = Object.keys(TARGET); const t = k[(k.indexOf(u.target) + 1) % k.length]; ask('aim', u.uid, t); u.target = t; panel(); }
     else if (b.id === 'go') ask('wave'); else if (b.id === 'speed') speed(); else if (b.id === 'pause') pause(); else if (b.id === 'view') battle.toggleView(); else if (b.id === 'jump') battle.jump(); else if (b.id === 'auto') { if (net && !net.host) return toast('Chủ phòng bật tự gọi đợt'); auto = !auto; hud(); }
-    else if (b.id === 'quit') { if (!net) battle.paused = true; hud(); $('#dialog').innerHTML = net ? `<div class="result"><h2>Rời phòng?</h2><p>Các bạn còn lại vẫn chơi tiếp. Bạn vào lại bằng mã ${net.code}, vàng và nhân vật vẫn còn.</p><div class="row"><button class="cta" data-close>Ở lại</button><button class="ghost" data-leave>Rời phòng</button></div></div>` : `<div class="result"><h2>Rời trận?</h2><p>Lưu lại để lần sau chơi tiếp đúng chỗ này, hoặc bỏ hẳn trận.</p><div class="row"><button class="cta" data-close>Chơi tiếp</button><button class="cta hot" data-later>Lưu và về sảnh</button><button class="ghost" data-giveup>Bỏ trận</button></div></div>`; $('#dialog').showModal(); }
+    else if (b.id === 'quit') { if (!net) battle.paused = true; hud(); $('#dialog').innerHTML = net ? `<div class="result"><h2>Rời phòng?</h2><p>Các bạn còn lại vẫn chơi tiếp. Bạn vào lại bằng mã ${net.code}, vàng và nhân vật vẫn còn.</p><div class="row"><button class="cta" data-close>Ở lại</button><button class="ghost" data-leave>Rời phòng</button></div></div>` : `<div class="result"><h2>Rời trận?</h2><p>Bỏ trận thì trận này không được lưu lại.</p><div class="row"><button class="cta" data-close>Chơi tiếp</button><button class="ghost" data-giveup>Bỏ trận</button></div></div>`; $('#dialog').showModal(); }
   }
 });
 $('#dialog').addEventListener('close', () => {
@@ -418,3 +419,10 @@ if (TK.bat && !ADMIN) {
   dangTai = !!TK.dangVao(); cua(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); });
 }
 if (loiNhan) toast(loiNhan);
+/* ---------- Điện thoại chơi ngang: cầm dọc thì tự tạm dừng trận chơi một mình, xoay ngang lại thì chạy tiếp, trừ khi người chơi đã tự tạm dừng từ trước ---------- */
+let dungXoay = null;
+batXoay(k => {
+  if (!battle) { dungXoay = null; return; } battle.keys.clear(); battle.stick = { x: 0, y: 0 };
+  if (k) { if (!net && !battle.sim.over && !battle.paused) { battle.paused = true; dungXoay = battle; hud(); } }
+  else { if (dungXoay === battle && !net && !battle.sim.over && !$('#dialog').open) { battle.paused = false; hud(); } dungXoay = null; battle.resize(); }
+});
