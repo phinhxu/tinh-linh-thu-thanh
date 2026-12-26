@@ -20,14 +20,14 @@ function gapTay(g, j, h) {
 // thân người trần (màu da) dùng chung cho mọi avatar, đồ và tóc nặn phủ lên trên
 export function dungAvatar(o) {
   o = chuan(o); const f = new Nan(), da = DA[o.da], mau = n => NGAN[n].mau?.[o[n][1]], hw = .385, hd = .37, n = 4.2;
-  f.bo('head', .03, .81, () => [hw, hd], da, .15, { n }); f.bo('body', 2.24, 2.44, () => [.16, .15], da, .02, { n: 2.4 }); f.boc('body', 1.26, 2.33, 0, da, { r: .07 }); for (const k of [-1, 1]) f.hop('head', da, [k * .4, .37, -.02], [.1, .19, .13], [0, 0, k * .12], .045, 2.6); f.hai((k, a, l) => { f.boc(a, -.94, .22, 0, da, { r: .08 }); f.boc(l, -1.3, .02, 0, da, { r: .05 }); });
+  f.bo('head', .03, .81, () => [hw, hd], da, .15, { n }); f.bo('body', 2.24, 2.44, () => [.16, .15], da, .02, { n: 2.4 }); f.boc('body', 1.26, 2.33, 0, da, { r: .07 }); for (const k of [-1, 1]) f.hop('head', da, [k * .4, .37, -.02], [.1, .19, .13], [0, 0, k * .12], .045, 2.6); f.hai((k, a, l) => { f.boc(a, -.94, .17, -.004, da, { r: .08 }); f.boc(l, -1.3, -.05, -.004, da, { r: .09 }); });
   for (const k of ['toc', 'do', 'phukien']) if (o[k]) mon(k, o[k][0]).ve(f, mau(k));
   const root = new THREE.Group(), J = {}; for (const k in KHOP) { const [a, b, c, up = 'body'] = KHOP[k]; J[k] = new THREE.Group(); J[k].position.set(a, b, c); (k === 'body' ? root : J[up]).add(J[k]); }
-  const cam = o.phukien && mon('phukien', o.phukien[0]).cam; if (cam) { const [a, b] = [cam.la, cam.ra].map(q => new THREE.Vector3(...q)); J.truong.position.copy(a); J.truong.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.clone().sub(b).normalize()); J.cam = 1; }
+  J.buoc = mon('do', o.do[0]).buoc || 1.05; const cam = o.phukien && mon('phukien', o.phukien[0]).cam; if (cam) { const [a, b] = [cam.la, cam.ra].map(q => new THREE.Vector3(...q)); J.truong.position.copy(a); J.truong.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.clone().sub(b).normalize()); J.cam = 1; }
   for (const p of f.xong()) { if (cam && (p.j === 'la' || p.j === 'ra')) gapTay(p.g, p.j, cam[p.j]); const m = new THREE.Mesh(p.g, MEM); m.castShadow = true; J[p.j].add(m); } J.head.add(tamMat(o.mat[0], mon('mat', o.mat[0]).kieu, mau('mat'), mau('toc'), hw, hd, n)); return { root, J };
 }
 export const boAvatar = root => root.traverse(m => { if (m.geometry && !m.geometry.userData.chung) m.geometry.dispose(); });
 // dáng đứng trong tủ đồ
-export function dangDung(J, t) { const s = Math.sin(t * 2.2); J.body.position.y = s * .02; J.head.rotation.set(s * .025, Math.sin(t * .7) * .1, 0); if (!J.cam) { J.la.rotation.set(-s * .05, 0, -.06); J.ra.rotation.set(s * .05, 0, .06); } J.duoi.rotation.x = .04 + s * .03; J.lung.rotation.x = .1 + Math.sin(t * 1.5) * .04; voCanh(J, t, 0); }
+export function dangDung(J, t) { const s = Math.sin(t * 2.2); J.body.position.y = s * .02; J.head.rotation.set(s * .025, Math.sin(t * .7) * .1, 0); if (!J.cam) { J.la.rotation.set(-s * .05, 0, -.06); J.ra.rotation.set(s * .05, 0, .06); } J.duoi.rotation.x = .02 + s * .012; J.lung.rotation.x = .1 + Math.sin(t * 1.5) * .04; voCanh(J, t, 0); }
 // cánh vỗ nhẹ, manh: 0 đứng yên, 1 chạy hoặc nhảy
 export function voCanh(J, t, manh) { const g = .12 + Math.sin(t * (1.8 + manh * 5)) * (.07 + manh * .16); J.cl.rotation.y = -g; J.cr.rotation.y = g; }

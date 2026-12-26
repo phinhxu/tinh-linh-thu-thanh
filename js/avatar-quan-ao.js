@@ -7,66 +7,66 @@ const cuc = (f, c, L, x = 0, z = .285) => { for (const y of L) f.cau('body', c, 
 const chan = (f, y0, y1, e, c, o) => f.hai((k, a, l) => f.boc(l, y0, y1, e, c, o)), tay = (f, y0, y1, e, c, o) => f.hai((k, a) => f.boc(a, y0, y1, e, c, o));
 const giay = (f, c, de = DE, cao = -1.06, them) => f.hai((k, a, l) => { f.boc(l, -1.27, cao, .025, c, { r: .05 }); f.bo(l, -1.28, -1.1, () => [.285, .345, k * .02, .06], c, .09, { n: 3.6 }); f.bo(l, -1.31, -1.235, () => [.3, .365, k * .02, .06], de, .025, { n: 3.6 }); them?.(k, l); });
 const day = c => (k, l) => { for (const y of [-1.1, -1.03]) f_hop(l, c, k, y); }; let F; const f_hop = (l, c, k, y) => F.hop(l, c, [k * .02, y, .315 - (y + 1.1) * .2], [.2, .025, .03], [0, 0, 0], .01, 3);
-const sneaker = (f, c, d) => { F = f; giay(f, c, '#ffffff', -1.0, day(d)); };
+const sneaker = (f, c, d) => { F = f; giay(f, c, '#ffffff', d ? -1.0 : -1.08, d && day(d)); };      // d: màu dây giày, bỏ trống khi ống quần dài che mất dây
 // thân áo khoác mở: hai vạt trước, lưng, nẹp; y0 là mép dưới (dưới 1.3 thì vạt xòe ra)
-const aoMo = (f, C, y0, nep, tui = 1.58) => { const x = y => Math.max(0, 1.45 - y) * .22; for (const k of [-1, 1]) { f.bo('body', y0, 2.35, y => [.185 + x(y) * .5, .325 + x(y), k * (.335 + (y < 1.6 ? .02 : 0) + x(y) * .5), 0], C, .06, { n: 5 }); f.lon('body', [[k * (.16 + x(y0) * .2), y0 + .03, .33 + x(y0)], [k * .16, 1.6, .33], [k * .16, 1.85, .33], [k * .17, 2.2, .32], [k * .2, 2.36, .15], [k * .14, 2.38, -.14]], .07, nep, { day: .4, tron: 1, dau: .95, nhon: .96, doan: 14, tam: [0, 1.9, 0], bong: [], dam: .85 }); if (tui) f.hop('body', toi(C, .86), [k * .35, tui, .33 + x(tui)], [.2, .2, .03], [0, 0, 0], .015, 4); } f.bo('body', y0, 2.35, y => [.36 + x(y), .1, 0, -.225 - x(y)], C, .05, { n: 6 }); };
+const aoMo = (f, C, y0, nep, tui = 1.58) => { const x = y => Math.max(0, 1.45 - y) * .34; for (const k of [-1, 1]) { f.bo('body', y0, 2.35, y => [.185 + x(y) * .5, .325 + x(y), k * (.335 + (y < 1.6 ? .02 : 0) + x(y) * .5), 0], C, .06, { n: 5 }); f.lon('body', [[k * (.16 + x(y0) * .2), y0 + .03, .33 + x(y0)], [k * .16, 1.6, .33], [k * .16, 1.85, .33], [k * .17, 2.2, .32], [k * .2, 2.36, .15], [k * .14, 2.38, -.14]], .07, nep, { day: .4, tron: 1, dau: .95, nhon: .96, doan: 14, tam: [0, 1.9, 0], bong: [], dam: .85 }); if (tui) f.hop('body', toi(C, .86), [k * .35, tui, .33 + x(tui)], [.2, .2, .03], [0, 0, 0], .015, 4); } f.bo('body', y0, 2.35, y => [.36 + x(y), .1, 0, -.225 - x(y)], C, .05, { n: 6 }); };
 const that = (f, c) => { f.boc('body', 1.47, 1.55, .04, c); f.hop('body', VANG, [0, 1.51, .295], [.1, .075, .03], [0, 0, 0], .015, 3); };
 export const DO_NU = [
-  { ma: 'len', ten: 'Áo len váy xếp ly', nhom: 'nu', ve(f) {
+  { ma: 'len', ten: 'Áo len váy xếp ly', nhom: 'nu', buoc: 0.42, ve(f) {
     chan(f, -1.24, -.5, .015, TRANG); chan(f, -.58, -.5, .028, DE); giay(f, DEN, '#26242c', -1.12, (k, l) => f.hop(l, '#4a4856', [k * .02, -1.1, .3], [.24, .05, .1], [0, 0, 0], .02, 3));
-    vay(f, .86, 1.5, .7, .5, .47, .27, XAM, 16, .04); vay(f, .862, .9, .7, .5, .69, .49, sang(XAM, .4), 16, .04, null, 1);
+    vay(f, .86, 1.5, .72, .56, .47, .27, XAM, 16, .04); vay(f, .862, .9, .72, .56, .71, .55, sang(XAM, .4), 16, .04, null, 1);
     f.boc('body', 1.42, 2.34, .045, KEM, { r: .06, xoe: .05 }); f.boc('body', 1.2, 1.5, .03, XAM); f.boc('body', 1.38, 1.5, .1, toi(KEM, .93)); f.bo('body', 2.26, 2.42, () => [.24, .2], toi(KEM, .96), .05, { n: 2.6 }); tay(f, -.72, .235, .045, KEM, { r: .1 }); tay(f, -.76, -.64, .055, toi(KEM, .93));
   } },
   { ma: 'hoodie', ten: 'Hoodie quần short', nhom: 'nu', ve(f) {
     chan(f, -1.2, -.82, .018, TRANG); chan(f, -.42, .02, .05, DEN, { xoe: .03 }); f.boc('body', 1.24, 1.5, .03, DEN); sneaker(f, TRANG, XAM);
     f.boc('body', 1.36, 2.35, .07, BE, { r: .08, xoe: .03 }); f.boc('body', 1.32, 1.44, .075, toi(BE, .88)); tay(f, -.78, .25, .065, BE, { r: .12, xoe: .02 }); tay(f, -.84, -.72, .05, toi(BE, .88));
-    f.hop('body', toi(BE, .94), [0, 1.62, .335], [.56, .3, .05], [0, 0, 0], .03, 4); f.bo('body', 2.2, 2.44, y => [.36 - (y - 2.2) * .1, .3 - (y - 2.2) * .1, 0, -.03], toi(BE, .95), .09, { n: 2.4 }); f.lon('body', [[-.3, 2.34, -.2], [0, 2.04, -.36], [.3, 2.34, -.2]], .4, toi(BE, .9), { day: .4, tron: 1, dau: .8, nhon: .8, tam: [0, 2.4, 0], bong: [], doan: 10 });
+    f.hop('body', toi(BE, .94), [0, 1.62, .335], [.56, .3, .05], [0, 0, 0], .03, 4); f.bo('body', 2.2, 2.44, y => [.36 - (y - 2.2) * .1, .3 - (y - 2.2) * .1, 0, -.03], toi(BE, .95), .09, { n: 2.4 }); f.lon('body', [[-.2, 2.33, -.17], [0, 2.06, -.36], [.2, 2.33, -.17]], .4, toi(BE, .9), { day: .4, tron: 1, dau: .8, nhon: .8, tam: [0, 2.4, 0], bong: [], doan: 10 });
     for (const k of [-1, 1]) { f.lon('body', [[k * .1, 2.27, .32], [k * .11, 2.1, .36], [k * .1, 1.93, .355]], .03, TRANG, { day: .8, tron: 1, dau: .9, nhon: .95, doan: 6, tam: [0, 2.1, 0], bong: [] }); f.hop('body', XAM, [k * .1, 1.91, .355], [.035, .06, .035], [0, 0, 0], .01, 3); }
   } },
-  { ma: 'yem', ten: 'Váy yếm sơ mi', nhom: 'nu', ve(f) {
-    chan(f, -1.24, -.3, .012, DEN); giay(f, NAU, '#3b2e2a', -.92, (k, l) => { f.boc(l, -.97, -.9, .04, toi(NAU, .85)); f.hop(l, VANG, [k * .02, -1.02, .29], [.09, .07, .03], [0, 0, 0], .012, 3); });
+  { ma: 'yem', ten: 'Váy yếm sơ mi', nhom: 'nu', buoc: 0.42, ve(f) {
+    chan(f, -1.24, .02, .012, DEN); giay(f, NAU, '#3b2e2a', -.92, (k, l) => { f.boc(l, -.97, -.9, .04, toi(NAU, .85)); f.hop(l, VANG, [k * .02, -1.02, .29], [.09, .07, .03], [0, 0, 0], .012, 3); });
     f.boc('body', 1.5, 2.34, .03, TRANG, { r: .06 }); co(f, TRANG); tay(f, -.66, .235, .05, TRANG, { r: .12, xoe: .03 }); tay(f, -.74, -.62, .03, DE);
-    vay(f, .82, 1.6, .7, .5, .47, .29, THAN, 12, .03); f.boc('body', 1.5, 1.97, .05, THAN, { r: .03 }); f.boc('body', 1.52, 1.6, .06, toi(THAN, .8)); for (const k of [-1, 1]) { f.lon('body', [[k * .3, 1.92, .305], [k * .31, 2.2, .3], [k * .3, 2.375, .1], [k * .3, 2.37, -.16], [k * .3, 2.2, -.3], [k * .28, 1.75, -.3]], .13, THAN, { day: .25, tron: 1, dau: .95, nhon: .98, doan: 16, tam: [k * .3, 2, 0], bong: [], dam: .85 }); f.hop('body', VANG, [k * .3, 1.9, .325], [.06, .06, .03], [0, 0, 0], .012, 2.2); }
+    vay(f, .82, 1.6, .72, .56, .47, .29, THAN, 12, .03); f.boc('body', 1.5, 1.97, .05, THAN, { r: .03 }); f.boc('body', 1.52, 1.6, .06, toi(THAN, .8)); for (const k of [-1, 1]) { f.lon('body', [[k * .3, 1.92, .305], [k * .31, 2.2, .3], [k * .3, 2.375, .1], [k * .3, 2.37, -.16], [k * .3, 2.2, -.3], [k * .28, 1.75, -.3]], .13, THAN, { day: .25, tron: 1, dau: .95, nhon: .98, doan: 16, tam: [k * .3, 2, 0], bong: [], dam: .85 }); f.hop('body', VANG, [k * .3, 1.9, .325], [.06, .06, .03], [0, 0, 0], .012, 2.2); }
     f.lon('body', [[0, 2.24, .3], [-.13, 2.27, .32], [-.2, 2.2, .31]], .11, NAU, { day: .4, tron: 1, dau: .4, doan: 7, tam: [0, 2.2, 0] }); f.lon('body', [[0, 2.24, .3], [.13, 2.27, .32], [.2, 2.2, .31]], .11, NAU, { day: .4, tron: 1, dau: .4, doan: 7, tam: [0, 2.2, 0] }); f.hop('body', toi(NAU, .85), [0, 2.24, .32], [.06, .07, .05], [0, 0, 0], .02, 3);
   } },
   { ma: 'cardigan', ten: 'Cardigan quần jean', nhom: 'nu', ve(f) {
-    chan(f, -1.17, .02, .045, JEAN, { xoe: .055, r: .03 }); chan(f, -1.18, -1.12, .108, sang(JEAN, .35), { r: .02 }); f.boc('body', 1.24, 1.56, .03, JEAN); f.boc('body', 1.5, 1.57, .04, NAU); f.hop('body', VANG, [0, 1.535, .295], [.1, .075, .03], [0, 0, 0], .015, 3); sneaker(f, KEM, NAU);
+    chan(f, -1.17, .02, .045, JEAN, { xoe: .055, r: .03 }); chan(f, -1.18, -1.12, .108, sang(JEAN, .35), { r: .02 }); f.boc('body', 1.24, 1.56, .03, JEAN); f.boc('body', 1.5, 1.57, .04, NAU); f.hop('body', VANG, [0, 1.535, .295], [.1, .075, .03], [0, 0, 0], .015, 3); sneaker(f, KEM);
     f.boc('body', 1.52, 2.33, .02, TRANG, { r: .05 }); const C = '#5f6272'; aoMo(f, C, 1.36, sang(C, .4)); cuc(f, KEM, [1.5, 1.7, 1.9], -.16, .35); tay(f, -.78, .24, .06, C, { r: .11 }); tay(f, -.82, -.7, .065, sang(C, .4));
   } },
-  { ma: 'dam', ten: 'Đầm trắng thắt eo', nhom: 'nu', ve(f) {
+  { ma: 'dam', ten: 'Đầm trắng thắt eo', nhom: 'nu', buoc: 0.42, ve(f) {
     chan(f, -1.2, -.95, .015, TRANG); giay(f, DEN, '#26242c', -.98);
-    f.boc('body', 1.5, 2.34, .03, TRANG, { r: .06 }); vay(f, .74, 1.12, .76, .55, .64, .45, toi(TRANG, .97), 22, .035, DE); vay(f, 1.02, 1.62, .68, .48, .47, .29, TRANG, 18, .03);
+    f.boc('body', 1.5, 2.34, .03, TRANG, { r: .06 }); vay(f, .74, 1.12, .78, .6, .66, .49, toi(TRANG, .97), 22, .035, DE); vay(f, 1.02, 1.62, .7, .52, .47, .29, TRANG, 18, .03);
     f.boc('body', 1.56, 1.69, .055, DEN); f.hop('body', VANG, [0, 1.625, .315], [.12, .1, .03], [0, 0, 0], .015, 3); f.hop('body', DEN, [0, 1.625, .325], [.07, .055, .025], [0, 0, 0], .01, 3);
     f.bo('body', 2.24, 2.39, () => [.25, .21], DE, .04, { n: 2.6, xep: [14, .04] }); cuc(f, XAM, [1.8, 1.94, 2.08]); tay(f, -.18, .25, .09, TRANG, { r: .14, xoe: -.02 }); tay(f, -.24, -.14, .035, DE);
   } },
 ];
 export const DO_NAM = [
   { ma: 'thun', ten: 'Áo thun quần hộp', nhom: 'nam', ve(f) { const Q = '#8a8271';
-    chan(f, -1.12, .02, .05, Q, { r: .04, xoe: .02 }); chan(f, -1.17, -1.06, .05, toi(Q, .85)); f.boc('body', 1.24, 1.55, .035, Q); f.hai((k, a, l) => { f.hop(l, toi(Q, .93), [k * .3, -.5, 0], [.08, .32, .34], [0, 0, 0], .03, 5); f.hop(l, toi(Q, .84), [k * .31, -.38, 0], [.08, .08, .36], [0, 0, 0], .025, 5); }); sneaker(f, TRANG, DEN);
+    chan(f, -1.12, .02, .05, Q, { r: .04, xoe: .02 }); chan(f, -1.17, -1.06, .05, toi(Q, .85)); f.boc('body', 1.24, 1.55, .035, Q); f.hai((k, a, l) => { f.hop(l, toi(Q, .93), [k * .3, -.5, 0], [.08, .32, .34], [0, 0, 0], .03, 5); f.hop(l, toi(Q, .84), [k * .31, -.38, 0], [.08, .08, .36], [0, 0, 0], .025, 5); }); sneaker(f, TRANG);
     f.boc('body', 1.34, 2.35, .06, TRANG, { r: .07, xoe: .03 }); tay(f, -.42, .25, .075, TRANG, { r: .11, xoe: .03 }); f.bo('body', 2.26, 2.36, () => [.24, .2], DE, .03, { n: 2.6 }); f.hop('body', THAN, [.2, 2.02, .32], [.16, .05, .02], [0, 0, 0], .008, 4); f.hop('body', XAM, [.17, 1.95, .32], [.1, .03, .02], [0, 0, 0], .008, 4);
   } },
   { ma: 'bomber', ten: 'Bomber quần jean', nhom: 'nam', ve(f) { const C = '#4a4f4b', Q = '#54657b';
-    chan(f, -1.08, .02, .035, Q, { r: .04 }); f.boc('body', 1.24, 1.56, .03, Q); that(f, DEN); giay(f, '#5a463b', '#2f2723', -.98, (k, l) => { for (const y of [-1.1, -1.03]) f.hop(l, DE, [k * .02, y, .32 - (y + 1.1) * .2], [.17, .02, .03], [0, 0, 0], .008, 3); });
+    chan(f, -1.08, .02, .035, Q, { r: .04 }); f.boc('body', 1.24, 1.56, .03, Q); that(f, DEN); giay(f, '#5a463b', '#2f2723', -1.05);
     f.boc('body', 1.52, 2.33, .02, DE, { r: .05 }); aoMo(f, C, 1.44, toi(C, .75), 0); for (const k of [-1, 1]) { f.bo('body', 1.38, 1.5, () => [.18, .325, k * .34, 0], toi(C, .78), .035, { n: 5 }); f.hop('body', XAM, [k * .35, 1.68, .335], [.03, .2, .03], [0, 0, -k * .35], .01, 3); } f.bo('body', 1.38, 1.5, () => [.4, .1, 0, -.23], toi(C, .78), .035, { n: 6 }); f.bo('body', 2.28, 2.42, () => [.27, .23, 0, -.03], toi(C, .78), .04, { n: 2.6 });
     tay(f, -.76, .25, .075, C, { r: .13 }); tay(f, -.84, -.72, .045, toi(C, .78)); f.hop('la', XAM, [-.29, -.15, .06], [.03, .16, .14], [0, 0, 0], .01, 3);
   } },
   { ma: 'gile', ten: 'Sơ mi gile', nhom: 'nam', ve(f) { const G = '#7d7a84';
     chan(f, -1.14, .02, .025, DEN, { r: .04 }); f.boc('body', 1.24, 1.55, .025, DEN); giay(f, '#4a3830', '#2a211d', -1.12);
-    f.boc('body', 1.46, 2.34, .025, TRANG, { r: .06 }); f.boc('body', 1.4, 2.28, .05, G, { r: .05 }); for (const k of [-1, 1]) f.lon('body', [[0, 1.86, .315], [k * .1, 2.08, .315], [k * .19, 2.32, .29]], .06, toi(G, .85), { day: .3, tron: 1, dau: .8, nhon: .95, doan: 6, tam: [0, 2, 0], bong: [] }); f.hop('body', TRANG, [0, 2.14, .297], [.17, .3, .03], [0, 0, 0], .01, 3); co(f, TRANG, .12); f.hop('body', THAN, [0, 2.23, .325], [.075, .075, .05], [0, 0, 0], .02, 3); f.hop('body', THAN, [0, 2.07, .322], [.085, .28, .03], [0, 0, 0], .012, 4); cuc(f, DEN, [1.52, 1.64, 1.76], 0, .3); f.hop('body', toi(G, .85), [.27, 1.98, .3], [.16, .03, .02], [0, 0, 0], .008, 4);
+    f.boc('body', 1.46, 2.34, .025, TRANG, { r: .06 }); f.boc('body', 1.4, 2.28, .05, G, { r: .05 }); for (const k of [-1, 1]) f.lon('body', [[0, 1.86, .315], [k * .1, 2.08, .315], [k * .18, 2.275, .275]], .06, toi(G, .85), { day: .3, tron: 1, dau: .8, nhon: .95, doan: 6, tam: [0, 2, 0], bong: [] }); f.hop('body', TRANG, [0, 2.14, .297], [.17, .3, .03], [0, 0, 0], .01, 3); co(f, TRANG, .12); f.hop('body', THAN, [0, 2.23, .325], [.075, .075, .05], [0, 0, 0], .02, 3); f.hop('body', THAN, [0, 2.07, .322], [.085, .28, .03], [0, 0, 0], .012, 4); cuc(f, DEN, [1.52, 1.64, 1.76], 0, .3); f.hop('body', toi(G, .85), [.27, 1.98, .3], [.16, .03, .02], [0, 0, 0], .008, 4);
     tay(f, -.7, .235, .05, TRANG, { r: .11, xoe: .015 }); tay(f, -.78, -.66, .05, DE);
   } },
   { ma: 'ni', ten: 'Áo nỉ quần jogger', nhom: 'nam', ve(f) { const A = '#a7a6ad', Q = '#3f4150';
-    chan(f, -1.02, .02, .05, Q, { r: .08 }); chan(f, -1.1, -.98, .02, toi(Q, .8)); f.boc('body', 1.24, 1.5, .035, Q); f.hai((k, a, l) => f.hop(l, DE, [k * .285, -.48, 0], [.02, .9, .07], [0, 0, 0], .008, 4)); sneaker(f, DE, Q);
+    chan(f, -1.02, .02, .05, Q, { r: .08 }); chan(f, -1.1, -.98, .02, toi(Q, .8)); f.boc('body', 1.24, 1.5, .035, Q); f.hai((k, a, l) => f.lon(l, [[k * .272, -.06, 0], [k * .306, -.4, 0], [k * .313, -.7, 0], [k * .322, -.98, 0]], .085, DE, { day: .22, tron: 1, dau: 1, nhon: .98, doan: 9, tam: [0, -.2, 0], bong: [], dam: .9 })); sneaker(f, DE);
     f.boc('body', 1.38, 2.35, .06, A, { r: .08, xoe: .02 }); f.boc('body', 1.34, 1.46, .07, toi(A, .86)); f.bo('body', 2.26, 2.38, () => [.26, .22], toi(A, .86), .04, { n: 2.6 }); tay(f, -.78, .25, .06, A, { r: .12, xoe: .02 }); tay(f, -.84, -.72, .045, toi(A, .86)); f.boc('body', 1.86, 2.02, .068, TRANG, { r: .01 }); tay(f, -.36, -.2, .068, TRANG, { r: .01 });
   } },
-  { ma: 'mangto', ten: 'Măng tô cổ lọ', nhom: 'nam', ve(f) { const C = '#b7a489';
+  { ma: 'mangto', ten: 'Măng tô cổ lọ', nhom: 'nam', buoc: 0.36, ve(f) { const C = '#b7a489';
     chan(f, -1.1, .02, .02, DEN, { r: .04 }); f.boc('body', 1.24, 1.56, .025, DEN); giay(f, DEN, '#1f1d24', -.94); f.boc('body', 1.46, 2.34, .025, THAN, { r: .05 }); f.bo('body', 2.22, 2.45, () => [.215, .2], THAN, .05, { n: 2.6 });
     aoMo(f, C, .82, sang(C, .25), 1.42); for (const k of [-1, 1]) f.hop('body', sang(C, .25), [k * .25, 2.14, .335], [.15, .3, .03], [0, 0, k * .28], .012, 4); cuc(f, NAU, [1.55, 1.75], -.24, .345); cuc(f, NAU, [1.55, 1.75], .24, .345); tay(f, -.8, .25, .065, C, { r: .12 }); tay(f, -.7, -.62, .075, toi(C, .86));
   } },
 ];
 // phần chung của hai bộ vest xanh: sơ mi, cà vạt, ve áo, túi, tay áo, phù hiệu hoa của game
 const vest = (f, e, day, mo) => { const A = '#8fb7e6', D = '#6791c8', N = '#2d3050', T = '#faf8f8', V = '#e2b64c', P = L => k => L.map(([x, y]) => [x * k, y]);
-  chan(f, -1.1, .02, .04, N, { r: .035, xoe: .015 }); f.boc('body', 1.24, 1.56, .03, N); f.boc('body', 1.5, 2.33, .022, T, { r: .05 });
+  chan(f, mo ? -.98 : -1.1, .02, .04, N, { r: .035, xoe: .015 }); f.boc('body', 1.24, 1.56, .03, N); f.boc('body', 1.5, 2.33, .022, T, { r: .05 });
   if (mo) aoMo(f, A, 1.3, D, 0); else { f.boc('body', 1.3, 2.35, .055, A, { r: .06, xoe: .05 }); f.manh([[-.2, 2.335], [.2, 2.335], [.0, 1.86]], .06, T); f.manh([[-.006, 1.33], [.006, 1.33], [.006, 1.88], [-.006, 1.88]], .09, D); for (const y of [1.45, 1.61, 1.77]) f.cau('body', '#dfe6f2', [.05, y, .325], .028, .7); }
   const ve = mo ? [[.185, 2.33], [.31, 2.32], [.36, 2.2], [.27, 2.16], [.34, 2.07], [.15, 1.72], [.14, 1.8]] : [[.18, 2.33], [.31, 2.32], [.36, 2.2], [.27, 2.16], [.34, 2.07], [.03, 1.8], [.0, 1.86]], cx = ve.reduce((a, q) => a + q[0], 0) / 7, cy = ve.reduce((a, q) => a + q[1], 0) / 7;
   for (const k of [-1, 1]) { f.manh(P(ve)(k), e, D); f.manh(P(ve.map(([x, y]) => [cx + (x - cx) * .9, cy + (y - cy) * .94]))(k), e + .006, sang(A, .22)); f.hop('body', D, [k * .33, 1.535, .25 + e + .012], [.23, .085, .03], [0, 0, 0], .01, 5); f.hop('body', sang(A, .12), [k * .33, 1.54, .25 + e + .02], [.21, .065, .03], [0, 0, 0], .01, 5); }
@@ -77,7 +77,7 @@ const vest = (f, e, day, mo) => { const A = '#8fb7e6', D = '#6791c8', N = '#2d30
 const hoa = (f, x, y, z, r, c) => { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + Math.PI / 2; f.cau('body', c, [x + Math.cos(a) * r * .62, y + Math.sin(a) * r * .62, z], r * .42, .35); } };
 /* ---------- đồ theo ảnh mẫu của chủ game ---------- */
 export const DO_REF = [
-  { ma: 'phapbao', ten: 'Pháp bào tím', nhom: 'nam', ve(f) { const T = '#f6f4f9', M = '#a888d8', M2 = '#8a68c2', X = '#9fd0f5', X2 = '#3f63c4', B = '#c3c5d0', N = '#2456dd';
+  { ma: 'phapbao', ten: 'Pháp bào tím', nhom: 'nam', buoc: 0.5, ve(f) { const T = '#f6f4f9', M = '#a888d8', M2 = '#8a68c2', X = '#9fd0f5', X2 = '#3f63c4', B = '#c3c5d0', N = '#2456dd';
     chan(f, -1.24, .02, .05, T, { r: .04 }); chan(f, -1.0, -.9, .058, M, { r: .02 }); f.hai((k, a, l) => { f.bo(l, -1.28, -1.1, () => [.285, .345, k * .02, .06], T, .09, { n: 3.6 }); f.bo(l, -1.31, -1.235, () => [.3, .365, k * .02, .06], M, .025, { n: 3.6 }); }); f.boc('body', 1.24, 1.6, .02, T);
     f.boc('body', 1.5, 2.34, .035, T, { r: .06 }); f.bo('body', 2.26, 2.47, () => [.215, .2], T, .025, { n: 2.6 }); f.hop('body', B, [0, 2.38, .2], [.012, .15, .012], [0, 0, 0], .004, 3);
     for (const k of [-1, 1]) f.manh([[.1, 2.3], [.33, 2.3], [.3, 2.22], [.22, 2.17], [.29, 2.08], [.25, 1.92], [.2, 1.78], [.06, 1.7], [.06, 1.8], [.14, 1.88], [.17, 2.0], [.13, 2.12], [.17, 2.19]].map(([x, y]) => [x * k, y]), .045, M);
@@ -90,12 +90,12 @@ export const DO_REF = [
     f.boc('body', 1.5, 1.68, .06, M, { r: .04 }); f.boc('body', 1.575, 1.59, .066, M2, { r: .006 });
     tay(f, -.7, .245, .045, T, { r: .1, xoe: .11 }); tay(f, -.74, -.6, .155, M, { r: .03 }); f.hai((k, a) => { for (const z of [-1, 1]) for (const x of [-.14, .14]) f.cau(a, M, [k * .035 + x, -.605, z * .36], .075, .45); });
   } },
-  { ma: 'vestmo', ten: 'Vest xanh phóng khoáng', nhom: 'nam', ve(f) { vest(f, .088, 0, 1); const T = '#faf8f8'; giay(f, T, '#ffffff', -1.0, (k, l) => { f.bo(l, -1.25, -1.15, () => [.292, .352, k * .02, .06], DEN, .04, { n: 3.6 }); f.hop(l, T, [k * .02, -1.13, .3], [.3, .1, .2], [.35, 0, 0], .04, 4); for (const y of [-1.1, -1.14]) f.hop(l, XAM, [k * .02, y, .4 + (-1.1 - y) * .4], [.2, .018, .02], [0, 0, 0], .006, 3); f.hop(l, T, [k * .02, -1.0, .315], [.25, .13, .05], [0, 0, 0], .025, 4); f.hop(l, DEN, [k * .02, -1.0, .33], [.15, .06, .04], [0, 0, 0], .012, 4); }); } },
+  { ma: 'vestmo', ten: 'Vest xanh phóng khoáng', nhom: 'nam', ve(f) { vest(f, .088, 0, 1); const T = '#faf8f8'; giay(f, T, '#ffffff', -.92, (k, l) => { f.bo(l, -1.25, -1.15, () => [.292, .352, k * .02, .06], DEN, .04, { n: 3.6 }); f.hop(l, T, [k * .02, -1.13, .3], [.3, .1, .2], [.35, 0, 0], .04, 4); for (const y of [-1.1, -1.14]) f.hop(l, XAM, [k * .02, y, .4 + (-1.1 - y) * .4], [.2, .018, .02], [0, 0, 0], .006, 3); f.hop(l, T, [k * .02, -1.0, .315], [.25, .13, .05], [0, 0, 0], .025, 4); f.hop(l, DEN, [k * .02, -1.0, .33], [.15, .06, .04], [0, 0, 0], .012, 4); }); } },
   { ma: 'vestcai', ten: 'Vest xanh chỉnh tề', nhom: 'nam', ve(f) { vest(f, .068, 0, 0); giay(f, '#33343c', '#1f1d24', -1.08); } },
   // đồng phục: phối màu và chi tiết riêng của game, không gắn huy hiệu
-  { ma: 'dongphuc', ten: 'Đồng phục thắt nơ', nhom: 'nu', ve(f) { const A = '#45464f', V2 = '#5f7fb0', T = '#faf8f8', W = '#ebe8ef';
-    chan(f, -1.24, -.42, .016, T); chan(f, -.47, -.42, .024, DE, { r: .015 }); giay(f, DEN, '#1f1d24', -1.0); f.hai((k, a, l) => { f.hop(l, T, [k * .02, -1.02, .3], [.3, .1, .06], [0, 0, 0], .03, 3); f.hop(l, DEN, [k * .02, -.975, .3], [.44, .05, .1], [0, 0, 0], .02, 3); });
-    const R = []; for (const [t, c] of [[0, W], [.09, V2], [.13, W], [.18, V2], [.25, W], [.45, W], [.7, W], [1, W]]) { const y = .88 + .62 * t, k = t ** .8; R.push([y, .72 - .25 * k, .51 - .24 * k, c]); } f.tien('body', R, { n: 3.2, seg: 112, xep: [14, .085] }); f.boc('body', 1.2, 1.5, .03, T);
+  { ma: 'dongphuc', ten: 'Đồng phục thắt nơ', nhom: 'nu', buoc: 0.42, ve(f) { const A = '#45464f', V2 = '#5f7fb0', T = '#faf8f8', W = '#ebe8ef';
+    chan(f, -1.24, -.42, .016, T); chan(f, -.47, -.42, .024, DE, { r: .015 }); giay(f, DEN, '#1f1d24', -.93); f.hai((k, a, l) => f.hop(l, T, [k * .02, -1.045, .302], [.3, .1, .06], [0, 0, 0], .03, 3));
+    const R = []; for (const [t, c] of [[0, W], [.09, V2], [.13, W], [.18, V2], [.25, W], [.45, W], [.7, W], [1, W]]) { const y = .88 + .62 * t, k = t ** .8; R.push([y, .73 - .26 * k, .57 - .3 * k, c]); } f.tien('body', R, { n: 3.2, seg: 112, xep: [14, .085] }); f.boc('body', 1.2, 1.5, .03, T);
     f.boc('body', 1.42, 2.34, .045, A, { r: .06, xoe: .035 }); f.manh([[-.2, 2.33], [.2, 2.33], [.05, 1.86], [-.05, 1.86]], .05, T);
     for (const k of [-1, 1]) { f.manh([[.17, 2.33], [.3, 2.32], [.35, 2.2], [.27, 2.16], [.33, 2.08], [.05, 1.82], [.03, 1.86]].map(([x, y]) => [x * k, y]), .062, toi(A, .72)); f.manh([[.175, 2.33], [.285, 2.31], [.325, 2.21], [.24, 2.165], [.3, 2.085], [.06, 1.855]].map(([x, y]) => [x * k, y]), .068, sang(A, .12)); for (const y of [1.56, 1.72]) f.cau('body', VANG, [k * .13, y, .31], .034, .7); }
     co(f, T, .13); for (const [x, y, w] of [[-.13, 1.88, .15], [.13, 1.9, .15], [0, 1.84, .17]]) { f.lon('body', [[x * .15, 2.24, .33], [x * .6, 2.06, .36], [x, y, .355]], w, x ? toi(T, .96) : T, { day: .3, tron: 1, dau: .35, nhon: .85, doan: 9, tam: [0, 2, 0], bong: [], dam: .85 }); f.hop('body', V2, [x * .94, y + .06, .365 + (x ? .01 : .018)], [w * .86, .025, .03], [0, 0, -x * 1.2], .008, 3); } f.hop('body', T, [0, 2.24, .35], [.09, .08, .06], [0, 0, 0], .025, 3);
@@ -104,6 +104,6 @@ export const DO_REF = [
 ];
 /* ---------- đồ mặc định, có sẵn cho mọi tài khoản ---------- */
 export const DO_GOC = [
-  { ma: 'gocnu', ten: 'Cơ bản váy', nhom: 'nu', goc: 1, ve(f) { chan(f, -1.2, -1.0, .015, TRANG); sneaker(f, TRANG, XAM); vay(f, .9, 1.5, .64, .43, .47, .27, THAN, 8, .008); f.boc('body', 1.2, 1.5, .03, THAN); f.boc('body', 1.42, 2.34, .04, DE, { r: .06, xoe: .035 }); tay(f, -.3, .24, .055, DE, { r: .1 }); f.bo('body', 2.26, 2.35, () => [.23, .19], TRANG, .03, { n: 2.6 }); } },
-  { ma: 'gocnam', ten: 'Cơ bản quần', nhom: 'nam', goc: 1, ve(f) { chan(f, -1.16, .02, .035, THAN); f.boc('body', 1.24, 1.55, .03, THAN); sneaker(f, TRANG, XAM); f.boc('body', 1.38, 2.34, .045, DE, { r: .06 }); tay(f, -.34, .24, .06, DE, { r: .1 }); f.bo('body', 2.26, 2.35, () => [.23, .19], TRANG, .03, { n: 2.6 }); } },
+  { ma: 'gocnu', ten: 'Cơ bản váy', nhom: 'nu', buoc: .2, goc: 1, ve(f) { chan(f, -1.2, -1.0, .015, TRANG); sneaker(f, TRANG, XAM); vay(f, .9, 1.5, .67, .5, .47, .27, THAN, 8, .008); f.boc('body', 1.2, 1.5, .03, THAN); f.boc('body', 1.42, 2.34, .04, DE, { r: .06, xoe: .035 }); tay(f, -.3, .24, .055, DE, { r: .1 }); f.bo('body', 2.26, 2.35, () => [.23, .19], TRANG, .03, { n: 2.6 }); } },
+  { ma: 'gocnam', ten: 'Cơ bản quần', nhom: 'nam', goc: 1, ve(f) { chan(f, -1.16, .02, .035, THAN); f.boc('body', 1.24, 1.55, .03, THAN); sneaker(f, TRANG); f.boc('body', 1.38, 2.34, .045, DE, { r: .06 }); tay(f, -.34, .24, .06, DE, { r: .1 }); f.bo('body', 2.26, 2.35, () => [.23, .19], TRANG, .03, { n: 2.6 }); } },
 ];

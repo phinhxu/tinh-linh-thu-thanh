@@ -4,7 +4,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), _c = new THREE.Color(), kep =
 export const toi = (c, k) => `#${_c.set(c).multiplyScalar(k).getHexString()}`, sang = (c, k) => { const h = _c.set(c).getHSL({}); return `#${_c.setHSL(h.h, h.s, Math.min(.97, h.l + k * (.12 + h.l * .7))).getHexString()}`; };
 export const ngau = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
 // gốc của từng khớp; duoi nằm trong head
-export const KHOP = { body: [0, 0, 0], head: [0, 2.36, 0], la: [-.69, 2.1, 0], ra: [.69, 2.1, 0], ll: [-.25, 1.3, 0], rl: [.25, 1.3, 0], duoi: [0, .5, -.4, 'head'], lung: [0, 2.2, -.3], cl: [-.2, 2.08, -.36], cr: [.2, 2.08, -.36], truong: [0, 0, 0] };
+export const KHOP = { body: [0, 0, 0], head: [0, 2.36, 0], la: [-.69, 2.1, 0], ra: [.69, 2.1, 0], ll: [-.25, 1.3, 0], rl: [.25, 1.3, 0], duoi: [0, .84, -.1, 'head'], lung: [0, 2.2, -.3], cl: [-.2, 2.08, -.36], cr: [.2, 2.08, -.36], truong: [0, 0, 0] };
 // dáng người dùng chung: mặt cắt theo chiều cao [y, nửa rộng, nửa dày, lệch x]
 export const DANG = {
   than: [[1.26, .5, .27], [1.5, .46, .25], [1.66, .44, .245], [2.05, .46, .25], [2.33, .47, .25]],
@@ -45,13 +45,14 @@ export class Nan {
     for (let h = 0; h < hang.length - 1; h++) { const b = P.length / 3; _c.set(hang[h][1]); for (const q of [h, h + 1]) for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, p = diem(t, yy(t, q)); P.push(p.x, p.y, p.z); const v = V(p.x * .6, .1, p.z).normalize(); N.push(v.x, v.y, v.z); C.push(_c.r, _c.g, _c.b); } for (let i = 0; i < n; i++) { const a = b + i, d = a + n + 1; I.push(a, d, a + 1, a + 1, d, d + 1); } }
     this.them('body', P, N, C, I); return (g, truoc) => k => diem(Math.PI / 2 * truoc - k * g * H * truoc, mep(g)); }
   hai(f) { f(-1, 'la', 'll'); f(1, 'ra', 'rl'); return this; }
-  // lọn tóc: dải mềm chạy theo các điểm, dẹt, nhọn dần về đuôi. tam: tâm để biết phía nào là mặt ngoài, bong: vị trí vệt sáng dọc lọn
-  lon(j, D, w, mau, { day = .42, tam = [0, .35, 0], bong = [.3], dam = .72, dau = .55, nhon = .55, doan = 14, tron = 0 } = {}) {
+  // lọn tóc: dải mềm chạy theo các điểm, dẹt, nhọn dần về đuôi. tam: tâm để biết phía nào là mặt ngoài, bong: vị trí vệt sáng dọc lọn, vong: độ cao vệt sáng (để các lọn nối thành một vòng sáng quanh đầu)
+  lon(j, D, w, mau, { day = .42, tam = [0, .35, 0], bong = [.3], vong = [], dam = .72, dau = .55, nhon = .55, doan = 14, tron = 0 } = {}) {
     doan = Math.max(5, Math.round(doan * .85));
     const cv = new THREE.CatmullRomCurve3(D.map(p => p.isVector3 ? p : V(...p)), false, 'centripetal'), T0 = V(...tam), K = 6, P = [], Q = [], C = [], I = [], c = new THREE.Color(mau), s = new THREE.Color(sang(mau, .5)), off = j === 'duoi' ? V(...KHOP.duoi.slice(0, 3)) : V(0, 0, 0);
     for (let i = 0; i <= doan; i++) {
       const u = tron ? i < doan ? i / (doan - 1) * .99 : 1 : i / doan, p = cv.getPoint(u), t = cv.getTangent(u), n = p.clone().sub(T0); if (p.y < T0.y - .4) n.y = 0; n.addScaledVector(t, -n.dot(t)); if (n.lengthSq() < 1e-6) n.set(0, 0, 1); n.normalize(); const b = V(0, 0, 0).crossVectors(t, n), W = w / 2 * (u < .25 ? dau + (1 - dau) * Math.sin(u / .25 * Math.PI / 2) : u > nhon ? (tron && u < .995 ? 1 - .25 * ((u - nhon) / (1 - nhon)) ** 2 : Math.cos(kep((u - nhon) / (1 - nhon)) * Math.PI / 2) ** .8) : 1), H = Math.max(.012, W * day);
       let g = 0; for (const q of bong) g = Math.max(g, 1 - Math.abs(u - q) / .085);
+      for (const q of vong) g = Math.max(g, 1 - Math.abs(p.y - q) / .1);
       for (let k = 0; k < K; k++) { const a = k / K * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), m = p.clone().addScaledVector(b, x * W).addScaledVector(n, y * H).sub(off), N = b.clone().multiplyScalar(x * H).addScaledVector(n, y * W).normalize(), ra = kep(y * .5 + .5), v = (dam + (1.08 - dam) * ra) * (.8 + .2 * Math.min(1, u * 4)); _c.copy(c).lerp(s, kep(g) * kep(y * 1.4 - .25) * .8).multiplyScalar(v); P.push(m.x, m.y, m.z); Q.push(N.x, N.y, N.z); C.push(_c.r, _c.g, _c.b); }
       if (i) for (let k = 0; k < K; k++) { const a = (i - 1) * K + k, b2 = (i - 1) * K + (k + 1) % K; I.push(a, a + K, b2, b2, a + K, b2 + K); }
     } return this.them(j, P, Q, C, I);

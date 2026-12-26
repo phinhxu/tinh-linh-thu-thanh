@@ -1,6 +1,6 @@
 // Tủ đồ của AVATAR (nhân vật người chơi điều khiển). Tách hẳn với Unit: không dùng js/data.js, không nằm trong kho nhân vật, lưu ở bảng riêng trên máy chủ.
 // Khung: 1 dáng người, 1 dáng mặt, 5 biểu cảm, tóc, đồ (một bộ gồm áo, quần, giày) và phụ kiện dùng chung, không chia nam nữ, phối tự do. Kiểu dáng tóc, đồ, phụ kiện làm theo ảnh mẫu của chủ game.
-// Thêm món mới: { ma: mã không đổi, ten: tên hiện ra, nhom: 'nu' | 'nam', ve(f, c) } trong js/avatar-toc.js hoặc js/avatar-quan-ao.js. f: bộ nặn (js/avatar-nan.js), c: màu tóc người chơi chọn. m: số màu gốc của kiểu tóc theo ảnh mẫu, chọn kiểu nào thì lên màu đó rồi đổi tùy ý. goc: 1 là món mặc định có sẵn, món không có goc phải mua bằng vàng.
+// Thêm món mới: { ma: mã không đổi, ten: tên hiện ra, nhom: 'nu' | 'nam', ve(f, c) } trong js/avatar-toc.js hoặc js/avatar-quan-ao.js. f: bộ nặn (js/avatar-nan.js), c: màu tóc người chơi chọn. m: số màu gốc của kiểu tóc theo ảnh mẫu, chọn kiểu nào thì lên màu đó rồi đổi tùy ý. buoc: biên độ bước chân tối đa để đùi không xuyên qua váy, áo dài. goc: 1 là món mặc định có sẵn, món không có goc phải mua bằng vàng.
 import { PHU_KIEN } from './avatar-phu-kien.js';
 import { TOC_NU, TOC_NAM, TOC_GOC } from './avatar-toc.js';
 import { DO_NU, DO_NAM, DO_REF, DO_GOC } from './avatar-quan-ao.js';

@@ -33,8 +33,8 @@ export class Player {
   follow(dt) { const t = this.to; if (!t) return; const k = Math.min(1, dt * 11), p = this.pos; p.x += (t.x - p.x) * k; p.y += (t.y - p.y) * k; p.z += (t.z - p.z) * k; let d = t.f - this.face; d = Math.atan2(Math.sin(d), Math.cos(d)); this.face += d * k; this.move += (t.m - this.move) * k; this.ground = t.y < this.san(t.x, t.z, t.y) + .3; this.anim(dt, t.m > 14); }
   anim(dt, run) {
     this.phase += dt * (3 + this.move * .75); const w = Math.min(1, this.move / 9), s = Math.sin(this.phase) * w * (run ? 1.05 : .75), air = !this.ground;
-    this.legs[0].rotation.x = air ? .5 : s; this.legs[1].rotation.x = air ? -.5 : -s; this.arms[0].rotation.x = air ? -2.4 : -s; this.arms[1].rotation.x = air ? -2.4 : s;
+    const b = Math.min(1, this.J.buoc / (air ? .5 : run ? 1.05 : .75)); this.legs[0].rotation.x = (air ? .5 : s) * b; this.legs[1].rotation.x = -this.legs[0].rotation.x; this.arms[0].rotation.x = air ? -2.4 : -s; this.arms[1].rotation.x = air ? -2.4 : s;
     this.arms[0].rotation.z = -.06; this.arms[1].rotation.z = .06; this.body.position.y = air ? 0 : Math.abs(Math.cos(this.phase)) * .1 * w + Math.sin(performance.now() / 500) * .015; this.body.rotation.x = w * (run ? .16 : .06);
-    this.lung.rotation.x = .1 + w * .85 + Math.sin(this.phase * 1.7) * .1; this.duoi.rotation.x = .04 + w * .5 + Math.sin(this.phase * 1.7 + .6) * .07; if (this.J.cam) for (const a of this.arms) a.rotation.set(0, 0, 0); this.vo = (this.vo || 0) + dt * (1 + (air ? 1 : w) * 1.8); voCanh(this.J, this.vo, air ? 1 : w * .5); this.place();
+    this.lung.rotation.x = .1 + w * .85 + Math.sin(this.phase * 1.7) * .1; this.duoi.rotation.x = .02 + w * .2 + Math.sin(this.phase * 1.7 + .6) * .03; if (this.J.cam) for (const a of this.arms) a.rotation.set(0, 0, 0); this.vo = (this.vo || 0) + dt * (1 + (air ? 1 : w) * 1.8); voCanh(this.J, this.vo, air ? 1 : w * .5); this.place();
   }
 }
