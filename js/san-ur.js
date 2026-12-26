@@ -30,7 +30,7 @@ function vong(now) {
   if (!canh(o)) return; if (!S.san) { if (!S.dich) { const A = S, i = S.id; A.dich = true; const xong = () => { A.dich = false; if (A.id === i) A.san = true; }; A.r.compileAsync(A.s, A.cam).then(xong, xong); } S.last = now; return; } S.t += Math.min(.05, (now - S.last) / 1000); S.last = now; S.ve = S.kich; pose(S.J, S.id, S.t, 0, 1); S.root.rotation.y = -.08 + .1 * Math.sin(S.t * .55); S.lod ||= nhe(S.root); chon(S.lod, diemAnh(S.cam, S.canvas.height, 0, S.giua, 0)); S.r.render(S.s, S.cam); if (S.s.background) o.classList.add('song');
 }
 export function ganSan() {
-  const o = document.querySelector('[data-san]'); if (!o || hong) return; if (!S && !hen) { hen = 1; return void setTimeout(() => { hen = 2; ganSan(); }, 180); } if (hen === 1) return; hen = 0;      // trang hiện xong với ảnh tĩnh rồi mới dựng 3D, để bấm chuyển trang không khựng
+  const o = document.querySelector('[data-san]'); if (!o || hong) return; if (!S && !hen) { hen = 1; return void setTimeout(() => { hen = 2; ganSan(); }, 180); } if (hen === 1) return; if (S && S.id !== +o.dataset.san && hen !== 3) { o.classList.remove('song'); clearTimeout(S.doiT); S.doiT = setTimeout(() => { if (S) { hen = 3; ganSan(); } }, 160); return; } hen = 0;      // trang hiện xong với ảnh tĩnh rồi mới dựng 3D, để bấm chuyển trang không khựng
   try { S ||= tao(); if (S.id && S.id !== +o.dataset.san) o.classList.remove('song'); datNguoi(+o.dataset.san); } catch (e) { console.warn('Không dựng được sân khấu 3D, dùng ảnh tĩnh', e); hong = true; S = null; return; }
   o.prepend(S.canvas); if (S.ve && S.san) o.classList.add('song'); if (!S.chay) { S.chay = true; S.last = performance.now(); requestAnimationFrame(vong); }
 }

@@ -2,7 +2,7 @@
 import { byId, UP_COST, UP_DMG, MAX_LEVEL, MAX_UNITS, MAX_SAME, trung } from './data.js';
 
 import { ULT, tamUlt, SONG_SINH, NHAT_NGUYET, nhip31, stun, cham } from './ult.js';
-import { TRUM } from './cau-hinh.js';
+import { TRUM, TRUNG } from './cau-hinh.js';
 import { TAM_BUC } from './tuy-chinh.js';
 
 export let HALF_W = 46, HALF_H = 32;                 // nửa bề rộng sân, đổi theo từng thế giới
@@ -154,7 +154,7 @@ export class Sim {
     this.units.splice(i, 1); this.money += this.sellValue(u); this.refresh(); this.emit('sell', { u });
   }
   stats(u, level = u.level) {
-    const d = u.d, up = UP_DMG[level - 1], star = 1 + .12 * (this.P[u.o]?.stars[u.id] || 0), supp = 1 + .3 * (level - 1);
+    const d = u.d, up = UP_DMG[level - 1], star = 1 + (d.dmg ? TRUNG.moiSao.danh : TRUNG.moiSao.hoTro) * (this.P[u.o]?.stars[u.id] || 0), supp = 1 + .3 * (level - 1);
     return {
       dmg: d.dmg * up * star, dot: (d.dot || 0) * up * star, cd: d.cd, range: d.range * (1 + .06 * (level - 1)) * (d.dmg && this.cao(u.x, u.z) ? TAM_BUC : 1) * (u.tamT > 0 ? 1 - u.tamM : 1),
       buff: (d.buff || 0) * (d.even ? level : supp) * star,   // even: mỗi cấp cộng đều một nấc

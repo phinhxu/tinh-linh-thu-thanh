@@ -97,4 +97,11 @@ export const TRIEU_HOI = {
   lichSu: 100,                                   // số lượt gần nhất được lưu
 };
 /* ---------- Unit trùng: đổi thành mảnh của chính unit đó, dùng mảnh để tăng sao. Luật ở js/trung-lap.js ---------- */
-export const TRUNG = { manh: { R: 10, SR: 10, SSR: 10, UR: 10 }, ngocDuSao: { R: 20, SR: 20, SSR: 20, UR: 20 }, giaSao: [10, 10, 10, 10, 10] };   // giaSao: mảnh cần để lên sao 1, 2, 3, 4, 5
+export const TRUNG = {
+  manh: { R: 10, SR: 10, SSR: 10, UR: 10 },          // mảnh nhận được mỗi lần trùng
+  giaSao: { R: [10, 20, 30, 40, 50], SR: [10, 10, 20, 30, 30], SSR: [10, 10, 10, 20, 20], UR: [10, 10, 10, 10, 10] },   // mảnh cần để lên sao 1, 2, 3, 4, 5
+  ngocDuSao: { R: 10, SR: 20, SSR: 60, UR: 200 },    // trùng khi đã đủ mảnh cho 5 sao
+  moiSao: { danh: .12, hoTro: .06 },                 // sức mạnh thêm mỗi sao: nhân vật đánh, nhân vật hỗ trợ hoặc kiếm vàng
+};
+/* ---------- Tài khoản: dán URL ứng dụng web Apps Script vào đây, cách cài ở may-chu/HUONG-DAN.md. Để trống thì game chưa bắt đăng nhập ---------- */
+export const MAY_CHU = '';

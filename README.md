@@ -5,7 +5,7 @@ Game thủ thành 3D chạy trên trình duyệt (PC và điện thoại), làm 
 ## Cách chơi
 
 - Triệu hồi nhân vật bằng ngọc, chọn tối đa 5 nhân vật vào đội.
-- Vào mục Nhân vật, bấm vào từng con để xem trước chiêu.
+- Vào mục Nhân vật, bấm vào từng con để xem chỉ số, kỹ năng, xếp đội và tăng sao.
 - Trong trận bạn điều khiển nhân vật chính đi khắp bản đồ. Chọn thẻ nhân vật, bấm lên cỏ để đặt, rồi gọi đợt quái.
 - Bấm vào nhân vật đã đặt để nâng cấp, bán, đổi mục tiêu ưu tiên.
 - Trụ hết số đợt của màn để thắng và mở màn tiếp theo.
