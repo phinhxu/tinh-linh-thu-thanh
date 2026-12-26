@@ -1,4 +1,5 @@
 // Hiệu ứng chiêu. Mỗi nhân vật có một mục riêng trong CAST (theo số thứ tự).
+import { khuyetDiem, khuyetLan, quyKhong, songHong } from './vfx-hu-khong.js';
 import { thoiLuan, thoiKhong } from './vfx-thoi-gian.js';
 import { phienBai, troChoi } from './vfx-xoa-so.js';
 import { amBa, giaoHuong, congHuong } from './vfx-vang-vong.js';
@@ -139,6 +140,8 @@ export class Vfx {
   songThan(o) { songThan(this, o); }
   niuChan(o) { niuChan(this, o); }
   phanXa(o) { phanXa(this, o); }
+  khuyet(o) { khuyetLan(this, o); }
+  songHong(o) { songHong(this, o); }
   nguGat(o) { nguGat(this, o); }
   giamCam(o) { giamCam(this, o); }
   phongMui(o) { phongMui(this, o); }
@@ -178,7 +181,7 @@ const CAST = {
   32: (F, a, b, c, r, to) => { F.add('ball', '#fff3b0', .5, m => m.position.set(a.x, a.y + 3.6, a.z), (m, k) => { m.scale.setScalar(1.1 * hump(Math.min(1, k + .1))); }, 1); const s = V(a.x, a.y + 3.6, a.z); let p = s; to.forEach((t, i) => { const q = p; F.wait(i * .045, () => { F.beam(q, t, c, .5, .35); F.beam(q, t, '#ffffff', .18, .35); F.pillar(t, 1, c, 13, .55, .6); F.ring(t, 1.7, '#fff3b0', .45); F.rise(t, .8, '#fff3b0', { n: 3, s: .16, h: 2.6, T: .6 }); }); p = t; }); },
   33: (F, a, b, c, r, to, u) => kiemSongXa(F, a, b, u.ben || 1),
   34: (F, a, b, c, r) => danhDiaChan(F, a, b, r),
-  35: (F, a, b, c, r) => { const p = V(b.x, 1.7, b.z); F.shoot(a, p, '#12051f', { s: .45, T: .2, end: () => { F.add('ball', '#0a0312', .9, m => m.position.copy(p), (m, k) => m.scale.setScalar(1.7 * (k < .75 ? ease(k / .75) : (1 - k) * 4)), 1); for (const [q, w] of [[.35, 2.6], [-.3, 3.3]]) F.add('hoop', c, .95, m => { m.position.copy(p); m.rotation.set(PI / 2 + q, 0, 0); }, (m, k) => { m.rotation.z += .3; m.scale.setScalar(w * (1 - k * .6)); m.material.opacity = 1 - k * k; }, 1); F.suck(p, r * 1.1, '#d9a8ff', 18, .8); F.wait(.75, () => { F.ring(b, r, '#ffffff', .35); F.dome(b, r, c, .4, .5); }); } }); },
+  35: (F, a, b, c, r, to, u) => khuyetDiem(F, a, b, u, to[0]),
 };
 const AURA = {
   7: () => {}, // HoaChuc trong vfx-bach-hoa.js
@@ -205,7 +208,7 @@ const ULTFX = {
   32: (F, { c }) => { const g = V(c.x, 2, c.z), top = V(c.x - 14, 34, c.z - 12); for (const [s, col, o] of [[6.4, '#ff9a1f', .35], [5, '#ffc93d', .7], [3.8, '#fff6c9', 1]]) F.add('ball', col, .95, () => {}, (m, k) => { m.position.lerpVectors(top, g, k * k); m.scale.setScalar(s * Math.min(1, k * 4)); }, o); F.wait(.9, () => { for (const [r, col, t, o] of [[14, '#fff6c9', .7, .9], [18, '#ffb020', 1.1, .6], [22, '#ff6a1f', 1.5, .4]]) F.dome(c, r, col, t, o); F.ring(c, 26, '#fff6c9', 1); F.pillar(c, 8, '#ffe08a', 40, 1.1, .7); F.burst(g, '#ffb020', 30, 14); F.quake?.(1.1); }); },
   33: (F, o) => ultSongXa(F, o),
   34: (F, o) => o.u.level >= 5 ? ultDiaTich(F, o) : ultDiaChan(F, o),
-  35: (F, { c }) => { const p = V(c.x, 4.5, c.z); F.add('ball', '#05010a', 2, m => m.position.copy(p), (m, k) => m.scale.setScalar(4.6 * (k < .65 ? ease(k / .65) : Math.max(0, (1 - k) / .35))), 1); for (let i = 0; i < 4; i++) F.add('hoop', i % 2 ? '#ffffff' : '#a13dff', 2, m => { m.position.copy(p); m.rotation.set(PI / 2 + (i - 1.5) * .22, 0, 0); }, (m, k) => { m.rotation.z += .25; m.scale.setScalar((6 + i * 2.2) * Math.min(1, k * 5) * (1 - k * k * .8)); m.material.opacity = 1 - k * k; }, 1); for (let i = 0; i < 4; i++) F.wait(i * .28, () => F.suck(c, 20, i % 2 ? '#d9a8ff' : '#5a2f90', 22, 1)); F.wait(1.3, () => { F.dome(c, 20, '#a13dff', .9, .6); F.dome(c, 12, '#ffffff', .5, .9); F.ring(c, 24, '#ffffff', .8); F.burst(p, '#a13dff', 26, 12); F.quake?.(.9); }); },
+  35: (F, o) => quyKhong(F, o),
   1: () => {}, // vẽ trong phongLuan, gọi khi biết đoạn đường bánh xe gió lăn qua
   4: (F, o) => daiVuChau(F, o),
   5: (F, o) => vanMoc(F, o),

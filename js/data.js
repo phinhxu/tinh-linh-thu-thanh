@@ -55,7 +55,7 @@ export const UNITS = [
   U(32,'Thái Dương','UR','chain','#ffd75e',460,95,1.1,7,{n:7},'Tia nắng lan qua 7 mục tiêu.'),
   U(33,'Song Xà','SSR','single','#4fd08a',250,34,.55,6,{},'Bạch xà và thanh xà thay nhau vung kiếm.'),
   U(34,'Trấn Nguyên','SSR','splash','#7ea84a',280,72,1.8,5.6,{r:2.8,air:false},'Động đất diện rộng, không trúng quái bay.'),
-  U(35,'Hư Không','UR','splash','#b4bbd6',470,110,1.8,6.5,{r:2.4,exec:.15},'Hố đen xóa quái thường dưới 15% máu.'),
+  U(35,'Hư Không','UR','chain','#b4bbd6',470,110,1.8,6.5,{n:3,wind:.4,khuyet:[.7,.5],kieu:'Khuyết không gian, tối đa 3 mục tiêu'},'Khuyết Điểm: xóa một mảnh không gian ngay trên thân mục tiêu chính (100% sát thương), vết nứt lan sang hai con gần nhất (70% và 50%), trúng cả quái bay. Nội tại Song Sinh Nguyên Thủy khi cùng Hi Vọng đạt cấp 4 và đứng gần nhau.'),
   U(36,'Hi Vọng','UR','support','#f4a6c6',420,0,1,6.5,{buff:.35,haste:.15},'Tăng 35% sát thương, 15% tốc đánh.'),
 ];
 for (const u of UNITS) { u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
