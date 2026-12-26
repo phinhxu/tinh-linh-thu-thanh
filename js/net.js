@@ -1,7 +1,7 @@
 // Phòng chơi chung qua kết nối trực tiếp giữa các máy (WebRTC, thư viện PeerJS). Không cần máy chủ riêng.
 // Máy chủ phòng tính luật chơi và phát trạng thái 10 lần mỗi giây. Chủ phòng thoát thì một người khác tự lên thay với đúng trạng thái đó.
 const PRE = 'tinhlinh-thuthanh-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', KEY = 'tinh-linh-thu-thanh-cid';
-export const MAX_PLAYERS = 4, COLORS = ['#1fa08f', '#e0693f', '#6a5be0', '#d8a01f'];
+export const MAX_PLAYERS = 3, COLORS = ['#1fa08f', '#e0693f', '#6a5be0', '#d8a01f'];
 const sleep = t => new Promise(r => setTimeout(r, t)), rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('');
 let cid; try { cid = localStorage.getItem(KEY) || rand(10); localStorage.setItem(KEY, cid); } catch { cid = rand(10); }
 export const clean = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);

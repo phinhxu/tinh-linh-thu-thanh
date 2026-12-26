@@ -24,7 +24,7 @@ Game thủ thành 3D chạy trên trình duyệt (PC và điện thoại), làm 
 - `js/dot-rung.js`, `js/dot-bien.js`: từng đợt quái của World 1 và 2.
 - `js/data.js`: chỉ số nhân vật. `js/ult.js`: tuyệt chiêu.
 
-## Chơi với bạn bè (tối đa 4 người)
+## Chơi với bạn bè (tối đa 3 người)
 
 1. Mở mục **Chơi với bạn**, đặt tên, bấm **Tạo phòng**.
 2. Bấm **Gửi link mời bạn**. Bạn bè mở link rồi bấm **Vào**, hoặc tự gõ mã 5 ký tự.
