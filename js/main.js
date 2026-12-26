@@ -1,7 +1,7 @@
 import { UNITS, byId, RARITY, TEAM, MAX_STAR, MAX_LEVEL, trung } from './data.js';
 import { Battle, art, ava, short } from './battle.js';
 import { WORLDS, STAGE_COUNT, makeStage, starsFor } from './worlds.js';
-import { batXoay, khoaNgang, dangDoc, daCai, DT, IOS } from './xoay.js';
+import { batXoay, khoaNgang, daCai, DT, IOS } from './xoay.js';
 import { ULT, KET_HOP, tamUlt } from './ult.js';
 import { sfx, setMuted } from './sound.js';
 import { GEM, TRIEU_HOI, TRUNG, DIEM_DANH, NHIEM_VU } from './cau-hinh.js';
@@ -307,7 +307,7 @@ async function connect(code, back) {
 }
 function leave() { net?.close(); net = null; hooks.status(''); const q = new URLSearchParams(location.search); q.delete('phong'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '')); if (battle) { battle.destroy(); battle = null; } $('#dialog').close(); tab = 'home'; lobby(); }
 async function resume() {
-  const m = readMatch(); if (!m) return lobby(); khoaNgang(); if (!m.code) return enter(m.w, m.n, m.id, m.s), battle && (battle.paused = true, hud(), toast('Bấm Tiếp tục khi sẵn sàng'));
+  const m = readMatch(); if (!m) return lobby(); khoaNgang(); if (!m.code) return enter(m.w, m.n, m.id, m.s);
   if (!await connect(m.code, true) || !net.host) return;                       // còn người giữ phòng: họ sẽ gửi trận mới nhất
   net.start(m.w, m.n, m.id); m.s.P[net.pid] ||= { money: makeStage(m.w, m.n).vang, stars: save.owned, ults: {} }; enter(m.w, m.n, m.id, m.s); if (battle) { battle.sim.heads = net.online; net.announce(); }
 }
@@ -316,26 +316,25 @@ const keep = () => { if (ADMIN || !battle || battle.sim.over) return; try { loca
 addEventListener('pagehide', keep);
 /* ---------- Chạy ngầm: chuyển tab, thu nhỏ hay sang ứng dụng khác thì trận vẫn chạy ----------
  Máy tính: nhịp 10 lần/giây chạy trong worker nên không bị trình duyệt làm chậm khi chuyển tab.
- Điện thoại đóng băng cả trang khi sang ứng dụng khác, nên lúc quay lại thì chạy bù đúng bấy nhiêu giây, tối đa BU_TOI_DA. Trận người chơi tự bấm tạm dừng thì không chạy */
+ Điện thoại đóng băng cả trang khi sang ứng dụng khác, nên lúc quay lại thì chạy bù đúng bấy nhiêu giây, tối đa BU_TOI_DA. Game không có tạm dừng, chơi một mình hay chơi chung đều luôn chạy */
 const BU_TOI_DA = 1800; let nhipCuoi = Date.now(), an = document.hidden, bu = 0, vang = 0, nb = 0, buCuaTran = null;
-const chayDuoc = () => battle && !battle.paused && !battle.sim.over && !battle.sim.remote;
+const chayDuoc = () => battle && !battle.sim.over && !battle.sim.remote;
 function chayBu(ms) {                // chạy phần còn nợ, mỗi lần không quá ms mili giây để máy không đứng hình
   const t0 = performance.now(); while (bu > .001 && chayDuoc() && buCuaTran === battle && performance.now() - t0 < ms) { const d = Math.min(bu, .1); bu -= d; battle.tick(d); if (!battle) break; if ((battle.nTu = (battle.nTu || 0) + 1) % 3 === 0 && chayDuoc()) autoUlt(); if (battle.nTu % 12 === 0) tuGoi(); }
   if (bu > .001 && chayDuoc() && buCuaTran === battle) return false; bu = 0; if (battle) battle.dangBu = false; return true;
 }
-function veBu() { if (chayBu(24)) { if (battle) { battle.last = performance.now(); hud(); if (vang >= 10 && !battle.sim.over) toast(`Trận đã chạy tiếp ${vang >= 60 ? Math.floor(vang / 60) + ' phút ' : ''}${Math.round(vang % 60)} giây lúc bạn vắng mặt`); } vang = 0; if (dangDoc()) dungDoc(); } else requestAnimationFrame(veBu); }
+function veBu() { if (chayBu(24)) { if (battle) { battle.last = performance.now(); hud(); if (vang >= 10 && !battle.sim.over) toast(`Trận đã chạy tiếp ${vang >= 60 ? Math.floor(vang / 60) + ' phút ' : ''}${Math.round(vang % 60)} giây lúc bạn vắng mặt`); } vang = 0; } else requestAnimationFrame(veBu); }
 function nhip() {
   const now = Date.now(), dt = Math.max(0, now - nhipCuoi) / 1000, truoc = an; nhipCuoi = now; an = document.hidden;
-  if (!truoc && an && battle && dungXoay === battle) { battle.paused = false; dungXoay = null; }      // chỉ dừng vì cầm dọc, giờ rời trang thì cho chạy tiếp
   if (truoc && chayDuoc()) { if (buCuaTran !== battle) { buCuaTran = battle; bu = vang = 0; } bu = Math.min(net ? 2 : BU_TOI_DA, bu + dt); vang += dt; if (an) chayBu(80); }
-  if (truoc && !an) { if (bu > .001 && chayDuoc()) { battle.dangBu = true; veBu(); } else { vang = bu = 0; if (battle) hud(); if (dangDoc()) dungDoc(); } }
+  if (truoc && !an) { if (bu > .001 && chayDuoc()) { battle.dangBu = true; veBu(); } else { vang = bu = 0; if (battle) hud(); } }
 }
 document.addEventListener('visibilitychange', nhip); addEventListener('pageshow', nhip);
 const clock = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })));
 clock.onmessage = () => {
   nb++; nhip(); if (!battle) return; if (nb % 20 === 0) keep();
   if (net?.host && net.conns.size && net.playing) { net.snap(battle.sim.save(nb % 5 === 0), bag, { sp: battle.speed, auto }); bag = []; } if (net) net.pos(battle.where());
-  if (nb % 3 === 0 && !an && !battle.dangBu && !battle.sim.over && !battle.paused) autoUlt();
+  if (nb % 3 === 0 && !an && !battle.dangBu && !battle.sim.over) autoUlt();
 };
 function cutin(u, U) {               // bảng tên chiêu nép bên trái, không che giữa màn hình
   const c = $('#cut'); c.innerHTML = `${ava(u.id)}<div><small>${u.d.name}</small><b>${U.name}</b></div>`; c.style.setProperty('--c', RARITY[u.d.rarity].color); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
@@ -355,7 +354,7 @@ function hud() {
   if (!battle) return; const s = battle.sim;
   $('#money').textContent = `${s.money} vàng`; $('#lives').textContent = `${s.lives}/20`; $('#life').style.setProperty('--k', s.lives / 20); $('#wave').textContent = stage.inf ? `Đợt ${s.wave}` : `Đợt ${s.wave}/${stage.waves}`;
   $('#go').hidden = s.active || !!s.over; goiDot();
-  $('#speed').innerHTML = `Tốc độ <i class="${battle.speed > 0 ? 'on' : ''}"></i><i class="${battle.speed > 1 ? 'on' : ''}"></i><i class="${battle.speed > 2 ? 'on' : ''}"></i> <b>${battle.speed}X</b>`; $('#auto').setAttribute('aria-pressed', auto); $('#pause').hidden = !!net; $('#pause').dataset.label = battle.paused ? 'Tiếp tục' : 'Tạm dừng'; $('#pause').firstChild.textContent = battle.paused ? '▶' : 'II';
+  $('#speed').innerHTML = `Tốc độ <i class="${battle.speed > 0 ? 'on' : ''}"></i><i class="${battle.speed > 1 ? 'on' : ''}"></i><i class="${battle.speed > 2 ? 'on' : ''}"></i> <b>${battle.speed}X</b>`; $('#auto').setAttribute('aria-pressed', auto);
   $('#party').innerHTML = net ? net.list.map(m => `<li class="${m.on ? '' : 'off'}"><i style="background:${COLORS[m.color | 0]}"></i>${esc(m.name)} <b>${+s.P[m.pid]?.money || 0}</b></li>`).join('') : '';
   if (!$('#hand').children.length || $('#hand').dataset.t !== save.team.join()) { $('#hand').dataset.t = save.team.join(); $('#hand').innerHTML = save.team.map((id, i) => `<button class="unit" data-place="${id}" title="${byId[id].desc}" style="--c:${RARITY[byId[id].rarity].color}">${card(id, `<i>${byId[id].cost}</i>`)}<u>${i + 1}</u></button>`).join(''); }
   for (const b of $('#hand').children) { const id = +b.dataset.place; b.classList.toggle('poor', s.money < byId[id].cost); b.setAttribute('aria-pressed', battle.placing === id); }
@@ -393,10 +392,10 @@ function over(win) {
     ${wait ? '<p>Chờ chủ phòng chọn màn tiếp theo.</p>' : ''}<div class="row">${wait ? '<button class="ghost" data-leave>Rời phòng</button></div></div>' : `${next ? `<button class="cta hot" data-next="${next}">Màn tiếp theo<small>${next[0] + 1}-${next[1] + 1}</small></button>` : ''}<button class="cta" data-again>Chơi lại</button><button class="ghost" data-home>${net ? 'Về phòng' : 'Về sảnh'}</button></div></div>`}`; setTimeout(() => battle && !$('#dialog').open && $('#dialog').showModal(), 700);
 }
 function quit(next) { battle?.destroy(); battle = null; $('#panel').hidden = true; $('#dialog').close(); $('#hand').dataset.t = ''; if (next) return next(); if (net?.host) net.lobby(); tab = net ? 'room' : 'battle'; lobby(); }
-const tuGoi = () => { if (battle && auto && !battle.sim.remote && !battle.paused && !battle.sim.active && !battle.sim.over && battle.sim.wave) battle.sim.startWave(); }; setInterval(() => { if (!an && !battle?.dangBu) tuGoi(); }, 1200);
+const tuGoi = () => { if (battle && auto && !battle.sim.remote && !battle.sim.active && !battle.sim.over && battle.sim.wave) battle.sim.startWave(); }; setInterval(() => { if (!an && !battle?.dangBu) tuGoi(); }, 1200);
 
 /* ---------- Sự kiện ---------- */
-const speed = () => { if (net && !net.host) return toast('Chủ phòng chỉnh tốc độ'); battle.speed = battle.speed % 3 + 1; hud(); }, pause = () => { if (net) return toast('Chơi chung thì không tạm dừng được'); battle.paused = !battle.paused; hud(); };
+const speed = () => { if (net && !net.host) return toast('Chủ phòng chỉnh tốc độ'); battle.speed = battle.speed % 3 + 1; hud(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const D = b.dataset; if (ADMIN && AD.bam(D)) return; if (battle) b.blur();
   if (D.tab) { tab = D.tab; lobby(); scrollTo(0, 0); $('#page').scrollTop = 0; } else if (D.mode) { mode = D.mode; lobby(); } else if (D.world) { world = +D.world; lobby(); } else if (D.n) start(world, D.n === 'inf' ? 'inf' : +D.n); else if (D.next) { const [w, n] = D.next.split(',').map(Number); world = w; quit(() => start(w, n)); } else if (D.info) { veKq = 'kq' in D ? 'kq' : 'tupool' in D ? 'pool' : ''; info(+D.info); } else if (D.step) step(+D.step);  else if (D.filter) { filter = D.filter; lobby(); }
@@ -410,19 +409,18 @@ document.addEventListener('click', e => {
     const s = battle.sim, u = battle.selected;
     if (D.ult) castUlt(+D.ult); else if (D.place) battle.setPlacing(battle.placing === +D.place ? null : +D.place); else if ('up' in D) ask('up', u.uid); else if ('sell' in D) ask('sell', u.uid); else if (D.autoult) { save.auto[D.autoult] = !save.auto[D.autoult]; store(); panel(); } else if ('unselect' in D) battle.select(null);
     else if ('target' in D) { const k = Object.keys(TARGET); const t = k[(k.indexOf(u.target) + 1) % k.length]; ask('aim', u.uid, t); u.target = t; panel(); }
-    else if (b.id === 'go') ask('wave'); else if (b.id === 'speed') speed(); else if (b.id === 'pause') pause(); else if (b.id === 'view') battle.toggleView(); else if (b.id === 'jump') battle.jump(); else if (b.id === 'auto') { if (net && !net.host) return toast('Chủ phòng bật tự gọi đợt'); auto = !auto; hud(); }
-    else if (b.id === 'quit') { if (!net) battle.paused = true; hud(); $('#dialog').innerHTML = net ? `<div class="result"><h2>Rời phòng?</h2><p>Các bạn còn lại vẫn chơi tiếp. Bạn vào lại bằng mã ${net.code}, vàng và nhân vật vẫn còn.</p><div class="row"><button class="cta" data-close>Ở lại</button><button class="ghost" data-leave>Rời phòng</button></div></div>` : `<div class="result"><h2>Rời trận?</h2><p>Bỏ trận thì trận này không được lưu lại.</p><div class="row"><button class="cta" data-close>Chơi tiếp</button><button class="ghost" data-giveup>Bỏ trận</button></div></div>`; $('#dialog').showModal(); }
+    else if (b.id === 'go') ask('wave'); else if (b.id === 'speed') speed(); else if (b.id === 'view') battle.toggleView(); else if (b.id === 'jump') battle.jump(); else if (b.id === 'auto') { if (net && !net.host) return toast('Chủ phòng bật tự gọi đợt'); auto = !auto; hud(); }
+    else if (b.id === 'quit') { $('#dialog').innerHTML = net ? `<div class="result"><h2>Rời phòng?</h2><p>Các bạn còn lại vẫn chơi tiếp. Bạn vào lại bằng mã ${net.code}, vàng và nhân vật vẫn còn.</p><div class="row"><button class="cta" data-close>Ở lại</button><button class="ghost" data-leave>Rời phòng</button></div></div>` : `<div class="result"><h2>Rời trận?</h2><p>Bỏ trận thì trận này không được lưu lại.</p><div class="row"><button class="cta" data-close>Chơi tiếp</button><button class="ghost" data-giveup>Bỏ trận</button></div></div>`; $('#dialog').showModal(); }
   }
 });
 $('#dialog').addEventListener('close', () => {
-  if (veKq) { const v = veKq; veKq = ''; return v === 'pool' ? poolDay() : hienKq(false); }
-  if (battle && !net && !battle.sim.over && battle.paused) { battle.paused = false; hud(); } });
+  if (veKq) { const v = veKq; veKq = ''; return v === 'pool' ? poolDay() : hienKq(false); } });
 document.addEventListener('submit', e => { if (e.target.id !== 'joinform') return; e.preventDefault(); const c = clean($('#codein').value); if (c.length < 5) return toast('Mã phòng có 5 ký tự'); codeIn = c; connect(c); });
 $('#dialog').addEventListener('cancel', e => { if (battle?.sim.over) e.preventDefault(); });
 addEventListener('keydown', e => {
   if ($('#dialog .ct') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return step(e.key === 'ArrowLeft' ? -1 : 1);
   if (!battle || $('#dialog').open) return; const n = +e.key;
-  if (n >= 1 && n <= save.team.length) battle.setPlacing(save.team[n - 1]); else if (e.key === 'Escape') { battle.setPlacing(null); battle.select(null); } else if (e.key === 'Enter') { if (e.target.closest?.('button')) return; if (!battle.sim.active) ask('wave'); } else if (e.code === 'KeyV') battle.toggleView(); else if (e.code === 'KeyP') pause();
+  if (n >= 1 && n <= save.team.length) battle.setPlacing(save.team[n - 1]); else if (e.key === 'Escape') { battle.setPlacing(null); battle.select(null); } else if (e.key === 'Enter') { if (e.target.closest?.('button')) return; if (!battle.sim.active) ask('wave'); } else if (e.code === 'KeyV') battle.toggleView();
   const u = battle?.selected; if (!u || u.o !== battle.sim.me || e.repeat || e.ctrlKey || e.metaKey) return;
   if (e.code === 'KeyU') ask('up', u.uid); else if (e.code === 'KeyX') ask('sell', u.uid); else if (e.code === 'KeyF' && ULT[u.id]) castUlt(u.id); else if (e.code === 'KeyZ' && ULT[u.id]) { save.auto[u.id] = !save.auto[u.id]; store(); panel(); }
 });
@@ -433,10 +431,8 @@ if (TK.bat && !ADMIN) {
   dangTai = !!TK.dangVao(); cua(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); });
 }
 if (loiNhan) toast(loiNhan);
-/* ---------- Điện thoại chơi ngang: cầm dọc thì tự tạm dừng trận chơi một mình, xoay ngang lại thì chạy tiếp, trừ khi người chơi đã tự tạm dừng từ trước ---------- */
-let dungXoay = null; const dungDoc = () => { if (battle && !net && !battle.sim.over && !battle.paused) { battle.paused = true; dungXoay = battle; hud(); } };
+/* ---------- Điện thoại chơi ngang: cầm dọc thì hiện màn che, trận vẫn chạy ---------- */
 batXoay(k => {
-  if (!battle) { dungXoay = null; return; } battle.keys.clear(); battle.stick = { x: 0, y: 0 };
-  if (k) { if (!document.hidden && !battle.dangBu) dungDoc(); }      // xoay dọc vì đang sang ứng dụng khác thì không dừng
-  else { if (dungXoay === battle && !net && !battle.sim.over && !$('#dialog').open) { battle.paused = false; hud(); } dungXoay = null; battle.resize(); }
+  if (!battle) return; battle.keys.clear(); battle.stick = { x: 0, y: 0 };
+  if (!k) battle.resize();
 });

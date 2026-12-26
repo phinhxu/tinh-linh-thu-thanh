@@ -3,7 +3,6 @@ const ua = navigator.userAgent; export const IOS = /iPhone|iPod/.test(ua);
 export const DT = IOS || /Android.*Mobile/.test(ua) || matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600;
 const doc = matchMedia('(orientation:portrait)'), goc = document.documentElement;
 const khoaDuoc = () => !IOS && !!goc.requestFullscreen && !!screen.orientation?.lock;
-export const dangDoc = () => DT && doc.matches;
 // Android: toàn màn hình rồi khóa ngang. Phải gọi ngay trong lúc người chơi bấm nút. Máy không hỗ trợ thì bỏ qua
 export async function khoaNgang() {
   if (!DT || !khoaDuoc()) return;

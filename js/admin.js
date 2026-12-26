@@ -16,7 +16,7 @@ export function noi(h) {
 const apCo = s => { s.thu = { dat: co.dat, batTu: co.batTu }; };
 export const vaoTran = s => { apCo(s); if (co.vang) s.money = VO_HAN; };
 export function mo() {
-  const d = H.d(), b = H.battle(), S = H.stage(), s = b?.sim; if (b) b.paused = true;
+  const d = H.d(), b = H.battle(), S = H.stage(), s = b?.sim;
   d.innerHTML = `<div class="ad"><div class="ctdau"><h2>${b ? 'Thử trong trận' : 'Công cụ thử'}</h2><button class="ghost" data-close aria-label="Đóng">×</button></div>${b ? `
     <h4>Không giới hạn</h4><div class="adl">${bat('vang', 'Vàng vô hạn')}${bat('batTu', 'Cổng bất tử')}${bat('chieu', 'Tuyệt chiêu không hồi')}${bat('dat', 'Đặt không giới hạn số lượng')}</div>
     <h4>Tốc độ</h4><div class="adl nho">${[1, 2, 3, 5, 10].map(v => `<button class="ghost bat" data-ad="toc" data-v="${v}" aria-pressed="${b.speed === v}">x${v}</button>`).join('')}</div>

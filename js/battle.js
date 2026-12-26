@@ -83,7 +83,7 @@ const phangDat = o => {
 export class View {
   constructor(canvas, overlay, sim, hooks) {
     this.hooks = hooks; this.sim = sim; this.st = this.sim.stage;
-    this.speed = 1; this.paused = false; this.acc = 0; this.placing = null; this.selected = null;
+    this.speed = 1; this.acc = 0; this.placing = null; this.selected = null;
     this.uv = new Map(); this.ev = new Map(); this.pops = []; this.time = 0; this.shake = 0;
     this.canvas = canvas; this.overlay = overlay; this.ctx = overlay.getContext('2d'); this.map = hooks.map; this.keys = new Set(); this.stick = { x: 0, y: 0 };
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
@@ -280,7 +280,7 @@ export class Battle extends View {
   unfriend(pid) { const f = this.friends.get(pid); if (f) { this.scene.remove(f.p.g); this.friends.delete(pid); } }
   where() { const p = this.player, r = v => Math.round(v * 100) / 100; return [r(p.pos.x), r(p.pos.y), r(p.pos.z), r(p.face), r(p.move)]; }
   // trang đang bị che (chuyển tab, sang ứng dụng khác): trận vẫn chạy đúng nhịp như lúc đang nhìn, chỉ không vẽ. dt: giây thật
-  tick(dt) { if (!this.alive || this.paused) return; const S = 1 / 30, g = dt * this.speed; this.acc += g; this.time += g; while (this.acc >= S && !this.sim.over) { this.sim.step(S); this.acc -= S; } const E = this.sim.events; this.hooks.out?.(E); for (const v of E) if (v.type === 'ult') this.hooks.viec?.('ulti', v.u); const over = E.find(v => v.type === 'over'); E.length = 0; if (over) this.hooks.over(over.win); }
+  tick(dt) { if (!this.alive) return; const S = 1 / 30, g = dt * this.speed; this.acc += g; this.time += g; while (this.acc >= S && !this.sim.over) { this.sim.step(S); this.acc -= S; } const E = this.sim.events; this.hooks.out?.(E); for (const v of E) if (v.type === 'ult') this.hooks.viec?.('ulti', v.u); const over = E.find(v => v.type === 'over'); E.length = 0; if (over) this.hooks.over(over.win); }
   // Camera xoay quanh người chơi, hoặc quanh giữa bản đồ khi bật toàn cảnh
   camera(dt) {
     const p = this.player.pos, k = dt ? 1 - Math.exp(-dt * 10) : 1, to = this.overview ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(p.x, p.y + 2.6, p.z);
@@ -359,7 +359,7 @@ export class Battle extends View {
   setPlacing(id) { this.placing = id; if (id && byId[id].dung === 'buc' && this.sim.hills.length) this.hooks.toast(`${byId[id].name} chỉ đánh quái bay: đặt lên bục đá đang sáng`); this.mouse = matchMedia('(hover:hover)').matches ? this.mouse : null; if (id) { this.selected = null; this.ghost.clear(); this.ghost.add(makeFigure(id, this.ghostMat).root); } this.hooks.change(); }
   select(u) { this.selected = u; this.hooks.change(); }
   frame(dt) {
-    const gdt = this.paused || this.dangBu ? 0 : dt * this.speed, S = 1 / 30; this.acc += gdt; this.time += gdt;
+    const gdt = this.dangBu ? 0 : dt * this.speed, S = 1 / 30; this.acc += gdt; this.time += gdt;
     while (this.acc >= S) { this.sim.step(S); this.acc -= S; }
     this.events(); this.walk(dt); for (const o of this.friends.values()) o.p.follow(dt); this.camera(dt); this.world.update(this.time, dt, this.focus);
     this.actors(gdt, dt);
