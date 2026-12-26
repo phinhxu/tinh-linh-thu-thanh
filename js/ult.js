@@ -12,7 +12,9 @@ export const NHIP = { vong: .4, cot: 1.0, giang: 2.0 };
 // Trấn Nguyên cấp 5: vòng trấn địa, đất nứt, thằn lằn đá chui lên, dựng thân, gầm, giáng xuống, tan rã
 export const NHIP34R = { vong: .25, nut: .4, chui: .85, dung: 1.55, gam: 1.95, giang: 2.6, tan: 3.4, het: 4.3 };
 // Ngàn Nhát Bóng Đêm (2): hiện ra giữa bầy quái, nhát đầu, khoảng cách giữa các nhát, nhát kết, bán kính vòng
-export const NHIP2 = { hien: .35, chem: .8, gian: .11, xong: 1.95, r: 7 };
+export const NHIP2 = { hien: .35, chem: .8, gian: .11, xong: 1.95, r: 7, cuoi: 1.79 };
+// Nguyệt Thực Ngàn Nhát (2, cấp 5): trăng hiện, bóng che dần tới lúc đủ (du), phân thân bóng hiện (than), nhảy lên trước trăng (nhay), nhát thứ mười dồn vào cú bổ trăng khuyết lúc cuoi. Sát thương mỗi nhát như cũ
+export const NHIP2R = { trang: .15, hien: .45, than: .75, chem: 1.25, gian: .14, du: 2.55, nhay: 2.5, xong: 3.2, cuoi: 3.2, tan: 3.9, r: 7 }, nhip2 = u => (u === true || u?.level >= 5) ? NHIP2R : NHIP2;
 // Mưa Tên (24): bắn lên trời, vòng phép mở, đợt tên đầu, khoảng cách giữa các đợt, lúc vòng phép tan, bán kính vùng
 export const NHIP24 = { ban: .3, vong: .55, mua: 1.2, gian: .14, no: 2.65, r: 12 };
 // Vạn Vũ Liên Xạ (28): mũi đầu hiện, đủ đội hình, quay về mục tiêu, bắt đầu phóng, khoảng cách giữa các mũi, số mũi nhỏ, mũi lớn chờ thêm, thời gian bay, về thế; m1 m2: hệ số sát thương mũi nhỏ và mũi lớn
@@ -35,6 +37,8 @@ export const NHIP13 = { nang: .1, mo: .7, xu: 1.25, nhan: 2.35, soi: 2.5, vong: 
 export const NHIP4 = { tu: .15, du: 1.05, toi: 1.6, roi: 2.1, dap: 2.35, het: 3.0, r: 6 };
 // Ác Mộng Tập Thể (29): vòng ma pháp hiện, cổng mở sau lưng, trói quái (bắt đầu choáng), mắt mở trên trời, năng lượng hội tụ, nổ, cổng bắt đầu khép, về thế, bán kính vùng
 export const NHIP29 = { vong: .15, cong: .6, trum: 1.3, mat: 1.45, tu: 2.4, no: 2.8, dong: 3.35, het: 4.1, r: 15 };
+// Vĩnh Dạ Mộng Cảnh (29, cấp 5): trời hóa mộng, bầy mắt mở trên cao (mat), nhắm lại từ tu tới no thì mộng vỡ. Sát thương, thời gian trói như cũ
+export const NHIP29R = { vong: .15, cong: .55, trum: 1.3, mat: 1.15, tu: 3.0, no: 3.5, dong: 4.35, het: 5.1, r: 15 }, nhip29 = u => (u === true || u?.level >= 5) ? NHIP29R : NHIP29;
 // Vạn Tượng Kính Giới (18): gương lớn hiện sau lưng, các gương nhỏ xếp vòng cung, bắt đầu phóng tia, nổ (lúc này mới gây sát thương, một lần), gương tan, về thế
 export const NHIP18 = { kinh: .25, nhan: .8, tia: 1.4, no: 2.2, tan: 2.5, het: 3.0 };
 // Vạn Mộc Giáng Lâm (5): khép tay, lá xoay quanh người, cổ thụ mọc sau lưng, rễ ngầm phát sáng, rễ trồi lên (lúc này mới gây sát thương, một lần), hoa nở và sóng lan, cổ thụ tan, về thế
@@ -78,8 +82,8 @@ export const NHIP12R = { mo: .15, cong: .75, vong: .2, tach: .75, bai: .85, lon:
 // tầm của tuyệt chiêu tính từ người tung: xa(u) là bán kính cố định, không thì theo tầm đánh
 export const tamUlt = (U, u) => U.xa ? U.xa(u) : u.s.range * (U.tam || 1);
 export const ULT = {
-  2:  { name: 'Ngàn Nhát Bóng Đêm', cd: 40, m: 2, tint: '#1a0830', desc: 'Lặn vào bóng tối, hiện ra cạnh con quái nhiều máu nhất và chém 10 nhát, mỗi nhát gấp 2 sát thương. Quái khác trong vòng nhận một phần tư.',
-        run: (s, u, D, all, c) => { const p = { x: c.x, z: c.z }; u.t = Math.max(u.t || 0, NHIP2.xong + 1.1); for (let i = 0; i < 10; i++) s.after(NHIP2.chem + i * NHIP2.gian, () => { const t = c.dead ? s.strongest() : c; if (t) s.hit(t, D * 2, u); near(s.alive(), p, NHIP2.r).forEach(e => e !== t && s.hit(e, D * .5, u)); }); } },
+  2:  { name: 'Ngàn Nhát Bóng Đêm', cd: 40, m: 2, tint: '#1a0830', desc: 'Lặn vào bóng tối, hiện ra cạnh con quái nhiều máu nhất và chém 10 nhát, mỗi nhát gấp 2 sát thương. Quái khác trong vòng nhận một phần tư. Cấp 5, Nguyệt Thực Ngàn Nhát: trời hóa đêm, bốn phân thân bóng cùng chém, trăng bị che khuất thì bổ trăng khuyết khổng lồ xuống.',
+        run: (s, u, D, all, c) => { const p = { x: c.x, z: c.z }; const N = nhip2(u); u.t = Math.max(u.t || 0, N.xong + 1.1); for (let i = 0; i < 10; i++) s.after(i === 9 ? N.cuoi : N.chem + i * N.gian, () => { const t = c.dead ? s.strongest() : c; if (t) s.hit(t, D * 2, u); near(s.alive(), p, N.r).forEach(e => e !== t && s.hit(e, D * .5, u)); }); } },
   3:  { name: 'Vạn Lưu Hải Uyên', cd: 55, tint: '#0e6fa8', local: true, tam: 10 / 11, desc: 'Nước xoắn quanh người bay lên tụ thành cầu nước khổng lồ, rơi xuống bầy quái gây 350% sát thương trong tầm chiêu, cả quái bay, rồi dội thành một đợt sóng đẩy lùi quái và làm chậm 50% trong 4 giây (trùm lùi ít hơn, chậm 20% trong 2 giây). Cấp 5: dòng nước hóa thành thủy long.',
         run: (s, u, D, all, c, at) => { const N = nhip3(u), c5 = u.level >= 5, R = u.s.range * 10 / 11; u.t = Math.max(u.t || 0, N.het + .1); u.huy = (u.huy || 0) + 1; s.after(N.nem, () => {
           // cầu nước rơi ngay trước con dẫn đầu, nên sóng dội ra là đẩy cả bầy ngược về phía sau
@@ -120,8 +124,8 @@ export const ULT = {
           s.after(N.buff, () => { if (!s.units.includes(u)) return; const l = banDuoc(s, u).map(o => [o, +(Math.hypot(o.x - u.x, o.z - u.z) / N.R * N.quet).toFixed(2)]); s.emit('giaoHuong', { uid: u.uid, x: u.x, z: u.z, c5: u.level >= 5, nhanh: N.nhanh, manh: N.manh, hetHoa: +(N.tan - N.buff).toFixed(2), ai: l.map(([o, q]) => [o.uid, q]) });
             // cùng nguồn Thiên Vịnh thì không cộng dồn: lấy mức mạnh hơn, làm mới thời gian
             l.forEach(([o, q]) => s.after(q, () => { const con = o.vkT > 0; o.vkH = Math.max(con ? o.vkH : 0, N.nhanh); o.vkD = Math.max(con ? o.vkD : 0, N.manh); o.vkT = Math.max(con ? o.vkT : 0, N.keo); })); }); } },
-  29: { name: 'Ác Mộng Tập Thể', cd: 50, m: 6, tint: '#1c0838', don: NHIP29.trum, desc: 'Mở cổng mộng cảnh, trói mọi quái trong vùng rộng 4 giây (trùm 2 giây) rồi nổ gấp 6 sát thương, trúng cả quái bay.',
-        run: (s, u, D, all, c, at) => { const N = NHIP29, p = { x: at.x, z: at.z }; u.t = Math.max(u.t || 0, N.het + .1); s.after(N.trum, () => { const l = near(s.alive(), p, N.r); l.forEach(e => stun(e, 4)); s.emit('acMong', { u, ai: l.map(e => e.uid) }); }); s.after(N.no, () => near(s.alive(), p, N.r).forEach(e => s.hit(e, D * 6, u))); } },
+  29: { name: 'Ác Mộng Tập Thể', cd: 50, m: 6, tint: '#1c0838', don: u => nhip29(u).trum, desc: 'Mở cổng mộng cảnh, trói mọi quái trong vùng rộng 4 giây (trùm 2 giây) rồi nổ gấp 6 sát thương, trúng cả quái bay. Cấp 5, Vĩnh Dạ Mộng Cảnh: con mắt khổng lồ mở giữa trời đêm, nhốt quái trong bong bóng mộng, mắt nhắm lại thì mộng vỡ thành sen.',
+        run: (s, u, D, all, c, at) => { const N = nhip29(u), p = { x: at.x, z: at.z }; u.t = Math.max(u.t || 0, N.het + .1); s.after(N.trum, () => { const l = near(s.alive(), p, N.r); l.forEach(e => stun(e, 4)); s.emit('acMong', { u, ai: l.map(e => e.uid) }); }); s.after(N.no, () => near(s.alive(), p, N.r).forEach(e => s.hit(e, D * 6, u))); } },
   31: { name: 'Nguyệt Thực', cd: 60, m: 1.5, tint: '#08030f', desc: 'Bóng tối phủ cả bản đồ, mọi quái mất 1,5 lần sát thương mỗi giây trong 8 giây.', run: (s, u, D, all) => all.forEach(e => e.dots.set('ult31', { dps: D * 1.5, t: 8, u })) },
   32: { name: 'Mặt Trời Giáng Thế', cd: 60, m: 12, tint: '#ffb020', desc: 'Thả mặt trời xuống giữa đàn quái: gấp 12 sát thương ở tâm nổ, gấp 4 ở phần còn lại của bản đồ.',
         run: (s, u, D, all, c) => { const p = { x: c.x, z: c.z }; s.after(.9, () => s.alive().forEach(e => s.hit(e, D * (Math.hypot(e.x - p.x, e.z - p.z) < 14 ? 12 : 4), u))); } },

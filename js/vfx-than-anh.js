@@ -1,6 +1,9 @@
 // Chiêu của Thần Ảnh (id 2). chemThanAnh: đánh thường, nhát trăng khuyết. ultThanAnh: Ngàn Nhát Bóng Đêm, mốc giây ở NHIP2 trong js/ult.js.
 import * as THREE from 'three';
-import { NHIP2 } from './ult.js';
+import { nhip2 } from './ult.js';
+import { makeFigure } from './models.js';
+import { them } from './vfx-hoi-quy.js';
+import { vomDem, nguyetThuc, vetDat } from './vfx-troi-dem.js';
 import { V, PI, TAU, rnd, ease, clamp, paint, radial, soft, smoke, basic, facet, solid, flat, puff } from './vfx-dia-chan.js';
 // trăng khuyết: lưỡi cong nhọn hai đầu, quét từ trên xuống rồi tan dần theo đuôi. m quay về phía người xem
 export function khuyet(F, p, r, T, rz, flip, layers, order = 6) {
@@ -39,8 +42,8 @@ export function chemThanAnh(F, a, b) {
   });
 }
 
-export function ultThanAnh(F, { a, c: at, foes }) {
-  const N = NHIP2, c = V(at.x, 0, at.z), R = N.r, END = N.xong + .75, f0 = foes.find(f => Math.hypot(f.x - c.x, f.z - c.z) < .1), hi = f0?.fly ? 4.6 : 1.5, home = V(a.x, 0, a.z);
+export function ultThanAnh(F, { u, a, c: at, foes }) {
+  const c5 = u.level >= 5, N = nhip2(u), c = V(at.x, 0, at.z), R = N.r, END = N.xong + .75, f0 = foes.find(f => Math.hypot(f.x - c.x, f.z - c.z) < .1), hi = f0?.fly ? 4.6 : 1.5, home = V(a.x, 0, a.z);
   const vung = (p, D, T) => F.wait(D, () => { flat(F, p, vongDat, 2.6, T, .15, 1, k => [ease(clamp(k * 4)), Math.min(1, (1 - k) * 3)]); for (let i = 0; i < 6; i++) solid(F, CANH, T, (m, k) => { m.position.set(p.x, .08, p.z); m.rotation.y = i * 1.047 - k * 4; m.scale.set(2.1, 2.6 * Math.sin(PI * k) + .01, 2.1); }); F.rise(p, 1.6, '#c79dff', { n: 8, s: .14, h: 4, T: .7 }); });
   /* 1. chìm vào bóng, vệt đen lao sang giữa bầy quái */
   vung(home, 0, .6); F.wait(N.hien * .55, () => { const p = k => home.clone().lerp(c, k).setY(.5 + Math.sin(k * PI) * 1.2); F.ribbon(.22, 2, '#1d1038', .35, p, .95, 18); F.ribbon(.22, .55, '#b57bff', .28, p, 1, 18); });
@@ -56,8 +59,27 @@ export function ultThanAnh(F, { a, c: at, foes }) {
     for (let i = 0; i < 4; i++) F.wait(i * .4, () => F.rise(c, R * .85, i % 2 ? '#c79dff' : '#7a45d8', { n: 9, s: .17, h: 6, T: 1 }));
   });
   /* 3. mười nhát chém chồng lên nhau, đúng nhịp sát thương */
-  for (let i = 0; i < 10; i++) F.wait(N.chem + i * N.gian, () => { khuyet(F, V(c.x + rnd(-.5, .5), hi + rnd(-.2, .9), c.z + rnd(-.4, .4)), 3.2 + i % 3 * .8, .34, i * 2.2, i % 2 ? 1 : -1, TRANG, 13); if (i % 3 === 0) { chop(F, V(c.x + rnd(-2, 2), hi, c.z + rnd(-1.5, 1.5)), 2.2, .16); F.quake?.(.2); } });
+  for (let i = 0; i < 10; i++) F.wait(i === 9 ? N.cuoi : N.chem + i * N.gian, () => { if (c5 && i === 9) return; khuyet(F, V(c.x + rnd(-.5, .5), hi + rnd(-.2, .9), c.z + rnd(-.4, .4)), 3.2 + i % 3 * .8, .34, i * 2.2, i % 2 ? 1 : -1, TRANG, 13); if (i % 3 === 0) { chop(F, V(c.x + rnd(-2, 2), hi, c.z + rnd(-1.5, 1.5)), 2.2, .16); F.quake?.(.2); } });
   /* 4. nhát cuối: trăng khuyết khổng lồ, vòng sáng quét ra */
-  F.wait(N.xong, () => { F.quake?.(.6); khuyet(F, V(c.x, 3.4, c.z), 6.4, .6, .5, 1, TRANG, 18); khuyet(F, V(c.x, 3.4, c.z), 5.6, .55, .5, -1, TRANG, 18); chop(F, V(c.x, 2, c.z), 8, .35); F.ring(c, R * 1.25, '#e3c8ff', .5); F.wait(.1, () => F.ring(c, R * 1.1, '#8a4df0', .5)); });
+  if (c5) nguyet(F, u, c, R, N, hi); else F.wait(N.xong, () => { F.quake?.(.6); khuyet(F, V(c.x, 3.4, c.z), 6.4, .6, .5, 1, TRANG, 18); khuyet(F, V(c.x, 3.4, c.z), 5.6, .55, .5, -1, TRANG, 18); chop(F, V(c.x, 2, c.z), 8, .35); F.ring(c, R * 1.25, '#e3c8ff', .5); F.wait(.1, () => F.ring(c, R * 1.1, '#8a4df0', .5)); });
   F.wait(N.xong + .5, () => vung(home, 0, .55));
+}
+
+/* ---- cấp 5, Nguyệt Thực Ngàn Nhát: trời thành đêm, trăng tím bị bóng che dần; bốn phân thân bóng thay nhau lướt qua giữa bầy quái theo từng nhát; trăng khuất hẳn thì trăng khuyết khổng lồ bổ xuống ---- */
+const em = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const mBong = () => new THREE.ShaderMaterial({ transparent: true, uniforms: { a: { value: 0 }, y: { value: 0 } }, vertexShader: 'varying vec3 n; varying float h; void main(){ vec4 w = modelMatrix*vec4(position,1.); h = w.y; n = normalize(normalMatrix*normal); gl_Position = projectionMatrix*viewMatrix*w; }', fragmentShader: 'uniform float a, y; varying vec3 n; varying float h; void main(){ float f = pow(1. - abs(n.z), 1.5); vec3 c = mix(vec3(.012,.005,.035), vec3(.36,.14,.86), f); c = mix(c, vec3(.82,.66,1.), smoothstep(.75,1.,f)*.8); gl_FragColor = vec4(c, a*smoothstep(0.,.9,h - y));\n#include <colorspace_fragment>\n}' });
+function nguyet(F, u, c, R, N, hi) {
+  const eye = (F.eye || V(c.x, 14, c.z + 26)).clone(), E = eye.clone().sub(c).setY(0).normalize(), TR = c.clone().addScaledVector(E, -11).setY(9.2), T = N.tan + .55;
+  vomDem(F, c, T, .7, .6, '#0a0420', '#3b1d78', '#e9dcff');
+  // trăng hiện, bóng trượt qua, đủ ở N.du, nháy sáng khi trăng khuyết rời đi rồi tan
+  F.wait(N.trang, () => nguyetThuc(F, TR, T - N.trang, t => { const s = t + N.trang, p = em((s - .7) / (N.du - .7)), ra = em((s - N.tan) / .5); return [p, em(t / .45) * (1 - ra), 7.6 * (.8 + .2 * ease(clamp(t / .6))) * (1 + .05 * em((s - N.du) / .3)), .9 * Math.max(0, 1 - Math.abs(s - N.xong + .2) / .16)]; }));
+  // bốn phân thân: trồi lên quanh vòng, mỗi nhát một bóng lướt qua tâm sang bờ bên kia
+  F.wait(N.than, () => { const M = [0, 1, 2, 3].map(mBong), H = M.map((m, i) => makeFigure(2, m)), T1 = N.xong + .35 - N.than, goc = i => i * PI / 2 + .6, cho = (i, n) => { const g = goc(i) + n * PI; return V(c.x + Math.cos(g) * R * .7, 0, c.z + Math.sin(g) * R * .7); };
+    H.forEach(({ root, J }, i) => { const G = new THREE.Group(); G.add(root); root.traverse(m => { m.raycast = () => {}; m.frustumCulled = false; m.renderOrder = 5; }); const luot = []; for (let k = 0; k < 9; k++) if (k % 4 === i) luot.push(N.chem + k * N.gian - .07 - N.than);
+      them(F, G, T1, t => { let n = 0, q = 0; for (const l of luot) { if (t >= l + .16) n++; else if (t > l) q = (t - l) / .16; } const A = cho(i, n), B = cho(i, n + 1), tan = em((t - (N.nhay - N.than)) / .4); G.position.copy(A).lerp(B, em(q)); G.position.y = -3.6 * (1 - em((t - i * .05) / .3)) + 5 * tan * tan; const h = q ? B.clone().sub(A) : c.clone().sub(A); G.rotation.y = Math.atan2(h.x, h.z); M[i].uniforms.a.value = .92 * em(t / .15) * (1 - tan); J.body.rotation.x = q ? .35 : .06; J.la.rotation.set(q ? -1.7 + q * 1.4 : -2.3, 0, -.2); J.ra.rotation.set(q ? .5 : -.4, 0, .5); J.cape.rotation.x = q ? .9 : .15 + .06 * Math.sin(t * 5 + i); }, () => M[i].dispose());
+      luot.forEach((l, k) => F.wait(l, () => { const A = cho(i, k).setY(hi), B = cho(i, k + 1).setY(hi), P = q => A.clone().lerp(B, em(q)); F.ribbon(.16, 1.5, '#2a1258', .24, P, .8, 14, true); F.ribbon(.16, .3, '#e3c8ff', .2, P, 1, 14, true); })); }); });
+  // nhát cuối: trăng khuyết tách khỏi vầng nguyệt thực, lao xuống tâm, xé một đường dài trên đất
+  F.wait(N.xong - .2, () => { const P = k => TR.clone().lerp(V(c.x, 2.4, c.z), k * k); F.ribbon(.2, 4.4, '#2a1258', .3, P, .75, 16, true); F.ribbon(.2, 1.5, '#a56cff', .26, P, .95, 16, true); F.ribbon(.2, .4, '#ffffff', .2, P, 1, 16, true); });
+  F.wait(N.xong, () => { F.quake?.(.75); const g = Math.atan2(E.x, E.z), K = V(c.x, 4.6, c.z); khuyet(F, K, 8.6, .75, .35, 1, TRANG, 18); F.wait(.07, () => khuyet(F, K, 7.2, .6, .35, -1, TRANG, 18)); chop(F, V(c.x, 1.8, c.z), 9, .32); vetDat(F, c, g + .35, R * 1.75, 1.7, .95);
+    F.ring(c, R * 1.35, '#e3c8ff', .55); F.wait(.1, () => F.ring(c, R * 1.15, '#8a4df0', .55)); for (let i = 0; i < 3; i++) F.wait(i * .1, () => F.rise(c, R * .9, i % 2 ? '#c79dff' : '#efe2ff', { n: 12, s: .17, h: 7, T: 1.1 })); });
 }

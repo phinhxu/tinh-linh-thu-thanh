@@ -2,7 +2,7 @@
 // Khối đầu và chiều cao thân bằng Cung Thủ. Khớp riêng: "moon" vầng trăng, "cape" áo choàng, "crys" tinh thể trên tay, "orb" kiếm bóng bay quanh, "dust" bụi và vũng bóng.
 import { DUOI } from './duoi.js';
 import * as THREE from 'three';
-import { NHIP2 } from './ult.js';
+import { nhip2 } from './ult.js';
 export const PIVOT2 = { body: [0, 0, 0], head: [0, 2.32, 0], la: [-.7, 2.06, 0], ra: [.7, 2.06, 0], ll: [-.25, 1, 0], rl: [.25, 1, 0], moon: [0, 2.35, -.72], cape: [0, 2.16, -.3], crys: [1.4, 2.35, .72], orb: [0, 1.35, 0], dust: [0, 0, 0], sword: [0, -.92, .06, 'la'] };
 const INK = '#1d1826', INK2 = '#2b2338', PLUM = '#3b2c57', VIO = '#6b4bb0', LILAC = '#9d7fe0', PALE = '#d9ccf5', WHITE = '#efeaf8', SILVER = '#b9b4c9', SILVER2 = '#7d778f', GLOW = '#a05cff', LIT = '#e3c8ff', SKIN = '#f5dcd4', HAIR = '#211a2c', HAIR2 = '#352a47', HAIR3 = '#54407a', PI = Math.PI;
 const flat = (pts, hole) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x, y)); return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).translate(0, 0, -.5).toNonIndexed(); };
@@ -90,9 +90,12 @@ export function dang2(J, t, a) {  // chuyển động đứng yên của hào qu
   if (!J.bui) return; J.vung.rotation.y = -t * .5; for (let i = 0; i < J.bui.count; i++) { const u = (t * (.15 + i % 5 * .025) + i * .381) % 1, b = i * 2.4 - t * .4, r = 1.1 + i % 4 * .2 - u * .2; J.bui.setXYZ(i, Math.sin(b) * r, u * 3.6, Math.cos(b) * r); } J.bui.needsUpdate = true;
 }
 // dáng tuyệt chiêu: chìm vào bóng, hiện ra giữa bầy quái, chém liên hồi, chìm lại và về chỗ cũ. p: vị trí thân, dx dz: chỗ hiện ra so với chỗ đứng
-export function ult2(J, t, p, dx, dz) {
-  const c = x => Math.max(0, Math.min(1, x)), e = x => x * x * (3 - 2 * x), N = NHIP2, D = -5.4, T1 = N.xong + .3, away = t >= N.hien && t < T1 + .28; if (t > T1 + .62) { p.set(0, p.y, 0); return false; }
+export function ult2(J, t, p, dx, dz, c5) {
+  const c = x => Math.max(0, Math.min(1, x)), e = x => x * x * (3 - 2 * x), N = nhip2(!!c5), D = -5.4, T1 = N.xong + .3, away = t >= N.hien && t < T1 + .28; if (t > T1 + .62) { p.set(0, p.y, 0); return false; }
   const sink = t < N.hien ? e(c(t / N.hien)) : t < T1 ? 1 - e(c((t - N.hien) / .22)) : t < T1 + .28 ? e(c((t - T1) / .28)) : 1 - e(c((t - T1 - .28) / .3)); p.x = away ? dx : 0; p.z = away ? dz : 0; J.body.position.y += D * sink;
   const q = (t - N.chem) / N.gian; if (q > 0 && q < 10) { J.body.rotation.y = -q * PI * .8; J.la.rotation.set(-1.45, 0, -.55 + Math.sin(q * PI) * .35); J.ra.rotation.set(-.5, 0, 1.0); J.cape.rotation.x += .35; } else if (t >= N.xong - .25 && t < T1) { const h = e(c((t - N.xong + .25) / .25)); J.la.rotation.set(-2.9 + h * 2.3, 0, -.2); J.body.rotation.x = .2 * h; }
+  // cấp 5: vọt lên trước vầng trăng, giơ kiếm, rồi bổ thẳng xuống đúng nhịp nhát cuối
+  if (c5) { const len = e(c((t - N.nhay) / .38)), bo = c((t - N.xong + .13) / .13), h = len * (1 - bo * bo); J.body.position.y += 4.6 * h; if (t >= N.nhay && t < T1) { J.body.rotation.y = TAU2 * len; J.la.rotation.set(-2.95 * len + 2.2 * bo, 0, -.15); J.ra.rotation.set(-.7 * len, 0, .8 * len); J.body.rotation.x = -.18 * len + .42 * bo; J.cape.rotation.x += .75 * h; J.moon.rotation.z = len * 3; } }
   return true;
 }
+const TAU2 = Math.PI * 2;

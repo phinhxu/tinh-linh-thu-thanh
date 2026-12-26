@@ -2,7 +2,7 @@
 // Phần khối cứng (mặt, thân áo, trang sức) dựng ở đây; tóc, váy, dải lụa, vân sáng, cổng mộng cảnh là mặt cong có chất liệu riêng, tô trong js/vfx-mong-du.js.
 // Khớp: "la" "ra" bắp tay, "lb" "rb" cẳng tay, "toc" mái tóc, "tinh" tinh thể lơ lửng, "q1" "q2" hai quỹ đạo thiên thể.
 import * as THREE from 'three';
-import { NHIP29 } from './ult.js';
+import { nhip29 } from './ult.js';
 export const PIVOT29 = { body: [0, 0, 0], head: [0, 2.32, 0], la: [-.45, 2.02, 0], ra: [.45, 2.02, 0], lb: [0, -.44, 0, 'la'], rb: [0, -.44, 0, 'ra'], ll: [-.16, 1.02, .06], rl: [.16, 1.02, .06], toc: [0, 0, 0, 'head'], tinh: [0, 1.5, 0], q1: [0, .92, -.05], q2: [0, 2.42, -1.08] };
 const DEM = '#150d26', DEM2 = '#24163f', THAN_ = '#34205c', VIO = '#5b2fae', TIM = '#8a56e8', LAV = '#b993ff', LILAC = '#dcc6ff', BAC = '#dcd8ee', BAC2 = '#9d97b8', DA = '#f8ecf4', DA2 = '#e9d3e6', PI = Math.PI;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k;
@@ -112,8 +112,8 @@ export function dang29(J, t, a) {
   J.gio = Math.max(0, (J.gio || 0) - .06); const q = J.at ?? 9; if (q < 1.3) { const w = em(q / .16) * (1 - em((q - .85) / .4)), day = em((q - .36) / .12) * (1 - em((q - .7) / .4)); tay(J, 1, V(.42 + Math.sin(q * 17) * .035 * (1 - day) - day * .2, 1.98 + Math.cos(q * 14) * .04 * (1 - day), .62 + day * .3), w); J.body.rotation.y += w * (.1 - day * .28); J.head.rotation.x -= day * .06; }
 }
 // Ác Mộng Tập Thể: từ từ nâng hai tay, giữ, kéo năng lượng về trước ngực, xòe ra lúc nổ, về dáng cũ. J.gio: độ bay của tóc, váy và độ sáng của vân
-export function ult29(J, t) {
-  const N = NHIP29; if (t > N.het) return false; const nang = em((t - .05) / .95), keo = em((t - N.tu) / .34), xoe = em((t - N.no) / .14), ve = 1 - em((t - N.dong) / (N.het - N.dong)), n = Math.sin(t * 3) * .03; J.gio = nang * ve;
+export function ult29(J, t, c5) {
+  const N = nhip29(!!c5); if (t > N.het) return false; const nang = em((t - .05) / .95), keo = em((t - N.tu) / .34), xoe = em((t - N.no) / .14), ve = 1 - em((t - N.dong) / (N.het - N.dong)), n = Math.sin(t * 3) * .03; J.gio = nang * ve;
   for (const e of [1, -1]) { tay(J, e, V(e * (.72 + n), 1.7 + 1.22 * nang + n, .3), em(t / .3) * ve); tay(J, e, V(e * .2, 2.02, .72), keo * ve); tay(J, e, V(e * 1.0, 2.36, .42), xoe * ve); }
   J.head.rotation.set((-.2 * nang + .24 * keo * (1 - xoe)) * ve, 0, 0); J.toc.rotation.set(0, 0, 0); J.body.rotation.set((-.06 * nang + .12 * keo * (1 - xoe)) * ve, 0, 0); return true;
 }
