@@ -5,6 +5,7 @@ import { ULT, KET_HOP, tamUlt } from './ult.js';
 import { sfx, setMuted } from './sound.js';
 import { GEM, TRIEU_HOI, TRUNG, DIEM_DANH, NHIEM_VU } from './cau-hinh.js';
 import { BAC, mayChu, gio, daCoGio, layGio, khung, hetKhung, rotation } from './trieu-hoi.js';
+import { ganSan, tatSan } from './san-ur.js';
 import { giaSao, tangDuoc, tangSao } from './trung-lap.js';
 import { doc, ghi, maSaoLuu, docMa, sangNgay, nhanDuoc, homNay, cap } from './luu.js';
 import { Net, clean, COLORS, MAX_PLAYERS } from './net.js';
@@ -26,7 +27,7 @@ let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home
 if (codeIn) tab = 'room';
 const stars = n => '★'.repeat(n) + '☆'.repeat(MAX_STAR - n);
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
-const hieu = b => `<em class="hieu h-${b}" title="${b} ${RARITY[b].name}"></em>`, vien = b => b === 'R' ? '<span class="vien"></span>' : '';   // ký hiệu và viền theo phẩm chất, dùng chung cho mọi màn hình
+const hieu = b => `<em class="hieu h-${b}" title="${b} ${RARITY[b].name}"></em>`, vien = b => b === 'UR' ? '<span class="vien"></span>' : '';   // ký hiệu và viền theo phẩm chất, dùng chung cho mọi màn hình
 const luoiAnh = id => ava(id).replace('<img', '<img loading="lazy" decoding="async"'), card = (id, extra = "") => { const u = byId[id]; return `${luoiAnh(id)}<b>${u.name}</b>${extra}${hieu(u.rarity)}${vien(u.rarity)}`; }, mau = id => `--c:${RARITY[byId[id].rarity].color}`;
 const FULL = new URLSearchParams(location.search).has('full');   // thêm ?full vào link để mở hết màn khi thử game
 const starOf = (w, n) => save.cleared[`${w}-${n}`] || 0;
@@ -59,6 +60,7 @@ function lobby() {
     $('#page').innerHTML = `${team}<div class="bar"><h2>Bộ sưu tập <small>${Object.keys(save.owned).length}/${UNITS.length}</small></h2><div class="chips">${['all', ...ORDER].map(r => `<button data-filter="${r}" aria-pressed="${filter === r}">${r === 'all' ? 'Tất cả' : r}</button>`).join('')}</div></div><p class="tip">Bấm vào nhân vật để xem trước chiêu, kể cả nhân vật chưa có.</p>
       <div class="grid">${list.map(u => { const has = u.id in save.owned; return `<button class="unit ${has ? '' : 'locked'} ${save.team.includes(u.id) ? 'in' : ''}" data-info="${u.id}" style="--c:${RARITY[u.rarity].color}">${card(u.id, `<i>${has ? stars(save.owned[u.id]) : 'Chưa có'}</i>`)}</button>`; }).join('')}</div>`;
   }
+  ganSan();
 }
 /* ---------- Thanh quái vật: đóng sẵn, bấm mới hiện thông tin ---------- */
 let moQuai = false; const so = v => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -72,25 +74,36 @@ const dongHo = () => { const t = Math.max(0, Math.floor((hetKhung(gio()) - gio()
 function homePage(again, strip, team) {
   let toi = null; for (let w = 0; w < WORLDS.length && !toi; w++) if (worldOpen(w)) for (let n = 0; n < STAGE_COUNT && !toi; n++) if (open(w, n) && !starOf(w, n)) toi = [w, n]; const [w, n] = toi || [0, 0], st = makeStage(w, n), xong = NHIEM_VU.filter(q => xongNV(q) && !save.ngay.nhan[q.ma]).length;
   $('#page').innerHTML = `${again}${strip}<div class="nha"><section class="o choi" style="--anh:url(assets/worlds/${WORLDS[w].theme}.webp)"><div><small>${toi ? 'Màn tiếp theo' : 'Đã qua mọi màn'}</small><h2>${st.title}</h2><p>${WORLDS[w].full}, ${st.waves} đợt</p><div class="row"><button class="cta hot" data-vao="${w},${n}">Vào trận</button><button class="ghost" data-tab="battle">Chọn màn khác</button></div></div></section>
-    <button class="o goi" data-tab="summon"><img src="assets/trieu-hoi.webp" alt="" loading="lazy"><span><strong>Triệu hồi</strong><small>Pool mới sau <b data-dem>${daCoGio() ? dongHo() : '...'}</b></small><small>SSR ${save.pityS}/${TRIEU_HOI.baoHiem.SSR}, UR ${save.pityU}/${TRIEU_HOI.baoHiem.UR}</small></span></button>
+    <button class="o goi" data-tab="summon" ${daCoGio() ? `data-san="${rotation(gio()).hienTai.UR[0]}"` : ''}>${sanKhau(daCoGio() ? rotation(gio()).hienTai : null)}<span><strong>Triệu hồi</strong><small>Pool mới sau <b data-dem>${daCoGio() ? dongHo() : '...'}</b></small><small>SSR ${save.pityS}/${TRIEU_HOI.baoHiem.SSR}, UR ${save.pityU}/${TRIEU_HOI.baoHiem.UR}</small></span></button>
     <button class="o" data-tab="quest"><strong>Nhiệm vụ</strong><small>${nhanDuoc(save) ? `Điểm danh hôm nay: ${DIEM_DANH[save.dd.so]} ngọc` : 'Đã điểm danh hôm nay'}</small><small>${xong ? `${xong} nhiệm vụ chờ nhận thưởng` : `Xong ${NHIEM_VU.filter(xongNV).length}/${NHIEM_VU.length} nhiệm vụ`}</small></button>
     <button class="o" data-tab="units"><strong>Nhân vật</strong><small>Có ${Object.keys(save.owned).length}/${UNITS.length}</small><small>${(k => k ? `${k} nhân vật tăng sao được` : 'Chưa ai đủ mảnh tăng sao')(Object.keys(save.owned).filter(id => tangDuoc(save, id)).length)}</small></button></div>${team}`;
 }
 /* ---------- Triệu hồi ---------- */
-let pool = null, dangGoi = false, loiGoi = '', kqCuoi = null, veKq = false;
+let pool = null, dangGoi = false, loiGoi = '', kqCuoi = null, veKq = '';
 async function taiPool() { try { pool = await mayChu.pool(); loiGoi = ''; } catch (e) { console.error(e); loiGoi = 'Không lấy được Pool, hãy thử lại'; } if (!battle) lobby(); }
-const thanh = (ten, co, muc, b) => `<div class="pity" style="--k:${co / muc};--c:${RARITY[b].color}"><span>Bảo hiểm ${b}</span><b>${co}/${muc}</b><i></i></div>`;
+const tiLe1 = b => `${String(+(TRIEU_HOI.tiLe[b] * 100 / pool.hienTai[b].length).toFixed(2)).replace('.', ',')}%`, anhTo = (id, lop = '') => `<img class="${lop}" src="assets/to/${String(id).padStart(2, '0')}.webp" alt="${byId[id].name}" decoding="async">`;
+const sanKhau = P => `<div class="san">${P ? anhTo(P.UR[0], 'chinh') : ''}</div>`;      // ảnh tĩnh của UR, js/san-ur.js dựng bản 3D đè lên
+const oPool = (id, them = '') => { const u = byId[id]; return `<button class="op ${id in save.owned ? '' : 'chua'}" data-info="${id}" ${them} style="${mau(id)}" aria-label="${u.name}, ${u.rarity}, ${tiLe1(u.rarity)}${id in save.owned ? '' : ', chưa có'}"><span>${ava(id)}${hieu(u.rarity)}${vien(u.rarity)}<i>${tiLe1(u.rarity)}</i></span><b>${u.name}</b></button>`; };
+const conLai = (co, b) => { const muc = TRIEU_HOI.baoHiem[b], n = muc - co; return `<div class="pity" style="--k:${co / muc};--c:${RARITY[b].color}"><span>Chắc chắn có <em>${b === 'SSR' ? 'SSR trở lên' : b}</em> ${n > 1 ? `trong <b>${n}</b> lượt tới` : 'ở <b>lượt tới</b>'}</span><i></i></div>`; };
 function summonPage() {
-  if (!pool && !loiGoi) taiPool(); const P = pool?.hienTai, g = TRIEU_HOI.gia, trong = P && !BAC.some(b => P[b].length), nut = n => `<button class="cta ${n > 1 ? 'hot' : ''}" data-pull="${n}" ${!P || trong || dangGoi || save.gems < g[n] ? 'disabled' : ''}>${dangGoi ? 'Đang triệu hồi...' : `${n} lượt<small>${g[n]} ngọc</small>`}</button>`;
-  $('#page').innerHTML = `<div class="summon"><div class="show"><img src="assets/trieu-hoi.webp" alt="Dạ Nguyệt và Thái Dương, phía sau là Thủy Triều, Thiên Vịnh và Xuyên Thấu"></div>
-      <div class="pull"><div class="hen"><small>Pool mới sau</small><b data-dem>${daCoGio() ? dongHo() : '--:--:--'}</b></div>${thanh('', save.pityS, TRIEU_HOI.baoHiem.SSR, 'SSR')}${thanh('', save.pityU, TRIEU_HOI.baoHiem.UR, 'UR')}
-      <div class="row">${nut(1)}${nut(10)}</div>${loiGoi ? `<p class="loi" role="alert">${loiGoi} <button class="ghost" data-tailai>Thử lại</button></p>` : `<p class="du">Bạn có <b>${save.gems}</b> ngọc${save.gems < g[1] ? `, còn thiếu ${g[1] - save.gems} để triệu hồi 1 lượt` : ''}</p>`}
-      <dl class="tile">${ORDER.map(b => `<div style="--c:${RARITY[b].color}"><dt>${hieu(b)}${b}</dt><dd>${+(TRIEU_HOI.tiLe[b] * 100).toFixed(1)}%</dd></div>`).join('')}</dl><div class="row"><button class="ghost" data-luat>Luật triệu hồi</button><button class="ghost" data-lichsu>Lịch sử</button></div></div></div>
-    <section class="chapter kho"><div class="bar"><h2>Có trong Pool lúc này</h2></div>${!P ? (loiGoi ? `<p class="trong">${loiGoi}</p>` : `<div class="grid">${'<div class="unit cho"></div>'.repeat(8)}</div>`) : trong ? '<p class="trong">Pool đang trống, hãy quay lại sau.</p>' : ORDER.map(b => P[b].length ? `<h3 style="--c:${RARITY[b].color}">${hieu(b)}${b} ${RARITY[b].name}<small>${b === 'UR' ? 'Luôn có mặt' : `Đổi mỗi ${TRIEU_HOI.chuKy} giờ`}, mỗi unit ${+(TRIEU_HOI.tiLe[b] * 100 / P[b].length).toFixed(2)}%</small></h3><div class="grid">${P[b].map(id => `<button class="unit ${id in save.owned ? '' : 'chua'}" data-info="${id}" style="${mau(id)}">${card(id, `<i>${id in save.owned ? stars(save.owned[id]) : 'Chưa có'}</i>`)}</button>`).join('')}</div>` : '').join('')}</section>`;
+  if (!pool && !loiGoi) taiPool(); const P = pool?.hienTai, g = TRIEU_HOI.gia, trong = P && !BAC.some(b => P[b].length), ur = P && byId[P.UR[0]];
+  const nut = n => `<button class="goi-nut ${n > 1 ? 'muoi' : ''}" data-pull="${n}" ${!P || trong || dangGoi || save.gems < g[n] ? 'disabled' : ''}><b>${dangGoi ? 'Đang mở...' : `Triệu hồi ${n} lượt`}</b><span>${g[n]} ngọc</span></button>`;
+  $('#page').innerHTML = `<section class="bn" ${ur ? `data-san="${ur.id}"` : ''} style="--c:${ur ? RARITY.UR.color : 'var(--mid)'};--u:${ur ? ur.color : '#8a7ad0'}">
+      <header><div><h2>${ur ? ur.name : 'Triệu hồi'}</h2>${ur ? `<p>${hieu('UR')} UR của Pool này</p>` : ''}</div><p class="hen"><span>Pool mới sau</span><b data-dem>${daCoGio() ? dongHo() : '--:--:--'}</b></p></header>
+      ${sanKhau(P)}
+      <div class="bang">${!P ? (loiGoi ? '' : `<div class="sau6">${'<span class="op cho"><span></span></span>'.repeat(6)}</div>`) : trong ? '<p class="trong">Pool đang trống, hãy quay lại sau.</p>' : `<div class="sau6">${['UR', 'SSR', 'SR'].flatMap(b => P[b]).map(id => oPool(id)).join('')}</div>
+        <button class="them" data-pool>Pool còn ${P.R.length} nhân vật R, xem tất cả</button>`}
+        <div class="haibh">${conLai(save.pityS, 'SSR')}${conLai(save.pityU, 'UR')}</div>
+        ${loiGoi ? `<p class="loi" role="alert">${loiGoi} <button class="ghost" data-tailai>Thử lại</button></p>` : ''}
+        <div class="hai">${nut(1)}${nut(10)}</div>${save.gems < g[1] && !loiGoi ? `<p class="du">Còn thiếu ${g[1] - save.gems} ngọc để triệu hồi 1 lượt</p>` : ''}</div>
+      <footer><button data-luat>Luật và tỉ lệ</button><button data-lichsu>Lịch sử</button></footer></section>`;
+}
+function poolDay() {
+  const P = pool?.hienTai; if (!P) return; $('#dialog').innerHTML = `<div class="result pd"><h2>Pool lúc này</h2>${ORDER.map(b => `<h3 style="--c:${RARITY[b].color}">${hieu(b)}${b} ${RARITY[b].name}<small>${+(TRIEU_HOI.tiLe[b] * 100).toFixed(1)}%</small></h3><div class="sau6">${P[b].map(id => oPool(id, 'data-tupool')).join('')}</div>`).join('')}<button class="cta" data-close>Đóng</button></div>`; if (!$('#dialog').open) $('#dialog').showModal();
 }
 function luat() {
   const t = v => +(v * 100).toFixed(1) + '%', B = TRIEU_HOI.baoHiem;
-  $('#dialog').innerHTML = `<div class="result luat"><h2>Luật triệu hồi</h2><ul><li>Tỉ lệ: ${ORDER.map(b => `${b} ${t(TRIEU_HOI.tiLe[b])}`).join(', ')}. Các unit cùng phẩm chất trong Pool có cơ hội ngang nhau.</li><li>R, SR, SSR đổi Pool mỗi ${TRIEU_HOI.chuKy} giờ, mọi người chơi thấy cùng một Pool. UR luôn có đủ.</li><li>${B.SSR - 1} lượt liền chưa ra SSR hoặc UR thì lượt thứ ${B.SSR} chắc chắn ra SSR trở lên.</li><li>${B.UR - 1} lượt liền chưa ra UR thì lượt thứ ${B.UR} chắc chắn ra UR.</li><li>Ra SSR chỉ đặt lại bảo hiểm SSR, ra UR đặt lại cả hai. Đổi Pool không làm mất bảo hiểm.</li><li>Unit trùng đổi thành mảnh của chính unit đó (${ORDER.map(b => `${b} ${TRUNG.manh[b]}`).join(', ')}), dùng ở mục Nâng cấp. Đã đủ mảnh cho ${MAX_STAR} sao thì đổi thành ngọc (${ORDER.map(b => `${b} ${TRUNG.ngocDuSao[b]}`).join(', ')}).</li><li>Ngọc chỉ kiếm bằng cách chơi, không có mua bán.</li></ul><button class="cta" data-close>Đóng</button></div>`; $('#dialog').showModal();
+  $('#dialog').innerHTML = `<div class="result luat"><h2>Luật triệu hồi</h2><ul><li>Tỉ lệ: ${ORDER.map(b => `${b} ${t(TRIEU_HOI.tiLe[b])}`).join(', ')}. Các unit cùng phẩm chất trong Pool có cơ hội ngang nhau.</li><li>Pool đổi mỗi ${TRIEU_HOI.chuKy} giờ, mọi người chơi thấy cùng một Pool. Mỗi Pool có ${ORDER.map(b => `${TRIEU_HOI.duLieu.at(-1).so[b]} ${b}`).join(', ')}.</li><li>${B.SSR - 1} lượt liền chưa ra SSR hoặc UR thì lượt thứ ${B.SSR} chắc chắn ra SSR trở lên.</li><li>${B.UR - 1} lượt liền chưa ra UR thì lượt thứ ${B.UR} chắc chắn ra UR.</li><li>Ra SSR chỉ đặt lại bảo hiểm SSR, ra UR đặt lại cả hai. Đổi Pool không làm mất bảo hiểm.</li><li>Unit trùng đổi thành mảnh của chính unit đó (${ORDER.map(b => `${b} ${TRUNG.manh[b]}`).join(', ')}), dùng ở mục Nâng cấp. Đã đủ mảnh cho ${MAX_STAR} sao thì đổi thành ngọc (${ORDER.map(b => `${b} ${TRUNG.ngocDuSao[b]}`).join(', ')}).</li><li>Ngọc chỉ kiếm bằng cách chơi, không có mua bán.</li></ul><button class="cta" data-close>Đóng</button></div>`; $('#dialog').showModal();
 }
 function lichSu() {
   $('#dialog').innerHTML = `<div class="result"><h2>Lịch sử triệu hồi</h2>${save.ls.length ? `<p>${save.ls.length} lượt gần nhất, mới nhất ở trên</p><ol class="ls">${save.ls.map(([t, id, k, bh]) => `<li style="${mau(id)}"><b>${hieu(byId[id].rarity)}${byId[id].name}</b><span>${['Mới', 'Đổi mảnh', 'Đổi ngọc'][k] || ''}${bh ? ', bảo hiểm' : ''}</span><time>${new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></li>`).join('')}</ol>` : '<p>Chưa có lượt triệu hồi nào.</p>'}<button class="cta" data-close>Đóng</button></div>`; $('#dialog').showModal();
@@ -151,18 +164,38 @@ function info(id) {                 // khung xem chiêu kèm chỉ số
 const step = n => { const l = shown(), i = l.findIndex(u => u.id === +$('#dialog').dataset.unit); info(l[(i + n + l.length) % l.length].id); };
 const shown = () => UNITS.filter(u => filter === 'all' || u.rarity === filter).sort((a, b) => (b.id in save.owned) - (a.id in save.owned) || ORDER.indexOf(a.rarity) - ORDER.indexOf(b.rarity));
 async function pull(n) {
-  if (dangGoi) return; if (save.gems < TRIEU_HOI.gia[n]) return toast('Không đủ ngọc'); dangGoi = true; loiGoi = ''; lobby();
+  if (dangGoi) return; if (save.gems < TRIEU_HOI.gia[n]) return toast('Không đủ ngọc'); dangGoi = true; loiGoi = ''; document.querySelectorAll('.kq [data-pull]').forEach(b => { b.disabled = true; }); lobby();
   try {
     const { s, kq } = await mayChu.trieuHoi(n, { doc: () => save, ghi }); save = s; let moiTrongDoi = false; for (const q of kq) if (q.moi && save.team.length < TEAM) { save.team.push(q.id); moiTrongDoi = true; } if (moiTrongDoi) store();
     net?.refresh(meCard()); kqCuoi = kq; dangGoi = false; lobby(); hienKq(true);
-  } catch (e) { console.error(e); dangGoi = false; loiGoi = `${e.message || 'Triệu hồi thất bại'}. Ngọc chưa bị trừ.`; sfx('no'); lobby(); }
+  } catch (e) { console.error(e); dangGoi = false; loiGoi = `${e.message || 'Triệu hồi thất bại'}. Ngọc chưa bị trừ.`; sfx('no'); if ($('#dialog .kq')) $('#dialog').close(); lobby(); }
 }
-function hienKq(dien) {            // dien: có hoạt cảnh mở quà. Màu cả màn theo phẩm chất cao nhất
-  const kq = kqCuoi, cao = ORDER.find(b => kq.some(q => q.bac === b)), moi = kq.filter(q => q.moi).length, manh = kq.reduce((a, q) => a + (q.trung?.kieu === 'manh' ? q.trung.so : 0), 0), ngoc = kq.reduce((a, q) => a + (q.trung?.kieu === 'ngoc' ? q.trung.so : 0), 0), d = $('#dialog'), nhanh = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  d.innerHTML = `<div class="result kq k-${cao} ${dien && !nhanh ? 'dien' : ''}" style="--c:${RARITY[cao].color}"><div class="mo" aria-hidden="true"><i></i><i></i><i></i><b></b></div><h2>Kết quả triệu hồi</h2><div class="grid ${kq.length === 1 ? 'mot' : ''}">${kq.map((q, i) => `<button class="unit la b-${q.bac}" data-info="${q.id}" data-kq style="${mau(q.id)};--i:${i}">${card(q.id, `<i>${q.moi ? 'Mới' : q.trung.chu}${q.baoHiem ? ', bảo hiểm' : ''}</i>`)}</button>`).join('')}</div>
-    <p class="tong">${[moi && `${moi} nhân vật mới`, kq.length - moi && `${kq.length - moi} trùng`, manh && `+${manh} mảnh`, ngoc && `+${ngoc} ngọc`].filter(Boolean).join(', ')}</p><div class="row"><button class="ghost" data-boqua>Bỏ qua hoạt cảnh</button><button class="cta" data-close>Tiếp tục</button></div></div>`;
-  if (!d.open) d.showModal(); if (dien) { const k = d.firstChild; setTimeout(() => k.classList.remove('dien'), ({ R: 350, SR: 600, SSR: 1000, UR: 1500 })[cao] + kq.length * 70 + 1000); } if (dien) sfx(cao === 'UR' || cao === 'SSR' ? 'win' : 'pull');
+let luotKq = 0, buoc = null;       // luotKq: số thứ tự lần mở, để hoạt cảnh cũ tự dừng. buoc: gọi thì đi tiếp ngay, không chờ hết giờ
+const cho = ms => new Promise(r => { const t = setTimeout(r, ms); buoc = () => { clearTimeout(t); r(); }; });
+function hienKq(dien) {            // cổng mở, thẻ úp hiện ra rồi lật lần lượt, gặp SSR hoặc UR thì dừng lại cho nhân vật ra mắt
+  const kq = kqCuoi, n = kq.length, cao = ORDER.find(b => kq.some(q => q.bac === b)), tong = k => kq.reduce((a, q) => a + (q.trung?.kieu === k ? q.trung.so : 0), 0), moi = kq.filter(q => q.moi).length, d = $('#dialog'), id = ++luotKq; dien = dien && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  d.innerHTML = `<div class="kq ${dien ? 'dien' : ''}" style="--c:${RARITY[cao].color}"><div class="kq-giua"><h2>Kết quả triệu hồi</h2><div class="ban"><div class="${n > 1 ? 'muoi' : 'mot'}">${kq.map((q, i) => `<button class="the b-${q.bac}" data-info="${q.id}" data-kq style="${mau(q.id)};--i:${i}" aria-label="${byId[q.id].name}, ${q.bac}, ${q.moi ? 'mới' : q.trung.chu}"><span class="lat"><span class="up"></span><span class="ngua">${ava(q.id)}${hieu(q.bac)}<i>${stars(save.owned[q.id] || 0)}</i>${vien(q.bac)}</span></span>${q.moi ? '<em class="moi">Mới</em>' : `<em>${q.trung.chu}</em>`}<b>${byId[q.id].name}</b></button>`).join('')}</div>
+    <dl><div><dt>Nhân vật mới</dt><dd>${moi}</dd></div>${tong('manh') ? `<div><dt>Mảnh nhận được</dt><dd>+${tong('manh')}</dd></div>` : ''}${tong('ngoc') ? `<div><dt>Đổi ra ngọc</dt><dd>+${tong('ngoc')}</dd></div>` : ''}<div><dt>Ngọc còn lại</dt><dd>${save.gems}</dd></div></dl></div>
+    <div class="kq-nut"><button class="ghost" data-close>Xong</button><button class="goi-nut ${n > 1 ? 'muoi' : ''}" data-pull="${n}" ${save.gems < TRIEU_HOI.gia[n] ? 'disabled' : ''}><b>Thêm ${n} lượt</b><span>${TRIEU_HOI.gia[n]} ngọc</span></button></div></div>
+    <div class="cong" aria-hidden="true"><i></i><i></i><i></i><b></b></div><div class="ramat"></div><button class="ghost boqua" data-boqua>Bỏ qua</button></div>`;
+  if (!d.open) d.showModal(); if (dien) dienKq(d.firstChild, kq, cao, id);
 }
+async function dienKq(g, kq, cao, id) {
+  const con = () => id === luotKq && g.isConnected && g.classList.contains('dien'), the = [...g.querySelectorAll('.the')], R = g.querySelector('.ramat'), dau = q => q.bac === 'UR' || q.bac === 'SSR' || kq.length === 1;
+  for (const q of kq) if (dau(q)) new Image().src = `assets/to/${String(q.id).padStart(2, '0')}.webp`;
+  sfx('pull'); await cho({ R: 1000, SR: 1200, SSR: 1600, UR: 2000 }[cao]); if (!con()) return; g.classList.add('vao'); await cho(kq.length * 45 + 420);
+  for (const [i, q] of kq.entries()) {
+    if (!con()) return;
+    if (dau(q)) {
+      const u = byId[q.id]; R.style.cssText = `${mau(q.id)};--u:${u.color}`; R.innerHTML = `<div class="tia"></div>${anhTo(q.id)}<div class="ten"><p>${hieu(q.bac)}${q.bac} ${RARITY[q.bac].name}</p><h3>${u.name}</h3><p>${q.moi ? 'Nhân vật mới' : `Đã có, ${q.trung.chu}`}${q.baoHiem ? ', nhờ bảo hiểm' : ''}</p></div><small>Chạm để tiếp tục</small>`;
+      const a = R.querySelector('img'); await Promise.race([a.decode?.().catch(() => 0), new Promise(r => setTimeout(r, 1200))]); if (!con()) return;
+      R.classList.add('on'); sfx(q.bac === 'UR' || q.bac === 'SSR' ? 'win' : 'pull'); await cho(q.bac === 'UR' ? 4200 : 3200); R.classList.remove('on'); if (!con()) return;
+    }
+    the[i].classList.add('mo'); await cho(dau(q) ? 380 : 170);
+  }
+  await cho(300); if (con()) g.classList.remove('dien', 'vao');
+}
+$('#dialog').addEventListener('click', e => { if (!e.target.closest('button') && $('#dialog .kq.dien.vao')) buoc?.(); });
 // đồng hồ đổi Pool: hết giờ thì tự lấy Pool mới, không tải lại trang
 setInterval(() => { if (battle || !daCoGio()) return; const t = dongHo(); document.querySelectorAll('[data-dem]').forEach(e => { e.textContent = t; }); if (pool && khung(gio()) !== pool.hienTai.khung) { pool = rotation(gio()); lobby(); toast('Pool triệu hồi đã đổi'); } }, 500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) layGio(); }); layGio().then(() => { if (!battle && tab === 'home') lobby(); });
@@ -176,7 +209,7 @@ function start(w, n) {
   if (net && !net.host) return toast('Chủ phòng sẽ chọn màn');
   if (net) net.start(w, n, nid()); enter(w, n, net ? net.playing.id : nid()); if (net && battle) { for (const m of net.list) battle.sim.join(m.pid, m.stars); battle.sim.heads = net.online; net.announce(); }
 }
-function enter(w, n, id, saved) {
+function enter(w, n, id, saved) { tatSan();
   if (battle) { battle.destroy(); battle = null; } stage = makeStage(w, n); auto = false; matchId = id;
   document.body.className = 'battle'; $('#dialog').close(); $('#stageName').textContent = stage.title; $('#panel').hidden = true;
   const old = $('#c'), c = old.cloneNode(); old.replaceWith(c), $('#game').classList.toggle('online', !!net);
@@ -300,8 +333,8 @@ setInterval(() => { if (battle && auto && !battle.sim.remote && !battle.paused &
 const speed = () => { if (net && !net.host) return toast('Chủ phòng chỉnh tốc độ'); battle.speed = battle.speed % 3 + 1; hud(); }, pause = () => { if (net) return toast('Chơi chung thì không tạm dừng được'); battle.paused = !battle.paused; hud(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const D = b.dataset; if (battle) b.blur();
-  if (D.tab) { tab = D.tab; lobby(); scrollTo(0, 0); } else if (D.mode) { mode = D.mode; lobby(); } else if (D.world) { world = +D.world; lobby(); } else if (D.n) start(world, D.n === 'inf' ? 'inf' : +D.n); else if (D.next) { const [w, n] = D.next.split(',').map(Number); world = w; quit(() => start(w, n)); } else if (D.info) { veKq = 'kq' in D; info(+D.info); } else if (D.step) step(+D.step); else if ('ultdemo' in D) demo?.ult(); else if ('noitai' in D) { demo?.noiTai(); $('#dialog').scrollTo({ top: 0, behavior: 'smooth' }); } else if (D.filter) { filter = D.filter; lobby(); }
-  else if (D.pull) pull(+D.pull); else if ('diemdanh' in D) { if (!nhanDuoc(save)) return; const g = DIEM_DANH[save.dd.so]; save.gems += g; save.dd = { so: (save.dd.so + 1) % DIEM_DANH.length, cuoi: homNay() }; store(); sfx('coin'); lobby(); toast(`Nhận ${g} ngọc điểm danh`); } else if (D.nhan) { const q = NHIEM_VU.find(q => q.ma === D.nhan); if (!q || !xongNV(q) || save.ngay.nhan[q.ma]) return; save.ngay.nhan[q.ma] = 1; save.gems += q.gem; store(); sfx('coin'); lobby(); toast(`Nhận ${q.gem} ngọc`); } else if ('close' in D) $('#dialog').close(); else if (D.vao) { const [w, n] = D.vao.split(',').map(Number); world = w; start(w, n); } else if ('boqua' in D) $('#dialog .kq').classList.remove('dien'); else if ('luat' in D) luat(); else if ('lichsu' in D) lichSu(); else if ('tailai' in D) { loiGoi = ''; pool = null; lobby(); } else if (D.sao) { if (tangSao(save, +D.sao)) { store(); net?.refresh(meCard()); sfx('up'); toast(`${byId[+D.sao].name} lên ${save.owned[+D.sao]} sao`); } lobby(); } else if ('tanghet' in D) { let c = 0; for (const id of Object.keys(save.owned)) while (tangSao(save, +id)) c++; store(); net?.refresh(meCard()); sfx('up'); lobby(); toast(`Đã tăng ${c} sao`); } else if ('caidat' in D) caiDat(); else if ('luuten' in D) { save.name = $('#tenmoi').value.trim().slice(0, 14); store(); net?.refresh(meCard()); $('#dialog').close(); lobby(); } else if ('again' in D) quit(() => start(stage.w, stage.n)); else if ('home' in D) quit();
+  if (D.tab) { tab = D.tab; lobby(); scrollTo(0, 0); } else if (D.mode) { mode = D.mode; lobby(); } else if (D.world) { world = +D.world; lobby(); } else if (D.n) start(world, D.n === 'inf' ? 'inf' : +D.n); else if (D.next) { const [w, n] = D.next.split(',').map(Number); world = w; quit(() => start(w, n)); } else if (D.info) { veKq = 'kq' in D ? 'kq' : 'tupool' in D ? 'pool' : ''; info(+D.info); } else if (D.step) step(+D.step); else if ('ultdemo' in D) demo?.ult(); else if ('noitai' in D) { demo?.noiTai(); $('#dialog').scrollTo({ top: 0, behavior: 'smooth' }); } else if (D.filter) { filter = D.filter; lobby(); }
+  else if (D.pull) pull(+D.pull); else if ('diemdanh' in D) { if (!nhanDuoc(save)) return; const g = DIEM_DANH[save.dd.so]; save.gems += g; save.dd = { so: (save.dd.so + 1) % DIEM_DANH.length, cuoi: homNay() }; store(); sfx('coin'); lobby(); toast(`Nhận ${g} ngọc điểm danh`); } else if (D.nhan) { const q = NHIEM_VU.find(q => q.ma === D.nhan); if (!q || !xongNV(q) || save.ngay.nhan[q.ma]) return; save.ngay.nhan[q.ma] = 1; save.gems += q.gem; store(); sfx('coin'); lobby(); toast(`Nhận ${q.gem} ngọc`); } else if ('close' in D) $('#dialog').close(); else if (D.vao) { const [w, n] = D.vao.split(',').map(Number); world = w; start(w, n); } else if ('boqua' in D) { $('#dialog .kq').classList.remove('dien', 'vao'); buoc?.(); } else if ('pool' in D) poolDay(); else if ('luat' in D) luat(); else if ('lichsu' in D) lichSu(); else if ('tailai' in D) { loiGoi = ''; pool = null; lobby(); } else if (D.sao) { if (tangSao(save, +D.sao)) { store(); net?.refresh(meCard()); sfx('up'); toast(`${byId[+D.sao].name} lên ${save.owned[+D.sao]} sao`); } lobby(); } else if ('tanghet' in D) { let c = 0; for (const id of Object.keys(save.owned)) while (tangSao(save, +id)) c++; store(); net?.refresh(meCard()); sfx('up'); lobby(); toast(`Đã tăng ${c} sao`); } else if ('caidat' in D) caiDat(); else if ('luuten' in D) { save.name = $('#tenmoi').value.trim().slice(0, 14); store(); net?.refresh(meCard()); $('#dialog').close(); lobby(); } else if ('again' in D) quit(() => start(stage.w, stage.n)); else if ('home' in D) quit();
   else if (D.team) { const id = +D.team, i = save.team.indexOf(id); if (i >= 0) save.team.splice(i, 1); else if (save.team.length >= TEAM) return toast(`Đội đã đủ ${TEAM}, hãy bỏ bớt một nhân vật`); else save.team.push(id); store(); net?.refresh(meCard()); $('#dialog').close(); lobby(); }
   else if ('create' in D) connect(); else if ('leave' in D) leave(); else if ('invite' in D) invite(); else if ('resume' in D) resume(); else if ('forget' in D) { dropMatch(); lobby(); }
   else if (b.id === 'backup') backup(); else if ('copybk' in D) navigator.clipboard.writeText($('#bk').value).then(() => toast('Đã chép mã'), () => $('#bk').select()); else if ('loadbk' in D) restore($('#bkin').value);
@@ -316,7 +349,7 @@ document.addEventListener('click', e => {
   }
 });
 $('#dialog').addEventListener('close', () => {
-  if (veKq && kqCuoi) { veKq = false; if (demo) { demo.destroy(); demo = null; } return hienKq(false); }
+  if (veKq) { const v = veKq; veKq = ''; if (demo) { demo.destroy(); demo = null; } return v === 'pool' ? poolDay() : hienKq(false); }
   if (demo) { demo.destroy(); demo = null; $('#dialog').innerHTML = ''; } if (battle && !net && !battle.sim.over && battle.paused) { battle.paused = false; hud(); } });
 document.addEventListener('submit', e => { if (e.target.id !== 'joinform') return; e.preventDefault(); const c = clean($('#codein').value); if (c.length < 5) return toast('Mã phòng có 5 ký tự'); codeIn = c; connect(c); });
 $('#dialog').addEventListener('cancel', e => { if (battle?.sim.over) e.preventDefault(); });

@@ -87,11 +87,12 @@ export const TRIEU_HOI = {
   baoHiem: { SSR: 50, UR: 100 },                 // đếm riêng: SSR về 0 khi ra SSR hoặc UR, UR chỉ về 0 khi ra UR
   chuKy: 2,                                      // giờ, tính theo mốc UTC 00:00, 02:00, 04:00...
   trungToiDa: 2,                                 // Pool mới trùng tối đa bấy nhiêu unit với mỗi Pool trong 2 lần trước, tính riêng từng phẩm chất
-  // Danh sách unit được triệu hồi theo ID, và số unit mỗi lần đổi. UR luôn có mặt đủ.
+  // Danh sách unit được triệu hồi theo ID, và số unit mỗi lần đổi. Bậc nào không ghi trong "so" thì luôn có mặt đủ.
   // Muốn thêm unit hoặc đổi số lượng: thêm một dòng mới có mốc giờ "tu" ở tương lai, đừng sửa dòng cũ, để Pool đang chạy trên mọi máy không bị đổi giữa chừng.
   // Để luôn giữ được luật chống trùng thì so <= (số unit cùng phẩm chất + 4) / 3
   duLieu: [
     { tu: '2026-12-26T00:00:00Z', so: { R: 4, SR: 5, SSR: 4 }, R: [4, 9, 14, 15, 17, 21, 24, 25, 28], SR: [1, 5, 7, 10, 11, 13, 16, 18, 20, 22, 26, 30], SSR: [2, 3, 6, 12, 19, 23, 27, 29, 33, 34], UR: [8, 31, 32, 35, 36] },
+    { tu: '2026-12-26T12:00:00Z', so: { R: 4, SR: 3, SSR: 2, UR: 1 }, R: [4, 9, 14, 15, 17, 21, 24, 25, 28], SR: [1, 5, 7, 10, 11, 13, 16, 18, 20, 22, 26, 30], SSR: [2, 3, 6, 12, 19, 23, 27, 29, 33, 34], UR: [8, 31, 32, 35, 36] },   // banner 1 UR, 2 SSR, 3 SR
   ],
   lichSu: 100,                                   // số lượt gần nhất được lưu
 };

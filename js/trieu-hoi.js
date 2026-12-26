@@ -4,7 +4,7 @@
 import { UNITS, byId } from './data.js';
 import { TRIEU_HOI as T } from './cau-hinh.js';
 import { nhanTrung } from './trung-lap.js';
-export const BAC = ['UR', 'SSR', 'SR', 'R'], DOI = ['R', 'SR', 'SSR'], KHUNG = T.chuKy * 36e5;
+export const BAC = ['UR', 'SSR', 'SR', 'R'], DOI = ['R', 'SR', 'SSR', 'UR'], KHUNG = T.chuKy * 36e5;
 { const t = BAC.reduce((a, b) => a + T.tiLe[b], 0); if (Math.abs(t - 1) > 1e-9) console.error('Tỉ lệ triệu hồi cộng lại phải bằng 1, đang là', t); const co = new Set(BAC.flatMap(b => T.duLieu.at(-1)[b])); for (const u of UNITS) if (!co.has(u.id)) console.warn(`${u.name} chưa có trong danh sách triệu hồi`); for (const d of T.duLieu) for (const b of BAC) for (const i of d[b]) if (byId[i]?.rarity !== b) console.error(`ID ${i} không thuộc bậc ${b}`); }
 
 /* ---------- lịch đổi Pool ---------- */
@@ -23,8 +23,8 @@ export function chonPool(ds, so, A, B, r) {
 const nho = [];                                  // nho[n]: Pool của khung giờ GOC + n
 export function lich(k) {
   const n = Math.max(0, k - GOC); for (let i = nho.length; i <= n; i++) {
-    const t = (GOC + i) * KHUNG, D = T.duLieu.filter(d => Date.parse(d.tu) <= t).at(-1) || T.duLieu[0], P = { khung: GOC + i, UR: [...D.UR], log: [] };
-    for (const b of DOI) { const c = chonPool(D[b], D.so[b], nho[i - 1]?.[b] || [], nho[i - 2]?.[b] || [], hat(GOC + i, b)); P[b] = c.ds; if (c.phaLuat) P.log.push(`${b}: ${c.phaLuat}`); } nho.push(P);
+    const t = (GOC + i) * KHUNG, D = T.duLieu.filter(d => Date.parse(d.tu) <= t).at(-1) || T.duLieu[0], P = { khung: GOC + i, log: [] };
+    for (const b of DOI) { if (!D.so[b]) { P[b] = [...D[b]]; continue; } const c = chonPool(D[b], D.so[b], nho[i - 1]?.[b] || [], nho[i - 2]?.[b] || [], hat(GOC + i, b)); P[b] = c.ds; if (c.phaLuat) P.log.push(`${b}: ${c.phaLuat}`); } nho.push(P);
   }
   return nho[n];
 }
