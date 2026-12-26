@@ -197,7 +197,7 @@ export class Sim {
   }
   startWave() {
     if (this.active || this.over || this.wave >= this.stage.waves) return false;
-    this.nghi = 0; this.wave++; this.active = true; this.queue = this.stage.list(this.wave); this.wait = .4; this.emit('wave', { wave: this.wave }); return true;
+    this.nghi = 0; this.wave++; this.active = true; this.queue = [...this.stage.list(this.wave)]; this.wait = .4; this.emit('wave', { wave: this.wave }); return true;
   }
   // lane: lối vào thứ mấy, qua: quái do trùm gọi ra thì không cho vàng
   spawn(type, d = 0, lane = 0, goi) {
