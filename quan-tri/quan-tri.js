@@ -127,5 +127,7 @@ document.addEventListener('click', e => {
   else if (D.khoiphuc) { const id = xemId; hoi(`<h2>Khôi phục bản lưu này cho ${id}?</h2><p>Tiến trình hiện tại được cất thành một bản cũ, nên có thể khôi phục ngược lại. Người chơi bị thoát ra và phải đăng nhập lại.</p>${oLyDo()}`, 'Khôi phục', async d => { const r = await goi('khoi_phuc', { id, so: +D.khoiphuc, ...d }); if (!r.ok) return loiChu(r); bao('Đã khôi phục'); ve(); }, 1); }
   else if (D.thuhoi) hoi(`<h2>Thu hồi thư "${esc(D.ten)}"?</h2><p>Người chưa nhận sẽ không nhận được nữa. Quà đã nhận vẫn giữ nguyên.</p>${oLyDo()}`, 'Thu hồi', async d => { const r = await goi('thu_hoi', { so: +D.thuhoi, ...d }); if (!r.ok) return loiChu(r); bao('Đã thu hồi'); ve(); }, 1);
 });
+// có bản trang quản trị mới hơn thì tự mở lại một lần, khỏi phải xóa bộ nhớ trình duyệt
+{ const ban = t => t.match(/quan-tri\.js\?v=(\d+)/)?.[1], nay = ban(import.meta.url); if (nay) fetch(`./?kt=${Date.now()}`, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = ban(t); if (m && +m > +nay && new URLSearchParams(location.search).get('v') !== m) location.replace(`./?v=${m}`); }).catch(() => {}); }
 CG.noi({ esc, gio, goi, hong, hoi: (...a) => hoi(...a), bao, loiChu, ve });
 if (!phien) veVao(); else goi('toi').then(r => { if (r.ok) { toi = r; khung(); } else if (phien) thoat(r.loi === 'mang' ? LOI.mang : 'Hãy đăng nhập lại'); });

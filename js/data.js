@@ -58,9 +58,9 @@ export const UNITS = [
 ];
 // số do trang quản trị chỉnh, đặt trước khi nhân tầm
 import { CH } from './chinh-xa.js';
-import { datSo } from './chinh.js';
+import { datSo, HIEU_UNG } from './chinh.js';
 datSo(CH, 'u', { UNITS });
-for (const u of UNITS) { u.tamO = u.range; u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
+for (const u of UNITS) { for (const k of ['dot', 'slow', 'stun']) if (u[k]) u[k + 'T'] ??= HIEU_UNG[k + 'T']; u.tamO = u.range; if (u.r) u.rO = u.r; u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
 export const byId = Object.fromEntries(UNITS.map(u => [u.id, u]));
 export const STARTERS = [17, 24, 4];
 import { TEN, CHI_BAY } from './tuy-chinh.js';
