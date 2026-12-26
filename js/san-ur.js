@@ -15,7 +15,7 @@ function tao() {
   return { canvas, r, s, cam, nen, id: 0, t: 0, last: 0, kich: '' };
 }
 function datNguoi(id) {
-  if (S.id === id) return; if (S.root) S.s.remove(S.root); const { root, J } = makeFigure(id); J.at = 9; S.id = id; S.root = root; S.J = J; S.s.add(root); S.lod = null; S.san = false; S.t = 0; for (let i = 0; i < 24; i++) pose(J, id, S.t += 1 / 24, 0, 1); root.updateMatrixWorld(true);
+  if (S.id === id) return; if (S.root) S.s.remove(S.root); const { root, J } = makeFigure(id); J.at = 9; S.id = id; S.root = root; S.J = J; S.s.add(root); S.lod = null; S.san = false; S.t = 0; for (let i = 0; i < 40; i++) pose(J, id, S.t = i / 24, 0, 1); S.t0 = S.t; root.updateMatrixWorld(true);
   root.position.y -= HA[id] || 0; S.cao = CAO; S.giua = CAO / 2; S.kich = '';
 }
 // Vị trí lấy từ CSS của ô: --sx --sy tâm người, --sh chiều cao người so với khung, --nx --ny chỗ canh ảnh nền
@@ -27,10 +27,10 @@ function canh(o) {
 function vong(now) {
   if (!S) return; const o = S.canvas.parentElement; if (!o?.isConnected || !o.offsetParent) { S.chay = false; return; } requestAnimationFrame(vong);
   const b = o.getBoundingClientRect(); if (document.querySelector('dialog[open]') || b.bottom < 0 || b.top > innerHeight || giam.matches && o.classList.contains('song') && S.ve === S.kich) { S.last = now; return; }
-  if (!canh(o)) return; if (!S.san) { if (!S.dich) { const A = S, i = S.id; A.dich = true; const xong = () => { A.dich = false; if (A.id === i) A.san = true; }; A.r.compileAsync(A.s, A.cam).then(xong, xong); } S.last = now; return; } S.t += Math.min(.05, (now - S.last) / 1000); S.last = now; S.ve = S.kich; pose(S.J, S.id, S.t, 0, 1); S.root.rotation.y = -.08 + .1 * Math.sin(S.t * .55); S.lod ||= nhe(S.root); chon(S.lod, diemAnh(S.cam, S.canvas.height, 0, S.giua, 0)); S.r.render(S.s, S.cam); if (S.s.background) o.classList.add('song');
+  if (!canh(o)) return; if (!S.san) { if (!S.dich) { const A = S, i = S.id; A.dich = true; const xong = () => { A.dich = false; if (A.id === i) A.san = true; }; A.r.compileAsync(A.s, A.cam).then(xong, xong); } S.last = now; return; } S.t += Math.min(.05, (now - S.last) / 1000); S.last = now; S.ve = S.kich; pose(S.J, S.id, S.t, 0, 1); S.root.rotation.y = -.12 + .1 * Math.sin((S.t - S.t0) * .55); S.lod ||= nhe(S.root); chon(S.lod, diemAnh(S.cam, S.canvas.height, 0, S.giua, 0)); S.r.render(S.s, S.cam); if (S.s.background) o.classList.add('song');
 }
 export function ganSan() {
-  const o = document.querySelector('[data-san]'); if (!o || hong) return; if (!S && !hen) { hen = 1; return void setTimeout(() => { hen = 2; ganSan(); }, 180); } if (hen === 1) return; if (S && S.id !== +o.dataset.san && hen !== 3) { o.classList.remove('song'); clearTimeout(S.doiT); S.doiT = setTimeout(() => { if (S) { hen = 3; ganSan(); } }, 160); return; } hen = 0;      // trang hiện xong với ảnh tĩnh rồi mới dựng 3D, để bấm chuyển trang không khựng
+  const o = document.querySelector('[data-san]'); if (!o || hong) return; if (!S && !hen) { hen = 1; return void setTimeout(() => { hen = 2; ganSan(); }, 180); } if (hen === 1) return; if (S && S.id !== +o.dataset.san && hen !== 3) { o.classList.remove('song'); clearTimeout(S.doiT); S.doiT = setTimeout(() => { if (S) { hen = 3; ganSan(); } }, 420); return; } hen = 0;      // trang hiện xong với ảnh tĩnh rồi mới dựng 3D, để bấm chuyển trang không khựng
   try { S ||= tao(); if (S.id && S.id !== +o.dataset.san) o.classList.remove('song'); datNguoi(+o.dataset.san); } catch (e) { console.warn('Không dựng được sân khấu 3D, dùng ảnh tĩnh', e); hong = true; S = null; return; }
   o.prepend(S.canvas); if (S.ve && S.san) o.classList.add('song'); if (!S.chay) { S.chay = true; S.last = performance.now(); requestAnimationFrame(vong); }
 }
