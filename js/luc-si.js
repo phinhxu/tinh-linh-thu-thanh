@@ -2,7 +2,7 @@
 // Khớp riêng: "lb" "rb" cẳng tay và nắm đấm (tâm nắm đấm cách khớp DAM9), "vay" chân váy, "tl" "tr" hai đuôi tóc.
 import * as THREE from 'three';
 import { NHIP9 } from './ult.js';
-import { NanUnit, V, PI, TAU, em, mix, dau, matBup, pha } from './nan-unit.js';
+import { NanUnit, V, PI, TAU, em, mix, dau, matMo2, pha } from './nan-unit.js';
 export const DAP9 = .36;   // giây từ lúc lao tới lúc nắm đấm trúng quái, khớp với wind trong js/data.js
 export const PIVOT9 = { body: [0, 0, 0], head: [0, 2.3, 0], la: [-.47, 2.04, 0], ra: [.47, 2.04, 0], lb: [0, -.46, 0, 'la'], rb: [0, -.46, 0, 'ra'], ll: [-.27, 1.06, 0], rl: [.27, 1.06, 0], vay: [0, 1.4, 0], tl: [-.5, .3, -.02, 'head'], tr: [.5, .3, -.02, 'head'] }, DAM9 = [0, -.5, .03];
 const DA = '#fdece8', HONG = '#ff7d9f', HONG2 = '#ee5a84', HONG3 = '#ffa9c1', NHAT = '#ffc9da', NHAT2 = '#f7a5bf', DO = '#d62850', DO2 = '#a51840', VANG = '#ffd23f', VANG2 = '#f0a81e', TOC = ['#ec86a8', '#ffc3d6', '#ffe2ec'];
@@ -23,8 +23,8 @@ export function lucSi(f) {
     n.bo(a, -.48, .11, () => [.115, .125], DA, .08, { n: 3 }); n.bo(b, -.3, .05, () => [.105, .115], DA, .04, { n: 3 }); n.bo(b, -.36, -.2, () => [.155, .162], DO, .04, { n: 3 }); for (let i = 0; i < 6; i++) { const q = i / 6 * TAU; n.cau(b, HONG3, [Math.sin(q) * .15, -.28, Math.cos(q) * .155], .045); }
     n.bo(b, -.62, -.34, () => [.135, .155], DA, .07, { n: 3.4 }); for (let i = 0; i < 4; i++) n.hop(b, i % 2 ? '#fde3de' : DA, [-.098 + i * .066, -.55, .13], [.062, .14, .09], 0, .03, 3); n.hop(b, DA, [-e * .1, -.46, .15], [.07, .15, .08], [0, 0, e * .5], .03, 3);
   }
-  /* ---- mặt: mắt to màu hồng ngọc, mày hơi xếch tự tin ---- */
-  n.hop('head', DA, [0, .4, 0], [.82, .78, .76], 0, .13, 4.4); matBup(n, { mau: ['#8a1440', '#d62f62', '#ff9fbc', '#e84a78', '#5e0c2c'], mi: '#5a1230', may: '#c2446c', moi: '#c43a5e' });
+  /* ---- mặt: mắt dài màu đỏ không con ngươi, đốm sáng trắng lớn, miệng cười nhẹ ---- */
+  n.hop('head', DA, [0, .4, 0], [.82, .78, .76], 0, .13, 4.4); matMo2(n, { bau: 1, tren: '#b3161c', duoi: '#dc2a26', vien: '#6a0d16', sang: '#ffffff', mi: '#2e1018', may: '#a4566c', moi: '#e07a86' });
   for (const e of [-1, 1]) { n.phien('head', [[e * .38, .32, -.02], [e * .6, .38, -.05], [e * .88, .5, -.1]], .26, [DA, '#fbdcd8'], { ra: V(e * .15, .1, 1), nhon: 1.5, goc: .8, vong: .3, n: 9, dinh: .3, day: .05 }); n.phien('head', [[e * .43, .33, .02], [e * .6, .39, -.015], [e * .76, .46, -.05]], .13, ['#f3bdb8', '#f9d3ce'], { ra: V(e * .15, .1, 1), n: 7, day: 0 }); }
   /* ---- tóc bob: mọi lọn mọc từ đường ngôi trên đỉnh, ôm khối đầu, đuôi cụp vào; mái vuốt sang hai bên ---- */
   n.bo('head', .06, .9, y => [.43 - Math.max(0, y - .72) * .5, .35 - Math.max(0, y - .72) * .5, 0, -.06], '#f3a0bb', .12, { n: 4.4 });
