@@ -37,8 +37,7 @@ import { kiemSongXa, ultSongXa } from './vfx-song-xa.js';
 import { xaKich, vanVu, phongMui } from './vfx-xa-kich.js';
 import { banCungThu, ultCungThu } from './vfx-cung-thu.js';
 import { chemThanAnh, ultThanAnh } from './vfx-than-anh.js';
-import { danhDiaChan, ultDiaChan } from './vfx-dia-chan.js';
-import { ultDiaTich } from './vfx-dia-tich.js';
+import { thachTinh, thachTru, thienTru, thachGiu } from './vfx-thach-tru.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a);
 const tri = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.5, 0, 0, .5, 1, 0, .7, 0, 0, -.5, 1, 0, .7, 1, 0, -.9], 3)); return g; })();
@@ -140,6 +139,7 @@ export class Vfx {
   }
   ult(id, o, eye) { this.eye = eye; this.big = true; ULTFX[id]?.(this, o); this.wait(3.5, () => { this.big = false; }); }
   cotDa(o) { cotDa(this, o); }
+  thachGiu(o) { thachGiu(this, o); }
   phongLuan(o) { phongLuan(this, o); }
   tuaVe(o) { tuaVe(this, o); }
   congHuong(o, lay) { congHuong(this, o, lay); }
@@ -192,7 +192,7 @@ const CAST = {
   31: (F, a, b, c, r, to, u) => nguyetNhan(F, a, b, u, to[0]),
   32: (F, a, b, c, r, to, u) => thienQuang(F, a, b, u, to[0]),
   33: (F, a, b, c, r, to, u) => kiemSongXa(F, a, b, u.ben || 1),
-  34: (F, a, b, c, r) => danhDiaChan(F, a, b, r),
+  34: (F, a, b, c, r, to, u) => thachTinh(F, a, b, u, to),
   35: (F, a, b, c, r, to, u) => khuyetDiem(F, a, b, u, to[0]),
   36: (F, a, b, c, r, to, u) => tamQuang(F, a, b, u, to[0]),
   37: (F, a, b, c, r, to, u) => hoaDiem(F, a, b, u, to[0]),
@@ -220,7 +220,7 @@ const ULTFX = {
   31: (F, { u, W }) => nguyetDa(F, { u, demo: W === 18 }),
   32: (F, { u, c, W }) => nhatLac(F, { u, at: c, demo: W === 18 }),
   33: (F, o) => ultSongXa(F, o),
-  34: (F, o) => o.u.level >= 5 ? ultDiaTich(F, o) : ultDiaChan(F, o),
+  34: (F, o) => (o.u.level >= 5 ? thienTru : thachTru)(F, o),
   35: (F, o) => quyKhong(F, o),
   1: (F, o) => (o.u.level >= 5 ? voCuc : phongLuanTK)(F, o),
   4: (F, o) => daiVuChau(F, o),

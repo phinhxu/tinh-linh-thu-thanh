@@ -37,7 +37,7 @@ export const MO_TA = {
   31: ['Nguyệt Nhận', 'Chém 1 mục tiêu, gây chảy máu, dồn tối đa 3 tầng.', 'Quái trong vùng quay đầu đánh lẫn nhau 5 giây, mỗi nhát {80}% sát thương, tỉnh lại bị choáng. Trùm chịu sát thương thay thế.', 'Vùng rộng hơn, 7,5 giây, hết đêm nổ ít nhất {400}% sát thương.'],
   32: ['Thiên Quang', `Đánh 1 mục tiêu, thiêu đốt ${so(U[32].chayT)} giây và để lại Nhật Ấn.`, 'Mặt trời nổ {700}% sát thương quanh mình, thiêu đốt <t4> giây.', '{1400}% sát thương, thiêu đốt <t6> giây, choáng 1,5 giây.'],
   33: ['Song Kiếm', 'Đánh rất nhanh 1 mục tiêu.', 'Cuốn quái vào giữa, chém 12 nhát rồi nổ {1000}% sát thương.'],
-  34: ['Địa Chấn', `Nổ lan rộng, quái xung quanh chịu ${pt(U[34].lan)} sát thương.`, 'Nổ cả bản đồ, gây {600}% sát thương và choáng 2 giây mọi quái đất.'],
+  34: ['Thạch Tinh Xuyên Kích', 'Đánh xuyên tối đa 2 mục tiêu trên cùng đường bay.', 'Cột đá trồi lên giữ chân quái đất 2,4 giây rồi đổ sập, gây {600}% sát thương.', 'Đại trụ giữ chân 3,6 giây, gãy 4 đợt mỗi đợt {120}%, đợt cuối {650}% sát thương.'],
   35: ['Khuyết Điểm', 'Đánh 1 con rồi nứt sang 2 con gần nhất, 70% và 50%.', 'Hư vô gây {600}% sát thương chỗ đông quái nhất, làm chậm 30%.', '{1400}% sát thương, xóa quái thường dưới 20% máu.'],
   36: ['Tâm Quang', 'Đánh 1 mục tiêu.', 'Trả 10 giây hồi chiêu cho đồng đội đang chờ lâu nhất.', 'Trả 25 giây cho 3 đồng đội.'],
   37: ['Hỏa Diệm Xuyên Kích', 'Đánh 1 mục tiêu.', 'Mưa lông vũ lửa 5 đợt, tổng {450}% sát thương, thiêu đốt <t4> giây.', 'Phượng hoàng lửa lao xuống nổ {900}% sát thương, thiêu đốt <t5> giây.'],
