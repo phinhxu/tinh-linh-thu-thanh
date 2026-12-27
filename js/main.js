@@ -95,7 +95,6 @@ function lobby() {
   const strip = net ? `<section class="resume room"><div><h2>Phòng ${net.code} <small>${net.online}/${net.toiDa} người</small></h2><p>${tenMan(net.man)}</p></div><button class="ghost" data-tab="room">Xem phòng</button></section>` : '';
   if (tab === 'room') roomPage(again);
   if (tab === 'quest') dailyPage(); if (tab === 'summon') summonPage(); if (tab === 'upgrade') upgradePage(); if (tab === 'home') homePage(again, strip, team);
-  if (tab === 'shop') ve(tab, '<section class="chapter trong"><h2>Cửa hàng chưa mở</h2><p>Chưa có món nào để bán. Vàng tài khoản cũng sẽ dùng ở đây khi cửa hàng mở.</p><button class="cta" data-tab="quest">Xem quà và nhiệm vụ</button></section>');
   if (tab === 'battle') {
     const W = WORLDS[world], ok = worldOpen(world), total = [...Array(STAGE_COUNT)].reduce((a, _, n) => a + starOf(world, n), 0);
     ve(tab, `${again}${strip}<div class="modes"><button data-mode="tour" aria-pressed="${mode === 'tour'}">Đi cảnh</button><button data-mode="inf" aria-pressed="${mode === 'inf'}">Vô tận</button><button data-tab="room">Chơi với bạn</button></div>
@@ -105,7 +104,7 @@ function lobby() {
         : `<div class="endless"><p>Quái kéo tới không dừng và mạnh dần, cứ 5 đợt có tinh nhuệ, cứ 10 đợt có trùm. Trụ từ 10 đợt được ${GEM.cay[world]} ngọc, tính chung vào ${GEM.cayMoiNgay} lượt cày có ngọc mỗi ngày.</p><button class="cta hot" data-n="inf" ${ok ? '' : 'disabled'}>Chơi vô tận<small>${save.inf[world] ? `Kỷ lục ${save.inf[world]} đợt` : 'Chưa có kỷ lục'}</small></button></div>`}
       ${thanhQuai(W)}</section>${team}`);
   }
-  if (tab === 'units') trangNV(); if (tab === 'tudo') { if (!$('#page .tudo')) { cat(); trangTu($('#page')); } }
+  if (tab === 'units') trangNV(); if (tab === 'tudo' || tab === 'shop') { const sh = tab === 'shop', c = $('#page .tudo'); if (!c || c.classList.contains('cuahang') !== sh) { cat(); trangTu($('#page'), false, sh); } }
   veTin(); ganSan(); napSan([...WORLDS.map(w => `assets/worlds/${w.theme}.webp`), 'assets/den.webp', ...UNITS.map(u => /src="([^"]+)/.exec(ava(u.id))[1])]);
 }
 /* ---------- Trang nhân vật: kho bên trái, thẻ nhân vật đang chọn bên phải, đội hình ghim ở đáy ---------- */
@@ -404,17 +403,19 @@ function unpack(v) {
   const s = battle.sim, r = { ...v }; if (v.u) { const [uid, id, x, z, level, o] = v.u; if (!byId[id]) return null; r.u = s.units.find(u => u.uid === uid) || { uid, id, d: byId[id], x, z, level, o, s: { range: byId[id].range } }; if (v.type === 'ult') { r.U = ULT[id]; if (!r.U) return null; } }
   if (v.e) { const [uid, type, x, z] = v.e, k = stage.foes[type]; if (!k) return null; r.e = s.known?.get(uid) || { uid, type, k, x, z, d: 0, dx: 1, dz: 0, hp: 1, max: 1, slow: 0, slowT: 0, stunT: 0, dots: new Map(), shield: 0 }; if (v.type === 'spawn' && !s.enemies.includes(r.e)) return null; if (v.type === 'kill' || v.type === 'leak') Object.assign(r.e, { x, z }); } return r;
 }
+const tenBan = {}, nap = s => { const S = battle.sim, cu = Object.keys(S.P); S.load(s); for (const p of cu) if (!S.P[p] && p !== S.me && tenBan[p]) toast(`${tenBan[p]} đã rời trận`); };      // nhận trạng thái trận từ chủ phòng, ai không còn trong đó là đã rời
 const hooks = {
   roiTran() { const t = !!battle; leave(); toast(t ? 'Bạn rớt mạng nên đã rời trận' : 'Bạn đã rời phòng vì rớt mạng', 5000); }, moiRa() { leave(); toast('Chủ phòng đã mời bạn ra khỏi phòng', 4000); },
-  room() { xetMan(); giuPhong(); if (battle) { battle.sim.heads = battle.sim.remote ? battle.sim.heads : net.online; for (const [pid] of battle.friends) if (!net.who(pid)?.on) battle.unfriend(pid); hud(); } else lobby(); },
+  room() { for (const m of net.list) tenBan[m.pid] = m.name; xetMan(); giuPhong(); if (battle) { battle.sim.heads = battle.sim.remote ? battle.sim.heads : net.online; for (const [pid] of battle.friends) if (!net.who(pid)?.on) battle.unfriend(pid); hud(); } else lobby(); },
   status(t) { $('#link').textContent = t; $('#link').hidden = !t; }, err(t) { toast(t); sfx('no'); }, state: () => battle.sim.save(), act: run,
-  joined(pid) { const m = net.who(pid); if (battle && net.host) { battle.sim.join(pid, m.stars); battle.sim.heads = net.online; } toast(`${m.name} đã vào phòng`); },
-  left(pid) { const m = net.who(pid); if (battle) { battle.unfriend(pid); battle.sim.heads = net.online; } if (m) toast(battle ? `${m.name} đã rời trận` : `${m.name} đã rời phòng`); },
-  start(w, n, id, s) { if (!WORLDS[w] || !(n === 'inf' || n >= 0 && n < STAGE_COUNT)) return; if (battle && matchId === id) { battle.sim.remote = true; battle.sim.load(s); return hud(); } enter(w, n, id, s); if (s.v) over(s.v === 'win'); },
-  snap(s, ev, x) { if (!battle) return; const b = battle; b.sim.remote = true; b.sim.load(s); b.speed = x.sp; auto = x.auto; if (b.sim.events.length < 200) for (const v of ev) { const r = unpack(v); if (r) b.sim.events.push(r); } if (beats++ % 3 === 0) hud(); },
+  joined(pid) { const m = net.who(pid); if (battle && net.host) { battle.sim.join(pid, m.stars); battle.sim.heads = net.online; } if (!battle) toast(`${m.name} đã vào phòng`); },
+  left(pid) { const m = net.who(pid); if (battle) { battle.unfriend(pid); battle.sim.heads = net.online; if (!battle.sim.roi(pid)) return; hud(); } if (m) toast(battle ? `${m.name} đã rời trận` : `${m.name} đã rời phòng`); },
+  start(w, n, id, s) { if (!WORLDS[w] || !(n === 'inf' || n >= 0 && n < STAGE_COUNT)) return; if (battle && matchId === id) { battle.sim.remote = true; const da = battle.sim.over; nap(s); hud(); if (s.v && !da) over(s.v === 'win'); return; } enter(w, n, id, s); if (s.v) over(s.v === 'win'); },
+  snap(s, ev, x) { if (!battle) return; const b = battle; b.sim.remote = true; nap(s); b.speed = x.sp; auto = x.auto; if (b.sim.events.length < 200) for (const v of ev) { const r = unpack(v); if (r) b.sim.events.push(r); } if (beats++ % 3 === 0) hud(); },
   pos(pid, p) { if (!battle || pid === net.pid || !Array.isArray(p) || p.length !== 5 || !p.every(Number.isFinite)) return; const m = net.who(pid); if (m) battle.friend(pid, m.name, m.color | 0, m.av).p.net(p); },
   lobby() { if (battle) { battle.destroy(); battle = null; } dropMatch(); $('#dialog').close(); tab = 'room'; lobby(); },
-  promoted() { if (battle) { battle.sim.remote = false; battle.sim.heads = 1; for (const [pid] of battle.friends) battle.unfriend(pid); } toast('Bạn là chủ phòng mới, trận vẫn tiếp tục'); if (battle) hud(); else lobby(); },
+  // chủ phòng cũ rời: máy này chạy tiếp trận, xóa Unit của người vừa rời. Trận đã xong thì hiện lại bảng kết quả với các nút của chủ phòng
+  promoted(cu) { const m = net.who(cu); if (battle) { const s = battle.sim; s.remote = false; s.heads = Math.max(1, net.list.length - (m ? 1 : 0)); s.roi(cu); for (const [pid] of battle.friends) if (pid === cu || !net.who(pid)?.on) battle.unfriend(pid); if (s.over) over(s.over === 'win'); } toast(`${m && battle ? `${m.name} đã rời trận. ` : ''}Bạn là chủ phòng mới${battle && !battle.sim.over ? ', trận vẫn tiếp tục' : ''}`, 4500); if (battle) hud(); else lobby(); },
   lost() { toast('Không nối lại được phòng'); leave(); },
 };
 async function connect(code, im) {      // im: ghép nhanh, vào không được thì thử phòng khác chứ không báo lỗi
@@ -430,7 +431,7 @@ async function resume() {
 async function invite() { const url = `${location.origin}${location.pathname}?phong=${net.code}${new URLSearchParams(location.search).get('peer') ? '&peer=' + +new URLSearchParams(location.search).get('peer') : ''}`, text = `Vào đánh ${tenMan(net.man)} với mình trong Tinh Linh Thủ Thành nhé, mã phòng ${net.code}`; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ title: 'Tinh Linh Thủ Thành', text, url }); await navigator.clipboard.writeText(`${text}\n${url}`); toast('Đã chép lời mời, gửi cho bạn bè nhé'); } catch (e) { if (e.name !== 'AbortError') prompt('Chép link này gửi cho bạn', url); } }
 const keep = () => { if (ADMIN || !battle || battle.sim.over) return; if (net) return dropMatch();      // chơi chung thì tải lại trang hay rớt mạng là rời trận, không lưu để chơi tiếp
   try { localStorage.setItem(MKEY, JSON.stringify({ w: stage.w, n: stage.n, id: matchId, at: Date.now(), s: battle.sim.save() })); } catch { /* đầy bộ nhớ */ } };
-addEventListener('pagehide', keep);
+addEventListener('pagehide', keep); addEventListener('pagehide', () => net?.close()); addEventListener('pageshow', e => { if (e.persisted && net?.gone) leave(); });      // đóng tab hay tải lại trang: báo cho cả phòng ngay, khỏi đợi mất tín hiệu
 /* ---------- Chạy ngầm: chuyển tab, thu nhỏ hay sang ứng dụng khác thì trận vẫn chạy ----------
  Máy tính: nhịp 10 lần/giây chạy trong worker nên không bị trình duyệt làm chậm khi chuyển tab.
  Điện thoại đóng băng cả trang khi sang ứng dụng khác, nên lúc quay lại thì chạy bù đúng bấy nhiêu giây, tối đa BU_TOI_DA. Game không có tạm dừng, chơi một mình hay chơi chung đều luôn chạy */
@@ -481,7 +482,7 @@ function hud() {
   $('#money').textContent = `${s.money.toLocaleString('vi-VN')} vàng`; $('#lives').textContent = `${s.lives}/20`; $('#life').classList.toggle('it', s.lives <= 5); $('#wave').textContent = stage.inf ? s.wave : `${s.wave}/${stage.waves}`;
   $('#go').hidden = s.active || !!s.over; goiDot();
   for (const b of $('#speed').children) b.setAttribute('aria-pressed', battle.speed === +b.dataset.tocdo); $('#auto').setAttribute('aria-pressed', auto);
-  $('#party').innerHTML = net ? net.list.map(m => `<li class="${m.on ? '' : 'off'}"><i style="background:${COLORS[m.color | 0]}"></i>${esc(m.name)} <b>${+s.P[m.pid]?.money || 0}</b></li>`).join('') : '';
+  $('#party').innerHTML = net ? net.list.filter(m => m.on || s.P[m.pid]).map(m => `<li class="${m.on ? '' : 'off'}"><i style="background:${COLORS[m.color | 0]}"></i>${esc(m.name)} <b>${+s.P[m.pid]?.money || 0}</b></li>`).join('') : '';
   if (!$('#hand').children.length || $('#hand').dataset.t !== save.team.join()) { $('#hand').dataset.t = save.team.join(); $('#hand').innerHTML = save.team.map((id, i) => `<button class="unit" data-place="${id}" title="${byId[id].desc}" style="--c:${RARITY[byId[id].rarity].color}">${card(id, `<i>${byId[id].cost}</i>`)}<u>${i + 1}</u></button>`).join(''); }
   for (const b of $('#hand').children) { const id = +b.dataset.place; b.classList.toggle('poor', s.money < byId[id].cost); b.setAttribute('aria-pressed', battle.placing === id); }
   $('#view').setAttribute('aria-pressed', battle.overview); $('#vfx').setAttribute('aria-pressed', coVfx); $('#hint').hidden = !battle.placing; panel();

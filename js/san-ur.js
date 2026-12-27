@@ -1,8 +1,8 @@
 // Sân khấu triệu hồi: UR của Pool đứng trong đền, dựng 3D thật với đúng hào quang trên thân như trong trận.
+// Ở đây chỉ có một nhân vật nên luôn vẽ bản đầy đủ nét, không dùng js/lod.js.
 // Cả game chỉ dùng một khung vẽ, trang nào có ô [data-san] thì gắn vào đó. Máy không có WebGL thì giữ ảnh tĩnh.
 import * as THREE from 'three';
 import { makeFigure, pose } from './models.js';
-import { nhe, chon, diemAnh } from './lod.js';
 import { dungDan } from './do-hoa.js';
 import { DT } from './xoay.js';
 // Mọi nhân vật dùng chung một tỉ lệ như trong trận: khung cao CAO đơn vị thế giới tính từ mặt đất (y = 0) là điểm đứng. Ảnh tĩnh ở assets/to chụp cùng quy ước này.
@@ -24,7 +24,7 @@ function datNguoi(id) {
   if (S.id === id) return; if (S.root) S.s.remove(S.root); let n = S.nguoi.get(id);      // giữ lại 4 người gần nhất, quay về là có ngay
   if (!n) { const { root, J } = makeFigure(id); J.at = 9; n = { root, J, t: 0, san: false }; for (let i = 0; i < 40; i++) pose(J, id, n.t = i / 24, 0, 1); n.t0 = n.t; root.updateMatrixWorld(true); root.position.y -= HA[id] || 0; }
   S.nguoi.delete(id); S.nguoi.set(id, n); if (S.nguoi.size > 4) { const [k, c] = S.nguoi.entries().next().value; S.nguoi.delete(k); c.root.traverse(m => m.geometry?.dispose()); }
-  S.n = n; S.id = id; S.root = n.root; S.J = n.J; S.t = n.t; S.t0 = n.t0; S.san = n.san; S.lod = n.lod || null; S.s.add(n.root); S.cao = CAO; S.giua = CAO / 2; S.kich = '';
+  S.n = n; S.id = id; S.root = n.root; S.J = n.J; S.t = n.t; S.t0 = n.t0; S.san = n.san; S.s.add(n.root); S.cao = CAO; S.giua = CAO / 2; S.kich = '';
 }
 // Vị trí lấy từ CSS của ô: --sx --sy tâm người, --sh chiều cao người so với khung, --nx --ny chỗ canh ảnh nền
 function canh(o) {
@@ -35,7 +35,7 @@ function canh(o) {
 function vong(now) {
   if (!S) return; const o = S.canvas.parentElement; if (!o?.isConnected || !o.offsetParent) { S.chay = false; return; } requestAnimationFrame(vong);
   const b = o.getBoundingClientRect(); if (document.querySelector('dialog[open]') || b.bottom < 0 || b.top > innerHeight || giam.matches && o.classList.contains('song') && S.ve === S.kich) { S.last = now; return; }
-  if (!canh(o)) return; if (!S.san) { if (!S.dich) { const A = S, i = S.id, n = S.n; A.dich = true; dungDan(A.r, A.s, A.cam, () => S === A && A.id === i && !!A.canvas.offsetParent && !document.querySelector('dialog[open]')).catch(() => true).then(ok => { A.dich = false; if (ok) { n.san = true; if (A.id === i) A.san = true; } }); } S.last = now; return; } S.t += Math.min(.05, (now - S.last) / 1000); S.last = now; S.ve = S.kich; pose(S.J, S.id, S.t, 0, 1); S.root.rotation.y = -.12 + .1 * Math.sin((S.t - S.t0) * .55); S.n.t = S.t; S.lod ||= S.n.lod = nhe(S.root); chon(S.lod, diemAnh(S.cam, S.canvas.height, 0, S.giua, 0)); S.r.render(S.s, S.cam); if (S.s.background) o.classList.add('song');
+  if (!canh(o)) return; if (!S.san) { if (!S.dich) { const A = S, i = S.id, n = S.n; A.dich = true; dungDan(A.r, A.s, A.cam, () => S === A && A.id === i && !!A.canvas.offsetParent && !document.querySelector('dialog[open]')).catch(() => true).then(ok => { A.dich = false; if (ok) { n.san = true; if (A.id === i) A.san = true; } }); } S.last = now; return; } S.t += Math.min(.05, (now - S.last) / 1000); S.last = now; S.ve = S.kich; pose(S.J, S.id, S.t, 0, 1); S.root.rotation.y = -.12 + .1 * Math.sin((S.t - S.t0) * .55); S.n.t = S.t; S.r.render(S.s, S.cam); if (S.s.background) o.classList.add('song');
 }
 export function ganSan() {
   if (!bat3D) return;

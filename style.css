@@ -312,3 +312,7 @@ html.dt,.dt body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-te
 @container (max-width:680px){#cuaform{width:calc(var(--ruot)*.93)}#cua .tao>.odn:nth-of-type(n+2) input{font-size:16px;letter-spacing:-.4px}}
 /* điện thoại: sảnh không có gì tự chạy liên tục, để bấm là phản hồi ngay. Viền UR đứng yên với hai vệt sáng */
 .dt .vien::before{animation:none;will-change:auto;inset:0;width:auto;aspect-ratio:auto;margin:0;background:conic-gradient(from 20deg,#a3202f,#ff3348 9%,#ffd9d2 14%,#ff3348 19%,#a3202f 32% 50%,#ff3348 59%,#ffd9d2 64%,#ff3348 69%,#a3202f 82%)}.dt .o,.dt .chapter,.dt .op,.dt .unit,.dt .world{contain:layout style}
+/* cửa hàng: hai quầy Ngoại hình, Vật phẩm */
+.quayhang{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fbe1e9;border-radius:14px;padding:4px;flex:none}.quayhang button{border:0;background:none;color:var(--ink2);border-radius:11px;min-height:44px;font:inherit;font-weight:700;font-size:17px}.quayhang [aria-selected=true]{background:#fff;color:var(--hong);box-shadow:0 2px 6px #c93f6e2e}
+.ngando[hidden]{display:none}.hetdo{display:grid;gap:4px;justify-items:center;text-align:center;padding:48px 16px;color:#84576a;font-size:16px}.hetdo b{color:var(--ink2);font-size:20px}.gian{flex:1}
+@media(orientation:landscape) and (max-height:560px){.quayhang{padding:3px}.quayhang button{min-height:36px;font-size:15px}.hetdo{padding:24px 10px}}

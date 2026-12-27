@@ -1,4 +1,4 @@
-// Trang Tủ đồ và màn dựng avatar lần đầu. Sân khấu 3D bên trái (kéo để xoay), món đồ bên phải; ảnh nhỏ chụp thẳng từ mô hình 3D nên thêm món mới vào js/avatar-do.js là tự có ảnh.
+// Trang Tủ đồ (chỉ món đã có), Cửa hàng (chỉ món chưa có, chia Ngoại hình và Vật phẩm) và màn dựng avatar lần đầu. Sân khấu 3D bên trái (kéo để xoay), món đồ bên phải; ảnh nhỏ chụp thẳng từ mô hình 3D nên thêm món mới vào js/avatar-do.js là tự có ảnh.
 import * as THREE from 'three';
 import { dungAvatar, boAvatar, dangDung, chuan, ngauNhien } from './avatar.js';
 import { dungVuon } from './avatar-vuon.js';
@@ -7,7 +7,7 @@ import { NGAN, DO, DA } from './avatar-do.js';
 import { hangLuc, demNguoc } from './avatar-gia.js';
 import { gioMay } from './tin.js';
 import { boDo, luuDo, coMon, themMon } from './avatar-kho.js';
-const GOC = Math.tan(10 * Math.PI / 180); let vi = { co: () => 0, tru: () => false }, thu = {}, ngan = 'mat', S = null, C = null, hop = null, lanDau = false; const giam = matchMedia('(prefers-reduced-motion:reduce)');
+const GOC = Math.tan(10 * Math.PI / 180); let vi = { co: () => 0, tru: () => false }, thu = {}, ngan = 'mat', S = null, C = null, hop = null, lanDau = false, ban = false, quay = 'ngoai'; const giam = matchMedia('(prefers-reduced-motion:reduce)');
 const den = s => { s.add(new THREE.HemisphereLight('#fff', '#cdbfd2', 2.2)); const a = new THREE.DirectionalLight('#fff3e4', 1.9), b = new THREE.DirectionalLight('#ffe6f0', 1.1); a.position.set(4, 7, 8); b.position.set(-6, 4, -6); s.add(a, b); };
 const ngam = (cam, tam, cao) => { const D = cao / 2 / GOC; cam.position.set(0, tam + D * .1, D); cam.lookAt(0, tam, 0); cam.updateProjectionMatrix(); };
 /* ---------- chụp ảnh nhỏ: một khung vẽ dùng chung, mỗi khung hình chụp một tấm cho khỏi giật ---------- */
@@ -32,8 +32,9 @@ export const matAvatar = o => anh(chuan(o), [2.78, 1.62, -.32], 'hoso');      //
 export const datVi = v => { vi = v; };
 const mac = () => ({ ...boDo(), ...thu }), so = v => v.toLocaleString('vi-VN');
 const con = t => t - gioMay() / 1000, dem = (t, chu) => `<span class="dem" data-den="${t}">${chu} <i>${demNguoc(con(t))}</i></span>`, gia = h => `${h.cu ? `<s>${so(h.cu)}</s> ` : ''}${so(h.gia)} vàng`;
-// món còn hiện trong tủ: có sẵn, đã mua, hoặc đang bán
-const conBan = (n, q) => coMon(n, q) || !hangLuc(n, q.ma)?.het;
+// Tủ đồ hiện món đã có, Cửa hàng hiện món chưa có và còn bán
+const conBan = (n, q) => ban ? !coMon(n, q) && !hangLuc(n, q.ma)?.het : coMon(n, q);
+const cacNgan = () => Object.entries(NGAN).filter(([k]) => !ban || DO[k].some(q => hangLuc(k, q.ma)));
 const muaDo = () => { const L = Object.entries(thu).map(([n, [ma]]) => [n, DO[n].find(q => q.ma === ma)]); return L.length ? `<div class="muado">${L.map(([n, q]) => { const h = hangLuc(n, q.ma), thieu = h.gia - vi.co(); return `<div><span><b>${q.ten}</b><small>${h.het ? 'Đã hết hạn bán' : thieu > 0 ? `Đang thử, còn thiếu ${so(thieu)} vàng` : 'Đang thử'}</small></span><button class="ghost" data-bothu="${n}">Bỏ</button><button class="cta" data-muado="${n}" ${h.het || thieu > 0 ? 'disabled' : ''}>Mua ${gia(h)}</button></div>`; }).join('')}</div>` : ''; };
 // mỗi giây cập nhật đồng hồ, có món vừa hết giảm hoặc hết bán thì vẽ lại
 setInterval(() => { if (!hop?.isConnected || document.hidden) return; let het = false; hop.querySelectorAll('[data-den]').forEach(e => { const c = con(+e.dataset.den); if (c <= 0) het = true; else e.querySelector('i').textContent = demNguoc(c); }); if (het) lamMoi(1); }, 1000);
@@ -41,21 +42,26 @@ const the2 = q => { if (coMon(ngan, q)) return ''; const h = hangLuc(ngan, q.ma)
 const luoi = () => {
   const o = mac(), N = NGAN[ngan], c = o[ngan]?.[1] ?? 0, the = q => `<button data-mac="${q.ma}" aria-pressed="${o[ngan]?.[0] === q.ma}">${anh({ ...o, ...(ngan === 'do' || ngan === 'phukien' ? { toc: ['gocnam', o.toc[1]], phukien: null } : { phukien: null }), [ngan]: [q.ma, o[ngan]?.[0] === q.ma ? c : q.m ?? c] }, q.khung || N.khung, ngan)}<b>${q.ten}</b>${the2(q)}</button>`;
   const L = DO[ngan], chung = L.filter(q => conBan(ngan, q)).map(the).join('');
-  const than = `<div class="luoido">${N.trong ? `<button data-mac="" aria-pressed="${!o[ngan]}"><span class="trongdo"></span><b>Không đeo</b></button>` : ''}${chung}</div>`;
-  return `${ngan === 'mat' ? oMau('da', DA, o.da, 'Màu da') : ''}${N.mau ? oMau(ngan, N.mau, o[ngan] ? c : -1, N.chuMau) : ''}${than}`;
+  if (ban && quay === 'vat') return '<p class="hetdo"><b>Vật phẩm sắp có</b>Mục này đang được chuẩn bị, chưa mở bán.</p>';
+  if (ban && !chung) return `<p class="hetdo"><b>Bạn đã có hết ${N.ten.toLowerCase()} đang bán</b>Các món đã mua nằm trong Tủ đồ.</p>`;
+  const than = `<div class="luoido">${N.trong && !ban ? `<button data-mac="" aria-pressed="${!o[ngan]}"><span class="trongdo"></span><b>Không đeo</b></button>` : ''}${chung}</div>`;
+  return `${ngan === 'mat' ? oMau('da', DA, o.da, 'Màu da') : ''}${N.mau && (!ban || thu[ngan]) ? oMau(ngan, N.mau, o[ngan] ? c : -1, N.chuMau) : ''}${than}`;
 };
 const oMau = (n, L, chon, ten) => `<div class="omau" role="group" aria-label="${ten}"><b>${ten}</b><div>${L.map((c, i) => `<button data-to="${n}" data-i="${i}" style="--c:${c}" aria-label="${ten} ${i + 1}" aria-pressed="${i === chon}"></button>`).join('')}</div></div>`;
 const nutXoay = (k, ten) => `<button class="ghost nutxoay" data-xoay="${k}" aria-label="${ten}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ${k > 0 ? 'style="transform:scaleX(-1)"' : ''}><path d="M4 11a8 8 0 1 1 2.6 6.4M4 5v6h6"/></svg></button>`;
-export function trangTu(o, moi = false) {
-  hop = o; lanDau = moi; thu = {}; o.innerHTML = `<div class="tudo ${moi ? 'moi' : ''}"><section class="sando"><canvas aria-label="Avatar của bạn, kéo để xoay"></canvas><div class="khaymua"></div><div class="hangxoay">${nutXoay(-1, "Xoay trái")}<button class="ghost" data-ngaunhien>Ngẫu nhiên</button>${nutXoay(1, "Xoay phải")}</div><button class="ghost xemlung" data-xoay="lung">Xem lưng</button><p class="moixoay">Kéo để xoay</p></section>
-    <section class="khodo">${moi ? '<div class="dautu"><div><h1>Tạo avatar của bạn</h1><p>Đây là người bạn điều khiển trong trận. Sau này đổi lại lúc nào cũng được ở Tủ đồ.</p></div><button class="cta hot" data-xongava>Xong, vào chơi</button></div>' : ''}<div class="ngando" role="tablist">${Object.entries(NGAN).map(([k, n]) => `<button role="tab" data-ngan="${k}" aria-selected="${k === ngan}">${n.ten}</button>`).join('')}</div><div class="odo">${luoi()}</div></section></div>`; const cv = o.querySelector('canvas'); if (S) dungSan(cv); else setTimeout(() => { if (cv.isConnected) dungSan(cv); }, 90);      // danh sách đồ hiện trước, vườn dựng sau
+export function trangTu(o, moi = false, cuaHang = false) {
+  hop = o; lanDau = moi; ban = cuaHang; quay = 'ngoai'; thu = {}; const K = cacNgan(); if (!K.some(([k]) => k === ngan)) ngan = K[0][0];
+  o.innerHTML = `<div class="tudo ${moi ? 'moi' : ''} ${ban ? 'cuahang' : ''}"><section class="sando"><canvas aria-label="Avatar của bạn, kéo để xoay"></canvas><div class="khaymua"></div><div class="hangxoay">${nutXoay(-1, "Xoay trái")}${ban ? '<span class="gian"></span>' : '<button class="ghost" data-ngaunhien>Ngẫu nhiên</button>'}${nutXoay(1, "Xoay phải")}</div><button class="ghost xemlung" data-xoay="lung">Xem lưng</button><p class="moixoay">Kéo để xoay</p></section>
+    <section class="khodo">${moi ? '<div class="dautu"><div><h1>Tạo avatar của bạn</h1><p>Đây là người bạn điều khiển trong trận. Sau này đổi lại lúc nào cũng được ở Tủ đồ.</p></div><button class="cta hot" data-xongava>Xong, vào chơi</button></div>' : ''}${ban ? `<div class="quayhang" role="tablist">${[['ngoai', 'Ngoại hình'], ['vat', 'Vật phẩm']].map(([k, t]) => `<button role="tab" data-quay="${k}" aria-selected="${k === quay}">${t}</button>`).join('')}</div>` : ''}<div class="ngando" role="tablist" ${ban && quay === 'vat' ? 'hidden' : ''}>${K.map(([k, n]) => `<button role="tab" data-ngan="${k}" aria-selected="${k === ngan}">${n.ten}</button>`).join('')}</div><div class="odo">${luoi()}</div></section></div>`; const cv = o.querySelector('canvas'); if (S) dungSan(cv); else setTimeout(() => { if (cv.isConnected) dungSan(cv); }, 90);      // danh sách đồ hiện trước, vườn dựng sau
 }
 function lamMoi(giuCuon) { if (!hop?.isConnected) return; const k = hop.querySelector('.odo'), y = k.scrollTop; k.innerHTML = luoi(); k.scrollTop = giuCuon ? y : 0; hop.querySelectorAll('[data-ngan]').forEach(b => b.setAttribute('aria-selected', b.dataset.ngan === ngan)); hop.querySelector('.khaymua').innerHTML = muaDo(); thayDo(); }
 // trả về true nếu nút thuộc tủ đồ, 'xong' khi dựng xong lần đầu
 export function bamTu(D) {
   if (!hop?.isConnected) return false; const o = structuredClone(boDo());
+  if (D.quay) { quay = D.quay; hop.querySelectorAll('[data-quay]').forEach(b => b.setAttribute('aria-selected', b.dataset.quay === quay)); hop.querySelector('.ngando').hidden = quay === 'vat'; lamMoi(); return true; }
   if (D.ngan) { ngan = D.ngan; lamMoi(); hop.querySelector(`[data-ngan="${ngan}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return true; }
-  if ('mac' in D) { const q = DO[ngan].find(q => q.ma === D.mac), m = q && [q.ma, q.m ?? (thu[ngan] || o[ngan])?.[1] ?? 0]; if (q && !coMon(ngan, q)) thu[ngan] = m; else { delete thu[ngan]; o[ngan] = m || null; luuDo(o); } lamMoi(1); if (S) S.nhun = 1; return true; }
+  if ('mac' in D) { const q = DO[ngan].find(q => q.ma === D.mac), m = q && [q.ma, q.m ?? (thu[ngan] || o[ngan])?.[1] ?? 0]; if (ban && thu[ngan]?.[0] === D.mac) delete thu[ngan]; else if (q && !coMon(ngan, q)) thu[ngan] = m; else { delete thu[ngan]; o[ngan] = m || null; luuDo(o); } lamMoi(1); if (S) S.nhun = 1; return true; }
+  if (D.to && ban) { if (thu[D.to]) thu[D.to][1] = +D.i; lamMoi(1); return true; }
   if (D.to) { const i = +D.i; if (D.to === 'da') o.da = i; else { o[D.to] = [o[D.to]?.[0] || DO[D.to][0].ma, i]; if (thu[D.to]) thu[D.to][1] = i; } luuDo(o); lamMoi(1); return true; }
   if (D.bothu) { delete thu[D.bothu]; lamMoi(1); return true; }
   if (D.muado) { const n = D.muado, q = thu[n] && DO[n].find(q => q.ma === thu[n][0]); if (!q || coMon(n, q)) return true; const h = hangLuc(n, q.ma); if (h.het || !vi.tru(h.gia, q.ten)) { lamMoi(1); return true; } o[n] = thu[n]; delete thu[n]; themMon(n, q.ma, o); lamMoi(1); if (S) S.nhun = 1; return true; }

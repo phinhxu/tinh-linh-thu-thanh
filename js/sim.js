@@ -61,6 +61,11 @@ export class Sim {
     this.join(me, stars);
   }
   join(pid, stars = {}) { const p = this.P[pid]; if (p) { p.stars = stars; if (this.units.length) this.refresh(); } else this.P[pid] = { money: (this.stage.vang ?? 350) + Math.round(this.pool * .7), stars, ults: {} }; }   // vào giữa trận thì được bù vàng
+  // một người rời trận: mọi Unit và vàng của người đó biến mất, trận vẫn chạy tiếp. Cặp cộng hưởng thiếu một nửa thì được ghép lại từ đầu
+  roi(pid) {
+    if (pid === this.me || !this.P[pid]) return false; const L = this.units.filter(u => u.o === pid); this.units = this.units.filter(u => u.o !== pid); delete this.P[pid]; const mat = id => L.some(u => u.uid === id);
+    if (this.capSS?.some(mat)) this.capSS = null; if (this.capNN?.some(mat)) { this.capNN = null; this.nnCho = 0; } for (const u of L) { u.huy = (u.huy || 0) + 1; this.emit('bien', { x: u.x, z: u.z, y: u.y0 || 0, mau: u.d.color }); } this.refresh(); return true;
+  }
   get my() { return this.P[this.me]; }
   get money() { return this.my.money; } set money(v) { this.my.money = v; }
   get ults() { return this.my.ults; } get stars() { return this.my.stars; }

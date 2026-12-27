@@ -27,9 +27,9 @@ export function keoNgot(f) {
       // mi trên: chạy theo nửa trên tròng trắng, dày nhất ở đỉnh, đuôi hất lên phía ngoài
       const D = []; for (let i = 0; i <= 18; i++) { const u = i / 18, q = (168 - 172 * u) * PI / 180, d = .012 + .036 * Math.sin(Math.min(1, u * 1.25) * PI / 2); D.push([x + e * Math.cos(q) * .134, y + Math.sin(q) * .152, e * Math.cos(q) * d, Math.max(.15, Math.sin(q)) * d]); } D.push([x + e * .168, y + .03, e * .006, .02], [x + e * .19, y + .058, e * .001, .003]); dai(D, z + .02, '#4a1a30');
       const M = []; for (let i = 0; i <= 10; i++) { const u = i / 10; M.push([x + e * (-.115 + .2 * u), y + .226 + .03 * Math.sin(u * PI * .75 + 1.0), 0, .005 + .016 * Math.sin(u * PI)]); } dai(M, .39, '#a8486a'); }
-    const K = []; for (let i = 0; i <= 14; i++) { const u = i / 14 * 2 - 1; K.push([u * .062, .158 + .022 * u * u, 0, .004 + .009 * (1 - u * u)]); } dai(K, .392, '#c2506e'); };      // miệng cười mỉm
+    const K = []; for (let i = 0; i <= 14; i++) { const u = i / 14 * 2 - 1; K.push([u * .062, .158 + .022 * u * u, 0, .007 + .013 * (1 - u * u)]); } dai(K, .392, '#c2506e'); };      // miệng cười mỉm
   /* ---- mặt tròn mắt hồng, cười tươi ---- */
-  n.hop('head', DA, [0, .4, 0], [.82, .78, .76], 0, .13, 4.4); matTron();
+  n.hop('head', DA, [0, .4, 0], [.82, .78, .76], 0, .13, 4.4); n.net = true; matTron(); n.net = false;
   /* ---- tóc kẹo bông: một khối bông xù liền, mặt gợn mềm nhiều cỡ, khoét chỗ khuôn mặt; phía trước vài lọn mái mượt ---- */
   const SAU = '#ee7fa3', NONG = '#ff9db8', NGON = '#ffd0dc', RAD = PI / 180;
   // nhiễu mềm trong không gian: n0 giá trị ngẫu nhiên ở nút lưới, nh nội suy trơn

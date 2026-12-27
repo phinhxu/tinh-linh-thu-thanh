@@ -18,7 +18,7 @@ function nhan({ data: { id, K, loi } }) {
   setTimeout(gui, 0);
 }
 const muc = (o, k) => { if (o.L[k] === undefined) { o.L[k] = 1; hang.push({ o, k }); gui(); } for (let i = k; i >= 0; i--) if (o.L[i] && o.L[i] !== 1) return o.L[i]; return o.G; };
-const hop = m => { const G = m.geometry; if (!m.isMesh || m.isSkinnedMesh || !G?.attributes.position || G.groups.length || G.drawRange.count !== Infinity || G.morphAttributes.position || m.morphTargetInfluences?.length) return 0; const t = (G.index ? G.index.count : G.attributes.position.count) / 3; return t >= TOI_THIEU ? t : 0; };
+const hop = m => { const G = m.geometry; if (!m.isMesh || m.isSkinnedMesh || m.geometry.userData.giu || !G?.attributes.position || G.groups.length || G.drawRange.count !== Infinity || G.morphAttributes.position || m.morphTargetInfluences?.length) return 0; const t = (G.index ? G.index.count : G.attributes.position.count) / 3; return t >= TOI_THIEU ? t : 0; };
 const the = (G, tg, ti) => { let o = kho.get(G); if (!o) kho.set(G, o = { G, tg, ti: Math.max(1e-4, ti), L: [] }); return o; };
 // nhân vật hoặc quái: gom các khối đáng giảm, trả về bộ để gọi chon() mỗi khung
 export function nhe(goc) { if (hong) return null; const D = []; goc.updateWorldMatrix(true, true); goc.traverse(m => { const t = m.isInstancedMesh ? 0 : hop(m); if (!t) return; m.getWorldScale(_v); D.push([m, the(m.geometry, t, Math.max(_v.x, _v.y, _v.z))]); }); return D.length ? { D, k: -1, v: -1 } : null; }

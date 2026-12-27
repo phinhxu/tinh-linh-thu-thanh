@@ -149,6 +149,7 @@ export class View {
       case 'place': if (!this.uv.has(v.u.uid)) this.addUnit(v.u); if (v.u.id === 7 && !this.tat) tungHoa(this.vfx, v.u, 10); else this.burst(v.u.x, .6 + (v.u.y0 || 0), v.u.z, v.u.d.color, 10); if (v.u.d.tiec && this.sim.active) this.moTiec(); sfx('place'); this.hooks.change(); break;
       case 'upgrade': { const o = this.uv.get(v.u.uid); if (o && v.u.id !== 7) o.pop = .3; } if (v.u.id === 7 && !this.tat) tungHoa(this.vfx, v.u); else this.burst(v.u.x, 1 + (v.u.y0 || 0), v.u.z, '#ffd75e', 14, 4); sfx('up'); this.hooks.viec?.('cap', v.u); this.hooks.change(); break;
       case 'sell': { const o = this.uv.get(v.u.uid); if (o) this.scene.remove(o.g); this.uv.delete(v.u.uid); if (this.selected?.uid === v.u.uid) this.selected = null; sfx('coin'); this.hooks.change(); break; }
+      case 'bien': this.burst(v.x, 1.6 + v.y, v.z, v.mau, 14, 3); this.hooks.change(); break;
       case 'spawn': if (!this.ev.has(v.e.uid)) this.addEnemy(v.e); if (laQuaiRung(v.e.k.art) && !this.demo) this.rung.ra(v.e); if (v.e.k.boss) {  sfx('boss'); } break;
       case 'hit': { const o = this.ev.get(v.e.uid); if (o?.J.root) o.J.dn = 1; } if (v.dmg >= 1) this.pop(v.e.x, (v.e.k.fly ? 5.6 : 2.4) * Math.max(1, v.e.k.size * .8), v.e.z, short(v.dmg), '#fff'); break;
       case 'anMon': { const o = this.ev.get(v.e.uid); if (o && !this.tat) nhipAnMon(this.vfx, o); if (v.dmg >= 1) this.pop(v.e.x, (v.e.k.fly ? 5.2 : 2) * Math.max(1, v.e.k.size * .8), v.e.z, short(v.dmg), '#cdb6ff'); break; }

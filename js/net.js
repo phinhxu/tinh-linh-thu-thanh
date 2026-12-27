@@ -83,7 +83,7 @@ export class Net {
     });
     c.on('close', () => pid && this.conns.get(pid) === c && this.left(pid));
   }
-  left(pid, bye) { this.conns.get(pid)?.close(); this.conns.delete(pid); const m = this.members[pid]; if (!m) return; if (bye && !this.playing) delete this.members[pid]; else m.on = false; this.on.left?.(pid); this.sync(); }
+  left(pid, bye) { if (this.gone) return; this.conns.get(pid)?.close(); this.conns.delete(pid); const m = this.members[pid]; if (!m) return; if (bye && !this.playing) delete this.members[pid]; else m.on = false; this.on.left?.(pid); this.sync(); }
   all(m, except) { for (const [pid, c] of this.conns) if (pid !== except && c.open) c.send(m); }
   sync() { this.all({ t: 'room', m: this.members, man: this.man, ck: this.ck, td: this.toiDa, chu: this.pid }); this.on.room(); }
   startMsg() { return { t: 'start', ...this.playing, s: this.on.state() }; }
@@ -94,7 +94,7 @@ export class Net {
 
   /* ---- phía khách ---- */
   recv(d) {
-    if (d.t === 'room') { this.members = d.m; this.man = d.man || null; this.ck = !!d.ck; this.toiDa = [1, 2, 3].includes(d.td) ? d.td : MAX_PLAYERS; this.chu = d.chu; this.on.room(); } else if (d.t === 'ra') this.on.moiRa?.(); else if (d.t === 'start') { this.playing = { w: d.w, n: d.n, id: d.id }; this.on.start(d.w, d.n, d.id, d.s); } else if (d.t === 'snap') this.on.snap(d.s, d.ev, d.x);
+    if (d.t === 'room') { this.members = d.m; this.man = d.man || null; this.ck = !!d.ck; this.toiDa = [1, 2, 3].includes(d.td) ? d.td : MAX_PLAYERS; this.chu = d.chu; this.on.room(); } else if (d.t === 'chuyen') this.drop(d.ke); else if (d.t === 'ra') this.on.moiRa?.(); else if (d.t === 'start') { this.playing = { w: d.w, n: d.n, id: d.id }; this.on.start(d.w, d.n, d.id, d.s); } else if (d.t === 'snap') this.on.snap(d.s, d.ev, d.x);
     else if (d.t === 'pos') this.on.pos(d.pid, d.p); else if (d.t === 'res') { if (d.err) this.on.err(d.err); } else if (d.t === 'lobby') { this.playing = null; this.on.lobby(); }
   }
   act(k, a) { if (this.up?.open) this.up.send({ t: 'act', n: ++this.epoch, k, a }); else this.on.err('Đang nối lại, chờ chút nhé'); }
@@ -108,23 +108,30 @@ export class Net {
       const now = performance.now(), slept = now - this.wake; this.wake = now;
       if (this.host) {
         if (slept > 9000 && this.conns.size) { this.host = false; for (const c of this.conns.values()) c.close(); this.conns.clear(); this.drop(); return; }   // máy vừa ngủ dậy, có thể đã có người thay
+        if (this.choDen && !this.fixing && Date.now() > this.choDen) { this.choDen = 0; const L = this.list.filter(m => !m.on); for (const m of L) if (this.playing) this.left(m.pid); else delete this.members[m.pid]; if (L.length) this.sync(); }
         this.all({ t: 'hb' }); for (const [pid, c] of this.conns) if (now - c.seen > 9000 && slept < 3000) this.left(pid);
       } else if (this.up) { if (slept > 3000) this.seen = now; else if (now - this.seen > 7000) this.drop(); else if (this.up.open) this.up.send({ t: 'hb' }); }
     }, 1000);
   }
-  async drop() {
-    if (this.gone || this.fixing) return; this.fixing = true; const up = this.up, quaVong = !!up?.tram; this.up = null; clearInterval(this.hb); try { up?.close(); } catch { /* đã đóng */ }
-    this.on.status('Mất kết nối, đang nối lại...'); const order = this.list.filter(m => m.on && m.pid !== this.pid).map(m => m.pid).concat(this.pid).sort().indexOf(this.pid);
+  // lên làm chủ phòng ngay trên máy này. Người khác được giữ chỗ 30 giây để nối sang, quá giờ thì coi như đã rời
+  lenChu() { const cu = this.chu; this.host = true; this.chuCu = cu; this.chu = this.pid; this.choDen = Date.now() + 3e4; for (const k in this.members) this.members[k].on = k === this.pid; this.members[this.pid] ||= { ...this.me, color: 0, on: true }; this.beat(); this.on.status(''); this.on.promoted(cu); if (cu !== this.pid) delete this.members[cu]; this.sync(); }
+  // ke: chủ phòng chủ động rời và đã chỉ người thay. Người được chỉ chạy tiếp trận ngay, mở cửa phòng sau; những người khác chờ rồi nối sang người đó
+  async nhanChu() { this.fixing = true; this.lenChu(); await sleep(350); for (let i = 0; i < 25 && !this.gone; i++) { const c = await this.claim(this.code); if (c === true) break; await sleep(800); } this.host = !this.gone; this.fixing = false; if (!this.gone) { this.choDen = Date.now() + 3e4; this.sync(); } }
+  async drop(ke) {
+    if (this.gone || this.fixing) return; if (ke === this.pid) { const u = this.up; this.up = null; clearInterval(this.hb); setTimeout(() => { try { u?.close(); } catch { /* đã đóng */ } }, 200); return this.nhanChu(); } this.fixing = true; const up = this.up, quaVong = !!up?.tram; this.up = null; clearInterval(this.hb); try { up?.close(); } catch { /* đã đóng */ }
+    this.on.status(ke ? 'Đang chuyển chủ phòng...' : 'Mất kết nối, đang nối lại...');
+    if (ke) for (let i = 0, h = Date.now() + 15000; Date.now() < h && !this.gone; i++) { await sleep(i ? 700 : 900); const r = await this.dial(this.code); if (this.gone) return; if (r === true) { this.fixing = false; this.on.status(''); return; } if (r === 'cam' || r === 'full') break; }
+    const order = this.list.filter(m => m.on && m.pid !== this.pid).map(m => m.pid).concat(this.pid).sort().indexOf(this.pid);
     await sleep(400 + order * (quaVong ? 5000 : 1500)); const han = Date.now() + 8e4;
     for (let i = 0; i < 40 && !this.gone && Date.now() < han; i++) {
       // giành quyền trước: ai nhanh thì làm chủ phòng, người sau thấy mã đã có chủ thì xin vào
       const c = quaVong && await this.tramMoi().coChu(this.code) ? 'taken' : await this.claim(this.code); if (this.gone) return;
-      if (c === true) { for (const k in this.members) this.members[k].on = k === this.pid; this.members[this.pid] ||= { ...this.me, color: 0, on: true }; this.fixing = false; this.chuCu = this.chu; this.chu = this.pid; this.choDen = Date.now() + 3e4; this.beat(); this.on.status(''); this.on.promoted(); this.sync(); return; }
+      if (c === true) { this.fixing = false; this.lenChu(); return; }
       const r = c === 'taken' ? await this.dial(this.code) : ''; if (r === true) { this.fixing = false; if (!this.gone) this.on.status(''); return; } if (this.gone) return;
       if (r === 'dang' || r === 'cam' || r === 'full') { this.fixing = false; this.on.status(''); this.on.roiTran(); return; }      // chủ phòng vẫn còn đó, chính máy này rớt mạng nên coi như đã rời
       await sleep(1000 + Math.random() * 1200);
     }
     this.fixing = false; if (!this.gone) { this.on.status(''); this.on.lost(); }
   }
-  close() { this.gone = true; clearInterval(this.hb); try { if (this.up?.open) this.up.send({ t: 'bye' }); } catch { /* đã đóng */ } const p = this.peer; this.tram?.dongHet(); setTimeout(() => p?.destroy(), 250); }
+  close() { if (this.gone) return; this.gone = true; clearInterval(this.hb); try { if (this.up?.open) this.up.send({ t: 'bye' }); else if (this.host) this.all({ t: 'chuyen', ke: [...this.conns].filter(([, c]) => c.open).map(q => q[0]).sort()[0] }); } catch { /* đã đóng */ } const p = this.peer; this.tram?.dongHet(); setTimeout(() => p?.destroy(), 250); }
 }
