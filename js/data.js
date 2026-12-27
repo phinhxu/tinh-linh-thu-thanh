@@ -39,7 +39,7 @@ export const UNITS = [
   U(18,'Lưu Ly','SR','chain','#4fc79a',170,35,1.6,8,{n:3,phan:.6,wind:.35,kieu:'Phản xạ'},'Kính Quang Phản Xạ: bắn đạn ngọc vào 1 con, tia sáng bật sang tối đa 2 con gần đó với 60% sát thương.'),
   U(19,'Hồi Quy','SSR','splash','#a78bd0',260,65,1.5,12,{r:2.5,lan:.6,wind:.7,don:true},'Thời Khắc Đảo Chiều: tạo vòng thời gian trước lòng bàn tay, phóng luồng năng lượng tím trắng làm quanh mục tiêu tua ngược rồi nổ thành vòng xung kích, mục tiêu chính chịu trọn sát thương, quái quanh đó chịu 60%, trúng cả quái bay.'),
   U(20,'Dạ Điệp','SR','single','#b79bff',150,35,1.5,9,{wind:.6},'Mộng Điệp: thả một con bướm đen tím bay tới 1 mục tiêu, trúng cả quái bay.'),
-  U(21,'Kẹo Ngọt','R','support','#ff9ab5',140,0,1,4.2,{buff:.035,even:true,tiec:true,skill:'Tiệc Ngọt Sức Mạnh'},'Cô bé kẹo bông tí hon, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: 3,5% mỗi cấp, cấp 5 là 17,5%.'),
+  U(21,'Kẹo Ngọt','R','support','#ff9ab5',140,0,1,4.2,{buff:.035,even:true,tiec:true,skill:'Tiệc Ngọt Sức Mạnh'},'Cô tiên bông gòn tí hon bay lơ lửng, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: 3,5% mỗi cấp, cấp 5 là 17,5%.'),
   U(22,'Khổng Lồ','SR','splash','#35d6b8',190,40,1.9,4.4,{r:2.2,air:false,wind:.4},'Nắm đấm đá nện nứt đất, đau cả quái đứng gần.'),
   U(23,'Xuyên Thấu','SSR','line','#f0b45a',270,46,1.5,7.5,{xuyen:2,wind:.62,kieu:'Xuyên 2 mục tiêu'},'Vũ Lụa Xuyên Ảnh: đưa dải lụa cam chui qua cổng không gian, vọt ra xuyên thẳng qua tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),
   U(24,'Cung Thủ','R','single','#f0b93f',100,22,1.3,7.5,{},'Bắn xa, đánh được quái bay.'),

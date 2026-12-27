@@ -36,6 +36,7 @@ const hinh = (p, o = {}) => new THREE.ExtrudeGeometry(p, { depth: 1, bevelEnable
 const canh = (a, b) => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(a, .08, b, .62, 0, 1); s.bezierCurveTo(-b, .62, -a, .08, 0, 0); return hinh(s); };
 export const MOC = { an: canh(.62, .4), nep: canh(.5, .62) };   // an: cánh ấn ký, nep: lá bản lớn mọc hướng lên
 for (const k in MOC) MOC[k].computeVertexNormals();
+MOC.leaf = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(.5, -.12, .56, -.62, 0, -1); s.bezierCurveTo(-.56, -.62, -.5, -.12, 0, 0); return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 5 }).translate(0, 0, -.5).toNonIndexed(); })();      // phiến lá dày, gốc ở 0, chót ở -y
 
 export function coMoc(f) {
   f.joint = PIVOT5; const Q = () => new THREE.Quaternion(), X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), arr = q => [q.x, q.y, q.z, q.w], B = (j, c, x, y, z, w, h, d, r = [0, 0, 0]) => f.p(j, 'box', c, [x, y, z], [w, h, d], r);

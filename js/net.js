@@ -1,4 +1,5 @@
-// Phòng chơi chung qua kết nối trực tiếp giữa các máy (WebRTC, thư viện PeerJS). Không cần máy chủ riêng.
+// Phòng chơi chung. Ưu tiên nối thẳng giữa các máy (WebRTC, thư viện PeerJS); không nối thẳng được thì tự đi vòng qua Supabase (js/chuyen-tiep.js).
+import { Tram, coVong } from './chuyen-tiep.js';
 // Máy chủ phòng tính luật chơi và phát trạng thái 10 lần mỗi giây. Chủ phòng thoát thì một người khác tự lên thay với đúng trạng thái đó.
 const PRE = 'tinhlinh-thuthanh-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', KEY = 'tinh-linh-thu-thanh-cid';
 export const MAX_PLAYERS = 3, COLORS = ['#1fa08f', '#e0693f', '#6a5be0', '#d8a01f'];
@@ -12,7 +13,8 @@ function safeStars(o) { const out = {}; for (const k in o || {}) { const i = +k,
 const boDo = o => { try { return o && typeof o === 'object' && JSON.stringify(o).length < 700 ? o : null; } catch { return null; } };
 // kết nối thử trên máy khi lập trình: thêm ?peer=9000 lúc chạy localhost
 const dev = location.hostname === 'localhost' && new URLSearchParams(location.search).get('peer');
-const opts = dev ? { host: 'localhost', port: +dev, path: '/', secure: false } : {};
+const CHI_VONG = dev && new URLSearchParams(location.search).has('vong');      // thử riêng đường vòng: ?peer=9000&rt=9100&vong
+const opts = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] }, ...(dev ? { host: 'localhost', port: +dev, path: '/', secure: false } : {}) };
 let lib; const loadLib = () => lib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js'; s.onload = ok; s.onerror = () => { lib = null; no(Error('lib')); }; document.head.append(s); });
 
 export class Net {
@@ -41,19 +43,26 @@ export class Net {
     this.peer?.destroy(); const p = this.peer = new window.Peer(id, opts);
     return new Promise(ok => { const t = setTimeout(() => ok('net'), 12000), end = v => { clearTimeout(t); ok(v); }; p.on('open', () => end(true)); p.on('error', e => { if (e.type === 'unavailable-id') end('taken'); else if (e.type !== 'peer-unavailable') end('net'); }); });
   }
+  tramMoi() { this.tram?.dongHet(); return this.tram = new Tram(); }
   async claim(code) {
-    const r = await this.open(PRE + code); if (r !== true || this.gone) return r; const p = this.peer; this.host = true;
-    p.on('connection', c => this.guest(c)); p.on('disconnected', () => { if (!this.gone && this.peer === p && !p.destroyed) setTimeout(() => { try { if (this.peer === p) p.reconnect(); } catch { /* thử lại lần sau */ } }, 1500); });
+    let r = await this.open(PRE + code); if (this.gone) return r;
+    if (r === 'net' && coVong) { const co = await this.tramMoi().coChu(code); if (co === null) return 'net'; if (co) return 'taken'; r = 'vong'; }      // trạm nối thẳng đang hỏng thì mở phòng bằng đường vòng
+    if (r !== true && r !== 'vong' || this.gone) return r; const p = this.peer; this.host = true;
+    if (r === true) { p.on('connection', c => this.guest(c)); p.on('disconnected', () => { if (!this.gone && this.peer === p && !p.destroyed) setTimeout(() => { try { if (this.peer === p) p.reconnect(); } catch { /* thử lại lần sau */ } }, 1500); }); }
+    if (coVong) { const v = this.tramMoi().tiep(code, c => this.guest(c)); if (r === 'vong' && !await v) return 'net'; }
     return true;
   }
-  async dial(code, ms = 12000) {
-    this.host = false; const o = await this.open(); if (o !== true) return o; const p = this.peer;
+  // xin vào phòng: thử nối thẳng trước vài giây, không được thì đi vòng
+  async dial(code) {
+    this.host = false; const o = CHI_VONG ? 'net' : await this.open(); let r = o; if (o === true) r = await this.xin(this.peer.connect(PRE + code, { reliable: true, serialization: 'json' }), 5000, this.peer);
+    if (!['net', 'none'].includes(r) || !coVong || this.gone) return r; const c = await this.tramMoi().goi(code, rand(8)); if (this.gone) return 'net'; if (typeof c === 'string') return c; this.peer?.destroy(); return this.xin(c, 7000);
+  }
+  xin(c, ms, p) {
     return new Promise(ok => {
-      let done = false; const end = v => { if (!done) { done = true; clearTimeout(t); ok(v); } }, t = setTimeout(() => end("net"), ms), c = p.connect(PRE + code, { reliable: true, serialization: 'json' });
-      p.on('error', e => { if (e.type === 'peer-unavailable') end('none'); });
-      c.on('open', () => c.send({ t: 'hi', pid: this.pid, me: this.me }));
-      c.on('data', d => { if (['full', 'dang', 'cam'].includes(d.t)) return end(d.t); if (d.t === 'ok') { this.pid = d.pid; this.up = c; this.seen = performance.now(); this.beat(); end(true); } if (this.up === c) { this.seen = performance.now(); this.recv(d); } });
-      c.on('close', () => { end('net'); if (this.up === c) this.drop(); });
+      let done = false; const end = v => { if (!done) { done = true; clearTimeout(t); if (v !== true) setTimeout(() => c.close(), 0); ok(v); } }, t = setTimeout(() => end('net'), ms), chao = () => done || c.send({ t: 'hi', pid: this.pid, me: this.me });
+      p?.on('error', e => { if (e.type === 'peer-unavailable') end('none'); });
+      c.on('data', d => { if (['full', 'dang', 'cam'].includes(d.t)) return end(d.t); if (d.t === 'ok' && !done) { this.pid = d.pid; this.up = c; this.seen = performance.now(); this.beat(); end(true); } if (this.up === c) { this.seen = performance.now(); this.recv(d); } });
+      c.on('close', () => { end('net'); if (this.up === c) this.drop(); }); if (c.open) chao(); else c.on('open', chao);
     });
   }
   /* ---- phía chủ phòng ---- */
@@ -104,18 +113,18 @@ export class Net {
     }, 1000);
   }
   async drop() {
-    if (this.gone || this.fixing) return; this.fixing = true; const up = this.up; this.up = null; clearInterval(this.hb); try { up?.close(); } catch { /* đã đóng */ }
+    if (this.gone || this.fixing) return; this.fixing = true; const up = this.up, quaVong = !!up?.tram; this.up = null; clearInterval(this.hb); try { up?.close(); } catch { /* đã đóng */ }
     this.on.status('Mất kết nối, đang nối lại...'); const order = this.list.filter(m => m.on && m.pid !== this.pid).map(m => m.pid).concat(this.pid).sort().indexOf(this.pid);
-    await sleep(400 + order * 1500); const han = Date.now() + 8e4;
+    await sleep(400 + order * (quaVong ? 5000 : 1500)); const han = Date.now() + 8e4;
     for (let i = 0; i < 40 && !this.gone && Date.now() < han; i++) {
       // giành quyền trước: ai nhanh thì làm chủ phòng, người sau thấy mã đã có chủ thì xin vào
-      const c = await this.claim(this.code); if (this.gone) return;
+      const c = quaVong && await this.tramMoi().coChu(this.code) ? 'taken' : await this.claim(this.code); if (this.gone) return;
       if (c === true) { for (const k in this.members) this.members[k].on = k === this.pid; this.members[this.pid] ||= { ...this.me, color: 0, on: true }; this.fixing = false; this.chuCu = this.chu; this.chu = this.pid; this.choDen = Date.now() + 3e4; this.beat(); this.on.status(''); this.on.promoted(); this.sync(); return; }
-      const r = c === 'taken' ? await this.dial(this.code, 9000) : ''; if (r === true) { this.fixing = false; if (!this.gone) this.on.status(''); return; } if (this.gone) return;
+      const r = c === 'taken' ? await this.dial(this.code) : ''; if (r === true) { this.fixing = false; if (!this.gone) this.on.status(''); return; } if (this.gone) return;
       if (r === 'dang' || r === 'cam' || r === 'full') { this.fixing = false; this.on.status(''); this.on.roiTran(); return; }      // chủ phòng vẫn còn đó, chính máy này rớt mạng nên coi như đã rời
       await sleep(1000 + Math.random() * 1200);
     }
     this.fixing = false; if (!this.gone) { this.on.status(''); this.on.lost(); }
   }
-  close() { this.gone = true; clearInterval(this.hb); try { if (this.up?.open) this.up.send({ t: 'bye' }); } catch { /* đã đóng */ } const p = this.peer; setTimeout(() => p?.destroy(), 250); }
+  close() { this.gone = true; clearInterval(this.hb); try { if (this.up?.open) this.up.send({ t: 'bye' }); } catch { /* đã đóng */ } const p = this.peer; this.tram?.dongHet(); setTimeout(() => p?.destroy(), 250); }
 }
