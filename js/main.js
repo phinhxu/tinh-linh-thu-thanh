@@ -312,14 +312,16 @@ function restore(text) {
   const [n, loi] = docMa(text, save); if (!n) return toast(loi || 'Mã không đúng, hãy chép lại đủ cả mã');
   save = n; sangNgay(save); store(); setMuted(save.muted); $('#dialog').close(); lobby(); toast('Đã nạp tiến trình');
 }
+// hình kỹ năng trong assets/chieu: d<id> đánh thường, <id> Ultimate, n<id> nội tại hoặc hỗ trợ; hai người đi cặp dùng chung hình nội tại
+const hinhKn = ma => `assets/chieu/${ma}.webp`, maNoi = id => `n${KET_HOP[id] ? Math.min(id, KET_HOP[id].voi) : id}`;
 function info(id) {                 // chi tiết nhân vật: chỉ số, kỹ năng, nâng sao
   const u = byId[id], co = id in save.owned, d = $('#dialog'), sao = save.owned[id] || 0, g = co ? giaSao(save, id) : 0, m = save.manh[id] || 0, len = co && tangDuoc(save, id), trong = save.team.includes(id), [ten, don, chieu, nam] = MO_TA[id], K = KET_HOP[id], A = chiSo(u, sao), B = len ? chiSo(u, sao + 1) : A;
-  const o = (t, phu, chu, them) => `<div class="kn"><b>${t}</b><small>${phu}</small><p>${chu}</p>${them ? `<p class="nam"><em>Cấp 5</em>${them}</p>` : ''}</div>`;
+  const o = (hinh, t, phu, chu, them) => `<div class="kn"><img src="${hinhKn(hinh)}" alt="" draggable="false"><b>${t}</b><small>${phu}</small><p>${chu}</p>${them ? `<p class="nam"><em>Cấp 5</em>${them}</p>` : ''}</div>`;
   d.innerHTML = `<div class="ct" style="${mau(id)}"><div class="ctdau"><h2 tabindex="-1" autofocus>Chi tiết nhân vật</h2><button class="ghost" data-step="-1" aria-label="Nhân vật trước">‹</button><button class="ghost" data-step="1" aria-label="Nhân vật sau">›</button><button class="ghost" data-close aria-label="Đóng">×</button></div>
     <header><div class="anhct">${anhTo(id)}</div><div><h3>${u.name}</h3><p class="loai">${KIND[u.kind]}, giá đặt ${u.cost} vàng</p><p class="rar">${hieu(u.rarity)}${u.rarity} ${RARITY[u.rarity].name}</p>${co ? `<p class="saoto" aria-label="${sao} trên ${MAX_STAR} sao">${stars(sao)}</p><div class="manh" style="--k:${g ? Math.min(1, m / g) : 1}"><span>${g ? `${m}/${g} mảnh` : 'Đủ sao'}</span></div>` : ''}<p class="nhan">${co ? '<i>Đã có</i>' : '<i class="ko">Chưa có</i>'}${trong ? '<i>Trong đội</i>' : ''}</p></div></header>
     <h4>Chỉ số cấp 1</h4><dl>${A.map(([t, v], i) => `<div><dt>${t}</dt><dd>${v}${B[i][1] !== v ? `<ins>${B[i][1]}</ins>` : ''}</dd></div>`).join('')}</dl>
     <p class="dung">${[u.dmg && (u.air ? 'Đánh cả quái đất và quái bay' : 'Chỉ đánh quái đất'), { dat: 'đặt dưới đất', buc: 'đặt trên bục', ca: 'đặt dưới đất hoặc trên bục' }[u.dung]].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}.</p>
-    <h4>Kỹ năng</h4>${o(ten, u.dmg ? 'Đánh thường' : 'Hỗ trợ', don)}${chieu ? o(ULT[id].name, `Tuyệt chiêu, hồi ${ULT[id].cd} giây`, chieu, nam) : ''}${K ? o(K.ten, `Nội tại cùng ${byId[K.voi].name}, cả hai từ cấp 4`, NOI_TAI[id]) : ''}
+    <h4>Kỹ năng</h4>${o(u.dmg ? `d${id}` : maNoi(id), ten, u.dmg ? 'Đánh thường' : 'Hỗ trợ', don)}${chieu ? o(id, ULT[id].name, `Tuyệt chiêu, hồi ${ULT[id].cd} giây`, chieu, nam) : ''}${K ? o(maNoi(id), K.ten, `Nội tại cùng ${byId[K.voi].name}, cả hai từ cấp 4`, NOI_TAI[id]) : ''}
     ${co ? `<div class="nut"><button class="cta ${trong ? 'bo' : ''}" data-team="${id}">${trong ? 'Bỏ khỏi đội' : 'Vào đội'}</button><button class="cta sao" data-sao="${id}" ${len ? '' : 'disabled'}>Tăng sao</button></div>` : ''}</div>`;
   d.dataset.unit = id; if (!d.open) d.showModal(); d.scrollTo(0, 0);
 }
@@ -491,7 +493,7 @@ function panel() {
   const u = battle.selected, p = $('#panel'); p.hidden = !u; $('#game').classList.toggle('sel', !!u); if (!u) return;
   const s = battle.sim, mine = u.o === s.me, c = s.upCost(u), a = s.stats(u), n = c == null ? null : s.stats(u, u.level + 1), d = u.d, U = ULT[u.id], pct = v => Math.round(v * 100) + '%';
   const noi = KET_HOP[u.id] ? [KET_HOP[u.id].ten, NOI_TAI[u.id]] : d.skill ? [d.skill, d.desc] : d.gold ? MO_TA[u.id] : null;      // nội tại: [tên, mô tả]
-  const oChieu = (loai, ten, hinh) => `<div><span class="okn" style="background-image:url(assets/chieu/${hinh}.webp)"></span><p><small>${loai}</small><b>${ten}</b></p></div>`;      // hình ulti: <id>.webp, nội tại: n<id>.webp, hai người đi cặp dùng chung hình
+  const oChieu = (loai, ten, hinh) => `<div><span class="okn" style="background-image:url(${hinhKn(hinh)})"></span><p><small>${loai}</small><b>${ten}</b></p></div>`;
   const row = (t, f, bom) => `<div${bom ? ' class="bom"' : ''}><dt>${t}</dt><dd>${f(a)}${n && f(n) !== f(a) ? ` <ins>${f(n)}</ins>` : ''}</dd></div>`, owner = net && !mine ? net.who(u.o)?.name : '';
   if (an1 && p.contains(an1.b)) return;      // đang bấm dở thì đừng thay nút dưới ngón tay
   p.style.setProperty('--c', RARITY[d.rarity].color); 
@@ -499,7 +501,7 @@ function panel() {
     ${moMota ? `<div class="kchu">${U ? `<p class="kmota"><b>${U.name}</b>${U.desc}</p>` : ''}${noi ? `<p class="kmota"><b>${noi[0]}</b>${noi[1]}</p>` : ''}</div>` : ''}
     <div class="kthan" ${moMota ? 'hidden' : ''}><div class="kanh"><div class="face">${ava(u.id)}${vien(d.rarity)}</div><div class="sao">${'★'.repeat(u.level)}<s>${'★'.repeat(MAX_LEVEL - u.level)}</s></div>${owner ? `<small>Của ${esc(owner)}</small>` : ''}${mine && d.dmg ? `<button class="uutien" data-target aria-label="Đổi mục tiêu ưu tiên"><small>Ưu tiên</small>${TARGET[u.target]}</button>` : ''}</div>
     <dl>${d.dmg ? row('Sát thương', x => short(x.dmg * s.boost(u)), s.boost(u) > 1) : ''}${d.dot ? row(d.anMon ? 'Ăn Mòn mỗi giây' : d.thieu ? 'Thiêu đốt mỗi giây' : 'Chảy máu mỗi giây', x => short(x.dot)) : ''}${d.dmg ? `<div${s.nhanh(u) > 1 ? ' class="bom"' : ''}><dt>Tốc đánh</dt><dd>${(s.nhanh(u) / a.cd).toFixed(1)}/giây</dd></div>` : ''}${d.buff ? row('Tăng sát thương', x => pct(x.buff)) : ''}${d.haste ? row('Tăng tốc đánh', x => pct(x.haste)) : ''}${d.gold ? row('Vàng mỗi đợt', x => x.gold) : row(d.dmg ? 'Tầm đánh' : 'Tầm', x => x.range.toFixed(1))}${d.kind === 'support' ? `<div class="aid"><dt>Đang buff cho</dt><dd>${s.units.filter(o => o !== u && o.d.dmg && Math.hypot(o.x - u.x, o.z - u.z) <= a.range).length} đồng đội</dd></div>` : ''}${d.dmg ? `<div><dt>Đã gây</dt><dd>${short(u.dealt)}</dd></div>` : ''}</dl></div>
-    <div class="kky" ${moMota ? 'hidden' : ''}>${U ? oChieu('Ultimate', U.name, u.id) : ''}${noi ? oChieu('Nội tại', noi[0], `n${KET_HOP[u.id] ? Math.min(u.id, KET_HOP[u.id].voi) : u.id}`) : ''}</div>
+    <div class="kky" ${moMota ? 'hidden' : ''}>${U ? oChieu('Ultimate', U.name, u.id) : ''}${noi ? oChieu('Nội tại', noi[0], maNoi(u.id)) : ''}</div>
     ${mine ? `${U ? `<div class="khang"><button class="hot" data-ult="${u.id}" title="${U.name}"><span>Tung chiêu</span></button><button class="tog" data-autoult="${u.id}" aria-pressed="${!!save.auto[u.id]}">Tự tung: ${save.auto[u.id] ? 'Bật' : 'Tắt'}</button></div>` : ''}
     <div class="khang"><button class="sell" data-sell>Bán <small>+${s.sellValue(u)}</small></button><button class="up" data-up ${c == null || s.money < c ? 'disabled' : ''}>${c == null ? 'Cấp tối đa' : `Nâng cấp <small>${c}</small>`}</button></div>` : ''}`; if (p.html !== html) p.innerHTML = p.html = html; if (U) cool();
 }
