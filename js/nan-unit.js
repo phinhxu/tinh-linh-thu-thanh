@@ -9,7 +9,17 @@ export const pha = (a, b, k) => `#${c1.set(a).lerp(c2.set(b), k).getHexString()}
 export const dau = ([w, d, y0, h]) => (a, v, o = 0) => { const x = Math.sin(a * G), z = Math.cos(a * G), r = 1 / (Math.abs(x / w) ** 4 + Math.abs(z / d) ** 4) ** .25, t = Math.min(1, v / .45) * PI / 2, k = Math.sin(t) ** .7, m = y0 + h * .55; return [x * (r + o) * k, v < .45 ? m + (h * .45 + o) * Math.max(0, Math.cos(t)) ** .7 : m - (v - .45) * h, z * (r + o) * k]; };
 export class NanUnit extends Nan {
   // nét mặt (mắt, mày, miệng) để thành khối riêng, đánh dấu giu: js/lod.js không bao giờ bớt nét của khối này
-  them(j, ...a) { return super.them(this.net ? (this.khopNet || j) + '|net' : j, ...a); }
+  them(j, ...a) { if (!this.net) return super.them(j, ...a); if (this.khoi) a = this.dan(...a); return super.them((this.khopNet || j) + '|net', ...a); }
+  hop(j, mau, p, k, xoay, r = .03, n = 5) { if (j === 'head' && !this.khoi && k[0] > .7 && k[1] > .7) this.khoi = { p, k, r, n }; return super.hop(j, mau, p, k, xoay, r, n); }
+  // dán nét mặt sát vào khối đầu: chia nhỏ tam giác rồi ép từng đỉnh lên mặt da cong, chỉ nhô ra vài phần nghìn theo thứ tự lớp
+  dan(P, N, C, I) {
+    const { p: [ox, oy, oz], k: [w, h, d], r, n } = this.khoi, E = [...P], M = [...N], K = [...C], J = [], giua = new Map(), dai = (a, b) => Math.hypot(E[a * 3] - E[b * 3], E[a * 3 + 1] - E[b * 3 + 1]);
+    const tam = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (!giua.has(k)) { giua.set(k, E.length / 3); for (const L of [E, M, K]) for (let i = 0; i < 3; i++) L.push((L[a * 3 + i] + L[b * 3 + i]) / 2); } return giua.get(k); };
+    const chia = (a, b, c, s) => { const x = dai(a, b), y = dai(b, c), z = dai(c, a), m = Math.max(x, y, z); if (m < .05 || s > 7) return J.push(a, b, c); if (m === x) { const q = tam(a, b); chia(a, q, c, s + 1); chia(q, b, c, s + 1); } else if (m === y) { const q = tam(b, c); chia(a, b, q, s + 1); chia(a, q, c, s + 1); } else { const q = tam(c, a); chia(a, b, q, s + 1); chia(q, b, c, s + 1); } };
+    for (let i = 0; i < I.length; i += 3) chia(I[i], I[i + 1], I[i + 2], 0);
+    for (let i = 0; i < E.length; i += 3) { const y = Math.min(h / 2, Math.abs(E[i + 1] - oy)), g = Math.max(0, y - (h / 2 - r)), v = r - Math.sqrt(Math.max(0, r * r - g * g)), a = w / 2 - v, b = d / 2 - v, u = Math.min(.985, Math.abs(E[i] - ox) / a); E[i + 2] = oz + b * (1 - u ** n) ** (1 / n) + .004 + Math.max(0, E[i + 2] - d / 2) * .32; }
+    return [E, M, K, J];
+  }
   xong() { return super.xong().map(({ j, g }) => { const [k, net] = j.split('|'); if (net) g.userData.giu = true; return { j: k, g }; }); }
   // mặt cong tự do: n+1 hàng, m+1 cột, f(u, v) trả về [điểm, màu]
   mat(j, n, m, f, kin = 0) {
@@ -76,3 +86,14 @@ function veMo2(n, { tren, duoi, vien, sang: kem, mi, may, mui, moi, xech = 0, ba
   if (moi && bau) { const T = [], D = []; for (let i = 0; i <= 14; i++) { const u = i / 14 * 2 - 1, y = .15 + .03 * u * u + .014 * u; T.push([.012 + u * .078, y + .004]); D.unshift([.012 + u * .07, y - .024 * (1 - u * u)]); } kin([...T, ...D], z0 - .003, moi); dai(T.map(([x, y], i) => [x, y - .002, 0, .004 + .006 * Math.sin(i / 14 * PI)]), z0 - .001, mi); } else if (moi) { const K = []; for (let i = 0; i <= 12; i++) { const u = i / 12 * 2 - 1; K.push([.01 + u * .062, .155 + .022 * u * u + .01 * u, 0, .006 + .012 * (1 - u * u)]); } dai(K, z0 - .002, moi); }
   if (mui) kin([[-.006, .252], [.006, .254], [.008, .24], [-.002, .238]], z0 - .003, mui); }
 
+// mắt tròng phẳng một màu, mảng sáng lớn phủ nửa trên, viền mảnh, mi đậm, không lông mày. nhon 0: mắt cao đáy vát, miệng mỉm một nét, sống mũi mảnh. nhon 1: mắt bầu dục, mi dày có gai hai đầu, miệng tròn nhỏ
+export function matPhang(n, o) { veNet(n, vePhang, o); }
+function vePhang(n, { mau, day, vien, sang: SG, mi, mui, moi, moi2, nhon = 0, z0 = .4 }) { const { dai, kin } = netVe(n), w = nhon ? .088 : .082, h = nhon ? .128 : .128, y = nhon ? .37 : .375;
+  for (const e of [-1, 1]) { const x = e * .195, hinh = (g, l = 0) => { const D = []; for (let i = 0; i < 40; i++) { const q = i / 40 * TAU, c = Math.cos(q), s = Math.sin(q); let X = c * (w + g), Y = s * (h + g); if (!nhon && s < 0) { const m = Math.max(Math.abs(c), Math.abs(s)) ** .62; X = c / m * (w + g) * (1 - .14 * -s); Y = s / m * (h + g) * .93 - e * c * .012; X = Math.max(-w - g, Math.min(w + g, X)); } D.push([x + X, y + Y]); } return D; };
+    kin(hinh(.03).map(([a, b]) => [x + (a - x) * 1.06, Math.min(b, y + h + .01)]), z0 - .003, '#fffdfb'); kin(hinh(.01), z0, vien); kin(hinh(0), z0 + .004, (a, b) => pha(day, mau, Math.max(0, Math.min(1, (b - y + h) / h))));
+    // mảng sáng: ôm sát mép trên của tròng, đáy bo tròn
+    const S = [], sx = nhon ? .006 : .02, sw = nhon ? .066 : .056; for (let i = 0; i < 28; i++) { const q = i / 28 * TAU, c = Math.cos(q), s = Math.sin(q); let X = sx + c * sw, Y = (nhon ? .05 : .046) + s * (nhon ? .066 : .08); const k = Math.hypot(X / (w - .003), Y / (h - .003)); if (k > 1) { X /= k; Y /= k; } S.push([x + X, y + Y]); } kin(S, z0 + .008, SG);
+    const D = [], A = nhon ? 172 : 168, B = nhon ? -4 : -6; for (let i = 0; i <= 20; i++) { const u = i / 20, q = (A + (B - A) * u) * PI / 180, d = nhon ? .016 + .024 * Math.sin(u * PI * .8 + .25) : .008 + .026 * Math.sin(Math.min(1, u * 1.05) * PI * .85); D.push([x + e * Math.cos(q) * (w + .012 + (nhon ? 0 : .022 * u)), y + Math.sin(q) * (h + .006), e * Math.cos(q) * d, Math.max(.12, Math.sin(q)) * d]); } if (!nhon) D.push([x + e * (w + .036), y - .05, 0, .004]); dai(D, z0 + .012, mi);
+    if (nhon) for (const [q, l, g, r] of [[4, .085, -.1, .03], [26, .078, .34, .026], [50, .06, .75, .02], [150, .035, 2.45, .014]]) { const a = q * PI / 180, X = x + e * Math.cos(a) * (w + .018), Y = y + Math.sin(a) * (h + .014), G = g, nx = -Math.sin(G) * r, ny = Math.cos(G) * r; dai([[X - e * nx, Y - ny, e * nx * 2, ny * 2], [X + e * Math.cos(G) * l * .5 - e * nx * .6, Y + Math.sin(G) * l * .5 - ny * .6, e * nx * 1.2, ny * 1.2], [X + e * Math.cos(G) * l, Y + Math.sin(G) * l, 0, .001]], z0 + .012, mi); } }
+  if (nhon) { const O = (k, z, c) => kin(Array.from({ length: 24 }, (_, i) => [Math.cos(i / 24 * TAU) * .036 * k, .135 + Math.sin(i / 24 * TAU) * .036 * k]), z, c); O(1.22, z0 - .004, moi2); O(1, z0 - .001, moi); kin(Array.from({ length: 10 }, (_, i) => [Math.cos(i / 10 * TAU) * .008, .205 + Math.sin(i / 10 * TAU) * .006]), z0 - .003, mui); }
+  else { const K = []; for (let i = 0; i <= 12; i++) { const u = i / 12 * 2 - 1; K.push([u * .056, .126 + .016 * u * u + .006 * u, 0, .004 + .01 * (1 - u * u)]); } dai(K, z0 - .002, moi); kin([[.004, .262], [.012, .262], [.012, .205], [-.02, .205]], z0 - .003, mui); } }

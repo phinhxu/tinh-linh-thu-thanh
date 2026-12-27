@@ -19,7 +19,7 @@ import { saTien, thienSa } from './vfx-bao-cat.js';
 import { lienHoan, bachLiet } from './vfx-dau-than.js';
 import { thuyPhien, vanBot } from './vfx-thuy-phien.js';
 import { mongQuang, mienCa, nguGat } from './vfx-mong-quang.js';
-import { tienQuang, bocPha } from './vfx-bui-tien.js';
+import { tienQuang, bocPha } from './vfx-ti-hon.js';
 import { thucVu, tieuTan } from './vfx-bien-suong.js';
 import { mocLinh, vanMoc } from './vfx-moc-linh.js';
 import { khucNhac } from './vfx-huyen-am.js';

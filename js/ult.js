@@ -28,7 +28,7 @@ export const NHIP28 = { hinh: .12, du: 1.0, huong: 1.15, phong: 1.4, gian: .085,
 export const NHIP33 = { lao: .75, xoay: 1.0, gian: .12, tach: 2.6, chem: 3.05, het: 3.75, r: 8.5 };
 // Song Xà cấp 5 (Âm Dương Song Xà Trận): sau 12 nhát hai rắn bay lên (bay), đuổi nhau thành vòng âm dương, rồi bổ xuống (bo)
 export const NHIP33R = { lao: .75, xoay: 1.0, gian: .12, tach: 2.6, bay: 2.45, bo: 3.4, chem: 3.75, het: 4.55, r: 8.5 }, nhip33 = c5 => c5 ? NHIP33R : NHIP33;
-// Thạch Trụ Địa Mạch (22): nắm đấm chạm đất, địa mạch chạy, cột đầu trồi, khoảng cách giữa các cột, cột cuối chờ thêm, bán kính cột thường và cột cuối
+// Cự Tinh Trụ (22): gậy cắm đất, mạch sáng chạy, trụ đầu mọc, khoảng cách giữa các cột, cột cuối chờ thêm, bán kính cột thường và cột cuối
 export const NHIP22 = { dap: .45, mach: .75, cot: 1.15, gian: .13, cuoi: .22, r: 2.6, rCuoi: 5.5 };
 // Bách Lôi Liên Quyền (11): cú đấm đầu, khoảng cách và số cú, thời gian bay, thu tay, cú kết liễu, nổ, về thế, nửa bề ngang đường đấm, bán kính nổ
 export const NHIP11 = { dam: .55, gian: .14, n: 7, bay: .17, thu: 1.55, ket: 2.1, no: 2.3, het: 3.0, rong: 2.4, r: 6 };
@@ -50,7 +50,7 @@ export const NHIP18 = { kinh: .25, nhan: .8, tia: 1.4, no: 2.2, tan: 2.5, het: 3
 export const NHIP5 = { khep: .1, la: .35, cay: .8, re: 1.65, troi: 2.5, hoa: 2.74, tan: 2.95, het: 3.5 };
 // Vạn Vật Tiêu Tán (10): vòng ma pháp hiện, sương bùng ra, đợt sát thương đầu, khoảng cách và số đợt, sương co lại thành xoáy, về thế
 export const NHIP10 = { vong: .25, bung: .45, dau: .9, gian: .62, n: 5, co: 3.45, het: 4.1 };
-// Tinh Linh Bộc Phá (17): hạt sáng hiện trước ngực, đẩy tay phóng cầu, nổ (lúc này mới gây sát thương), về thế
+// Thu Nhỏ Bộc Phá (17): hạt sáng hiện trước ngực, đẩy tay phóng cầu, nổ (lúc này mới gây sát thương), về thế
 export const NHIP17 = { tu: .2, phong: .95, no: 1.2, het: 1.8 };
 // Vĩnh Dạ Miên Ca (15): vòng trăng hiện trên đầu, sao quanh người, mở tay phóng sóng, thời gian sóng lan tới mép, về thế
 export const NHIP15 = { trang: .12, sao: .25, song: .7, lan: .45, het: 1.5 };
@@ -224,13 +224,13 @@ export const ULT = {
         run: (s, u, D, all, c) => { const N = NHIP14; u.t = Math.max(u.t || 0, N.het + .1); N.no.forEach(t => s.after(t, () => { const e = c.dead ? near(s.alive(), c, 4).find(e => !e.k.fly) : c; if (e) s.hit(e, D, u); })); } },
   15: { name: 'Vĩnh Dạ Miên Ca', cd: 35, tint: '#2f5f9e', local: true, tam: 1, desc: 'Tỏa làn sóng ru ngủ trong tầm đánh: mọi quái trúng sóng ngủ gục 3 giây (trùm 1,5 giây), cả quái bay. Không gây sát thương, không tác dụng lên quái đang miễn nhiễm khống chế.',
         run: (s, u) => { const N = NHIP15, R = u.s.range, da = new Set(); u.t = Math.max(u.t || 0, N.het + .1); for (let i = 1; i <= 6; i++) s.after(N.song + i / 6 * N.lan, () => { const r = R * (1 - (1 - i / 6) ** 1.6), l = near(s.alive(), u, r).filter(e => !da.has(e)); l.forEach(e => da.add(e)); const ai = l.filter(e => !(e.immune > 0)); const dinh = ai.filter(e => stun(e, 3)); if (dinh.length) s.emit('ngu', { u, ai: dinh.map(e => [e.uid, boss(e) ? 1.5 : 3]) }); }); } },
-  17: { name: 'Tinh Linh Bộc Phá', cd: 35, m: 100 / 18, tint: '#5f9a34', desc: 'Dồn bụi tiên thành quả cầu ánh sáng rồi phóng vào con quái nhiều máu nhất, nổ hình ngôi sao: {560}% sát thương lên đúng 1 mục tiêu, trúng cả quái bay.',
+  17: { name: 'Thu Nhỏ Bộc Phá', cd: 35, m: 100 / 18, tint: '#a8690c', desc: 'Vòng vàng siết con quái nhiều máu nhất nhỏ lại, rồi phóng hạt nắng cho nổ tung: {560}% sát thương lên đúng 1 mục tiêu, trúng cả quái bay.',
         run: (s, u, D, all, c) => { const N = NHIP17; u.t = Math.max(u.t || 0, N.het + .1); s.after(N.no, () => { const t = c.dead ? s.alive().sort((a, b) => Math.hypot(a.x - c.x, a.z - c.z) - Math.hypot(b.x - c.x, b.z - c.z))[0] : c; if (t) s.hit(t, D * 100 / 18, u); }); } },
   18: { name: 'Vạn Tượng Kính Giới', cd: 40, m: 6, tint: '#0c4a38', don: NHIP18.no, desc: 'Gọi các gương phản chiếu chính mình cùng phóng tia sáng, hội tụ thành vụ nổ pha lê: {600}% sát thương lên mọi quái trên bản đồ, cả quái bay, một lần duy nhất.',
         run: (s, u, D) => { const N = NHIP18; u.t = Math.max(u.t || 0, N.het + .1); s.after(N.no, () => s.alive().forEach(e => s.hit(e, D * 6, u))); } },
   20: { name: 'Vạn Điệp Mộng Cảnh', cd: 50, tint: '#3a1a6a', local: true, tam: 1, desc: 'Đàn bướm đen tím bay tới mọi quái trong tầm đánh, cả quái bay: {150}% sát thương rồi ru ngủ 3 giây. Quái đang ngủ trúng đòn khác sẽ tỉnh ngay, trùm không bị ngủ.',
         run: (s, u, D) => { const N = NHIP20; u.t = Math.max(u.t || 0, N.het + .1); s.after(N.ngu, () => { const l = near(s.alive(), u, u.s.range); l.forEach(e => s.hit(e, D * 1.5, u)); const ai = l.filter(e => !e.dead && !boss(e) && !(e.immune > 0)); ai.forEach(e => { stun(e, 3); e.mong = 1; }); if (ai.length) s.emit('ngu', { u, ai: ai.map(e => [e.uid, 3]) }); }); } },
-  22: { name: 'Thạch Trụ Địa Mạch', cd: 45, m: 2, tint: '#123f3a', desc: 'Nện hai nắm đấm, gọi 9 cột đá trồi dọc đường quái đi: mỗi cột {200}% sát thương, cột cuối {500}% sát thương và choáng 1,5 giây quanh nó.',
+  22: { name: 'Cự Tinh Trụ', cd: 45, m: 2, tint: '#0f4a58', desc: 'Cắm gậy xuống đất, gọi 9 trụ pha lê mọc dọc đường quái đi, trụ sau lớn hơn trụ trước: mỗi trụ {200}% sát thương, trụ cuối {500}% sát thương và choáng 1,5 giây quanh nó.',
         run: (s, u, D, all, c) => { const N = NHIP22, P = s.duong(c), L = P.len, giu = d => Math.max(1, Math.min(L - 1, d)), d0 = c.d - 9, pts = Array.from({ length: 9 }, (_, i) => { const p = P.at(giu(d0 + i * 2.35)); return { x: p.x, z: p.z }; }), dai = Array.from({ length: 33 }, (_, i) => { const p = P.at(giu(d0 + i * .6)); return { x: p.x, z: p.z }; }); u.t = Math.max(u.t || 0, N.cot + 8 * N.gian + N.cuoi + 1.3); s.emit('cotDa', { u, pts, dai });
           pts.forEach((p, i) => { const last = i === 8; s.after(N.cot + i * N.gian + (last ? N.cuoi : 0) + .05, () => near(s.alive(), p, last ? N.rCuoi : N.r).filter(e => !e.k.fly).forEach(e => { s.hit(e, D * (last ? 5 : 2), u); if (last && !e.dead) stun(e, 1.5); })); }); } },
   24: { name: 'Mưa Tên', cd: 40, m: .8, tint: '#5a4a1e', desc: 'Trút mưa tên xuống một vùng: 10 đợt, mỗi đợt {80}% sát thương.',

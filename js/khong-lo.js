@@ -1,0 +1,65 @@
+// Model Khổng Lồ (id 22): nữ pháp sư pha lê cao lớn mà mảnh. Mũ hai chóp xanh ngọc viền vương miện buông dải lụa, tóc dài lam nhạt, áo choàng xanh ngọc, váy dài gấu xé, đai ngọc, gậy pha lê. Thiết kế riêng, theo bảng màu của chủ game. Bậc SR, cao bằng bản cũ.
+// Khớp riêng: "lb" "rb" cẳng tay, "gay" cây gậy (tay trái, giữ góc nghiêng riêng, đầu pha lê cách khớp GAY22), "vay" chân váy, "cape" áo choàng sau, "ts" tóc sau, "vl" "vr" dải lụa trên chóp mũ.
+import * as THREE from 'three';
+import { NHIP22 } from './ult.js';
+import { NanUnit, V, PI, TAU, em, mix, dau, matPhang, pha } from './nan-unit.js';
+export const CHAM = .4;   // giây từ lúc ra đòn tới lúc pha lê trồi trúng quái, khớp với wind trong js/data.js
+export const PIVOT22 = { body: [0, 0, 0], head: [0, 3.06, 0], la: [-.42, 2.76, 0], ra: [.42, 2.76, 0], lb: [0, -.52, 0, 'la'], rb: [0, -.52, 0, 'ra'], ll: [0, 1, 0], rl: [0, 1, 0], gay: [0, -.52, .08, 'lb'], vay: [0, 2.06, 0], cape: [0, 2.72, -.16], ts: [0, .3, -.3, 'head'], vl: [-.66, 1.62, -.1, 'head'], vr: [.66, 1.62, -.1, 'head'] }, GAY22 = [0, 1.62, 0];
+const DA = '#fdefe9', LAM = '#cfe0f8', LAM2 = '#a9c2ea', LAM3 = '#e8f1fe', NGOC = '#3fb9c4', NGOC2 = '#1f8c9c', NGOC3 = '#7fe0e2', DAI = '#4d8f9c', SANG = '#7df0f4', TOC = ['#8ea8dc', '#c9daf8', '#a8c4f2'];
+const rang = (q, so, k = 1) => { const u = (q / TAU * so) % 1; return Math.abs(u * 2 - 1) ** k; };      // gấu xé răng cưa: 0 ở chóp nhọn, 1 ở khe
+export function khongLo(f) {
+  f.joint = PIVOT22; f.scale = 1.07; const n = new NanUnit(), S = dau([.41, .39, .02, .8]);
+  /* ---- thân áo ôm, cổ đứng, viên ngọc hồng ---- */
+  n.bo('body', 1.86, 2.92, y => { const k = y - 2.2, t = Math.min(1, Math.abs(k) / .62); return [k > 0 ? .235 + .125 * t ** 1.4 : .235 + .09 * em(t * 1.6), k > 0 ? .175 + .07 * t ** 1.3 : .175 + .07 * em(t * 1.6)]; }, LAM, .06, { n: 2.8, seg: 32 }); n.bo('body', 2.84, 3.12, () => [.135, .13], DA, .02, { n: 3 }); n.bo('body', 2.88, 3.03, y => [.17 + (y - 2.88) * .25, .16 + (y - 2.88) * .25], LAM3, .02, { n: 2.6 });
+  f.p('body', 'octa', '#f06aa8', [0, 2.8, .33], [.17, .24, .1]).g('body', 'octa', '#ffd3e8', [-.02, 2.83, .365], [.07, .11, .05]);
+  /* ---- chân váy hai lớp: lớp ngoài gấu xé, lớp trong thon dài thành chóp nhọn ---- */
+  const lop = (y0, r0, r1, y1, xe, so, a, b, nep, ph = 0) => n.mat('vay', 20, 144, (u, v) => { const q = v * TAU, g = rang(q + ph, so), w = Math.cos(q * nep), k = u ** .8, r = mix(r0, r1, k) * (1 + .05 * w * u), y = y0 + (mix(y1, y1 + xe, g) - y0) * u; return [V(Math.sin(q) * r, y, Math.cos(q) * r * .82), pha(pha(a, b, u ** 1.3), LAM2, (.5 - .5 * w) * .4 * u)]; }, 1);
+  lop(-.5, .3, .3, -1.96, .5, 6, LAM2, LAM3, 6, .3); lop(.02, .245, .55, -1.5, .42, 9, LAM, LAM3, 9);
+  /* ---- đai chữ V, mặt đai ngọc bầu dục ---- */
+  for (const e of [-1, 1]) { n.lon('vay', [[e * .27, .1, -.02], [e * .24, .04, .14], [e * .13, -.07, .245], [e * .03, -.17, .29]], .05, DAI, { day: 1, tron: 1, bong: [], nhon: .1, dau: .9, tam: [0, 0, -5] }); n.lon('vay', [[e * .06, -.24, .31], [e * .14, -.28, .31], [e * .2, -.22, .3], [e * .17, -.16, .3], [e * .13, -.19, .305]], .035, DAI, { day: 1, tron: 1, bong: [], nhon: .4, dau: .8, tam: [0, 0, -5] }); }
+  n.mat('vay', 10, 24, (u, v) => { const q = v * TAU, t = u * PI; return [V(Math.sin(t) * Math.sin(q) * .085, -.23 + Math.sin(t) * Math.cos(q) * .13, .3 + Math.cos(PI - t) * .045), DAI]; }, 1); f.p('vay', 'octa', '#35c6d8', [0, -.23, .345], [.1, .19, .08]).g('vay', 'octa', '#d4fbff', [-.012, -.2, .37], [.04, .08, .04]);
+  /* ---- áo choàng: vai ngắn mở trước, phía sau dài xé vạt ---- */
+  n.mat('body', 16, 72, (u, v) => { const q = mix(.16 + .34 * u, TAU - .16 - .34 * u, v), s = Math.sin(q), c = Math.cos(q), r = mix(.2, .66, u ** .55), h = .58 + .14 * Math.abs(s); return [V(s * r, 2.99 - h * u ** 1.5 - .025 * Math.cos(q * 9) * u, c * r * .66 + .03), pha(NGOC, NGOC3, .12 + .3 * u * (.5 + .5 * Math.cos(q * 9)))]; });
+  for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1, L = 1.72 + .2 * (i % 2) - .22 * Math.abs(u), x = u * .95; n.phien('cape', [[u * .26, .04, -.02 + .05 * Math.abs(u)], [u * .5, -.62, -.2 + .1 * Math.abs(u)], [x * .84, -L * .66, -.34 + .14 * Math.abs(u)], [x, -L, -.38 + .16 * Math.abs(u)]], .44, [i % 2 ? NGOC2 : NGOC, i % 2 ? NGOC : NGOC3], { ra: V(u * .5, .15, -1), nhon: 2.2, goc: .5, vong: .22, n: 14, dinh: .6 }); }
+  /* ---- tay áo loe rộng gấu xé hai lớp, bàn tay mảnh ---- */
+  for (const [a, b, e] of [['la', 'lb', -1], ['ra', 'rb', 1]]) {
+    n.tien(a, [[-.56, .15, .16, LAM], [-.3, .125, .135, LAM], [0, .13, .14, LAM], [.09, .1, .11, LAM], [.13, .01, .01, LAM]], { n: 2.4, seg: 20 });
+    for (const [r1, L, xe, so, m1, m2, z] of [[.3, .78, .34, 5, LAM2, LAM, -.03], [.27, .6, .24, 6, LAM, LAM3, .01]]) n.mat(b, 10, 60, (u, v) => { const q = v * TAU, s = Math.sin(q), c = Math.cos(q), g = rang(q + z * 9, so), r = mix(.14, r1, u ** .9), ha = 1 + .75 * Math.max(0, -s * e); return [V(s * r - e * .08 * u, .08 - (L - xe * g) * u * ha, c * r * .72 + z), pha(m1, m2, u ** 1.4)]; }, 1);
+    n.bo(b, -.44, -.02, () => [.07, .076], DA, .03, { n: 3 }); n.bo(b, -.56, -.4, () => [.08, .062], DA, .04, { n: 3 }); if (e < 0) n.bo(b, -.62, -.44, () => [.082, .1], DA, .04, { n: 3.2 }); else for (let i = 0; i < 4; i++) n.hop(b, DA, [-.056 + i * .038, -.64 + (i === 0 || i === 3 ? .02 : 0), .008 * i], [.034, .17, .044], [-.1 - i * .06, 0, (i - 1.5) * .15], .016, 3); n.hop(b, DA, [-e * .08, -.5, .05], [.036, .13, .045], [0, 0, -e * .45], .016, 3);
+  }
+  // phần áo choàng trùm bắp tay: gắn vào khớp tay nên giơ tay, vung gậy thì vẫn phủ ngoài tay áo
+  for (const [a, e] of [['la', -1], ['ra', 1]]) for (const trong of [0, 1]) n.mat(a, 16, 40, (u, v) => { const q = (trong ? 1 - v : v) * TAU, s = Math.sin(q), c = Math.cos(q), t = Math.min(1, u / .3), r = (u < .3 ? .19 * Math.sin(t * PI / 2) : .19 + .07 * (u - .3) / .7) - trong * .014, y = u < .3 ? .17 * Math.cos(t * PI / 2) : -.5 * (u - .3) / .7 + .02 * Math.cos(q * 6) * u; return [V(s * r + e * .02 * u, y - trong * .01, c * r * 1.02), trong ? NGOC2 : pha(NGOC, NGOC3, .12 + .3 * u * (.5 + .5 * Math.cos(q * 6)))]; }, 1);
+  /* ---- mặt: mắt xanh ngọc dịu, mày mảnh ---- */
+  n.hop('head', DA, [0, .4, 0], [.8, .78, .76], 0, .14, 4.2); matPhang(n, { mau: '#7fe0c0', day: '#a6f0da', vien: '#5f8494', sang: '#fff0e6', mi: '#46587f', mui: '#c9dbe6', moi: '#6f7c94' });
+  /* ---- tóc: mọc từ dưới vành mũ, buông thẳng tới lưng, một lọn mái vắt chéo trán ---- */
+  n.bo('head', .1, .86, y => [.42 - Math.max(0, y - .7) * .4, .33 - Math.max(0, y - .7) * .4, 0, -.08], '#a9c0ec', .12, { n: 4.2 });
+  const loc = (a0, a1, v1, w, o, sac, xoe = 0) => { const D = []; for (let i = 0; i <= 9; i++) { const s = i / 9, k = em((s - .05) / .6), p = S(mix(a0, a1, k), mix(.04, Math.min(v1, 1), Math.min(1, s * v1)), .04 + o * Math.sin(Math.min(1, s * 1.4) * PI / 2)), duoi = Math.max(0, s * v1 - 1), q = a1 * PI / 180; D.push([p[0] + Math.sin(q) * xoe * duoi, p[1] - duoi * .78, p[2] + Math.cos(q) * xoe * duoi * .5]); } n.soi('head', D, w, TOC, { sac, S: 18, tu: .22, dep: .5, goc: .6 }); };
+  for (const e of [-1, 1]) [[52, 1.5, .085, .06], [62, 1.95, .095, .07], [74, 2.2, .1, .08], [88, 2.35, .1, .08], [103, 2.2, .11, .08], [120, 2.0, .12, .07]].forEach(([a, v, w, o], i) => loc(e * a * .7, e * a, v, w, o, i % 2 ? .08 : -.04, .34));
+  for (const [a, b, v, w] of [[-8, -34, .5, .08], [-16, -46, .74, .085], [10, 34, .52, .08], [18, 46, .8, .085]]) loc(a, b, v, w, .07, .1); n.soi('head', [[-.06, .82, .36], [-.02, .72, .46], [.04, .58, .475], [.09, .42, .47], [.11, .28, .455]], .062, TOC, { sac: .16, S: 16, tu: .15, goc: .7, dep: .45 });
+  for (let l = 0; l < 2; l++) for (let i = 0; i < 9 - l; i++) { const u = i / (8 - l) * 2 - 1, L = 1.55 + .22 * (i % 2) - .3 * Math.abs(u) - l * .3; n.soi('ts', [[u * .3, .46, .0], [u * .4, .2, -.1 - l * .06], [u * .46, -.3, -.14 - l * .07], [u * .5, -L * .7, -.12 - l * .08], [u * .52, -L, -.08 - l * .06]], .115, TOC, { sac: (i + l) % 2 ? .06 : -.06, S: 18, tu: .12, dep: .5, goc: .75, tam: [0, 0, .3] }); }
+  /* ---- mũ: vành ôm đầu, vương miện răng nhọn phía trước, hai chóp cong ra ngoài, dải lụa gấp ở ngọn ---- */
+  const VM = (v, o) => q => { const a = q * 180 / PI, p = S(a > 180 ? a - 360 : a, v, o); return p; };
+  n.mat('head', 8, 72, (u, v) => { const q = v * TAU, p = VM(.3 - .2 * u, .1 + .02 * u)(q); return [V(p[0], p[1] + .02 + .1 * u, p[2]), pha(NGOC2, NGOC, .5 + u * .5)]; }, 1);
+  n.mat('head', 3, 90, (u, v) => { const q = (v - .5) * 2.5, p = VM(.27, .125)(q), m = Math.cos(q * 1.25), r = [0, 1, .45, .85, .45, 1, 0], cao = .1 + .24 * Math.max(0, m) * (1 - rang(q + TAU + .222, 14)); return [V(p[0] * (1 + .04 * u), p[1] + cao * u, p[2] * (1 + .04 * u)), pha(NGOC, NGOC3, u)]; }); n.mat('head', 5, 72, (u, v) => { const q = v * TAU, t = u * TAU, p = VM(.29, .125 + .03 * Math.cos(t))(q); return [V(p[0], p[1] + .03 * Math.sin(t), p[2]), NGOC3]; }, 1);
+  for (const e of [-1, 1]) n.mat('head', 22, 30, (u, v) => { const q = v * TAU, k = u, cx = e * (.16 + .5 * k ** 1.15), cy = .82 + .84 * k - .06 * Math.sin(k * PI), cz = -.04 - .06 * k, r = mix(.36, .015, k ** .82), rz = mix(.41, .02, k ** .7), nga = .5 * k; return [V(cx + Math.sin(q) * r * Math.cos(nga), cy - e * Math.sin(q) * r * Math.sin(nga) * .8, cz + Math.cos(q) * rz), pha(pha(NGOC2, NGOC, .35 + k), NGOC3, Math.max(0, Math.cos(q)) * .3 + k * .15)]; }, 1);
+  for (const [j, e] of [['vl', -1], ['vr', 1]]) { n.phien(j, [[0, .05, 0], [e * .05, -.28, .02], [e * .08, -.62, 0], [e * .12, -.88, .02]], .34, [LAM3, LAM, LAM2], { ra: V(e * .5, .1, 1), nhon: 5, goc: .12, vong: .3, n: 12, dinh: .72, day: .016 }); n.phien(j, [[0, .03, -.04], [e * .02, -.6, -.05], [e * -.02, -1.15, -.03], [e * .04, -1.62, -.02]], .17, [LAM, LAM3], { ra: V(e * .5, 0, 1), nhon: 2, goc: .3, vong: .25, n: 14, dinh: .7, day: .014 }); }
+  /* ---- gậy: cán lam nhạt, đầu là chùm pha lê như nụ hoa ---- */
+  n.bo('gay', -1.3, 1.36, () => [.034, .034], LAM3, .02, { n: 2, seg: 12 }); n.bo('gay', 1.3, 1.4, () => [.06, .06], DAI, .03, { n: 2, seg: 12 }); n.cau('gay', DAI, [0, -1.3, 0], .05); f.g('gay', 'octa', SANG, [0, 1.62, 0], [.13, .46, .13]); for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; f.p('gay', 'octa', i % 2 ? NGOC3 : '#a6f3f4', [Math.sin(q) * .09, 1.52, Math.cos(q) * .09], [.08, .3, .08], [Math.cos(q) * .5, 0, -Math.sin(q) * .5]); }
+  f.mem = n.xong();
+}
+/* ---- dáng: lơ lửng sát đất, tay trái cầm gậy chếch ra, tay phải đưa ra điều khiển pha lê; đánh thường thì vung gậy lên rồi chỉ xuống chỗ quái ---- */
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), eu = new THREE.Euler();
+const dungGay = (J, x, z) => { qa.copy(J.la.quaternion).multiply(J.lb.quaternion).invert(); J.gay.quaternion.copy(qa).multiply(qb.setFromEuler(eu.set(x, 0, z))); };
+const vai = (J, t, k = 0) => { const h = Math.sin(t * 1.4 - .7), m = Math.sin(t * .8); J.vay.rotation.set(-h * .03 - k * .06, 0, -m * .03); J.cape.rotation.set(.05 + h * .04 + k * .16, 0, m * .03); J.ts.rotation.set(.02 + h * .03 + k * .06, 0, -m * .02); J.vl.rotation.set(h * .06, 0, -.03 + m * .06 - k * .12); J.vr.rotation.set(h * .06, 0, .03 + m * .06 + k * .12); };
+export function dang22(J, t) {
+  const n = Math.sin(t * 1.4), m = Math.sin(t * .8), q = J.at ?? 9, len = em(q / .22) * (1 - em((q - .26) / .12)), chi = em((q - .26) / (CHAM - .26)) * (1 - em((q - .8) / .45)), k = Math.max(len, chi);
+  J.body.position.set(0, .16 + n * .06 + len * .16 - chi * .05, chi * .12); J.body.rotation.set(.02 - len * .1 + chi * .14, m * .05 * (1 - k), m * .015); J.head.rotation.set(-.02 + n * .02 + chi * .08 - len * .06, Math.sin(t * .5) * .12 * (1 - k), .03 * m); vai(J, t, k);
+  J.la.rotation.set(-.35 - len * 1.7 - chi * .75, 0, -.62 + len * .3 + chi * .4); J.lb.rotation.set(-.55 + len * .2 + chi * .2, 0, -.1); dungGay(J, .06 - len * .35 + chi * .95, .26 * (1 - k));
+  J.ra.rotation.set(-.55 - len * .3 - chi * .5 + n * .03, 0, .95 + m * .04 - chi * .45); J.rb.rotation.set(-.5 + n * .05, 0, .2);
+}
+// Cự Tinh Trụ: giơ gậy cao, cắm chuôi gậy xuống đất, rồi nâng dần tay phải theo từng trụ pha lê mọc lên, trụ cuối thì vươn cả hai tay. t: giây từ lúc bấm
+export function ult22(J, t) {
+  const N = NHIP22, cuoi = N.cot + 8 * N.gian + N.cuoi, het = cuoi + .55; if (t > het + .5) return false; const w = em(t / .2) * (1 - em((t - het) / .45)), len = em(t / .26) * (1 - em((t - .3) / (N.dap - .3))), dap = em((t - .3) / (N.dap - .3)), nang = em((t - N.cot + .1) / (8 * N.gian + .1)), bung = em((t - cuoi + .08) / .14);
+  const L = (k, x, y, z) => { const r = J[k].rotation; r.set(mix(r.x, x, w), mix(r.y, y, w), mix(r.z, z, w)); }; J.body.position.set(0, mix(J.body.position.y, .1 + len * .25 + nang * .18 + bung * .15, w), 0); L('body', -len * .12 + dap * (.08 - nang * .06 - bung * .1), 0, 0); L('head', dap * (.08 - nang * .2 - bung * .1), 0, 0); vai(J, t * 1.6, w * (.4 + .6 * bung));
+  L('la', -1.1 - len * 1.2 + dap * .35 - bung * .9, 0, -.3 - bung * .5); L('lb', -.5 + dap * .1, 0, 0); dungGay(J, .06 * (1 - w), .26 * (1 - w)); L('ra', -.5 - nang * 1.5 - bung * .55, 0, .7 - nang * .1 + bung * .3); L('rb', -.55 + nang * .3, 0, .15); return true;
+}

@@ -15,7 +15,7 @@ import { ult2 } from './than-anh.js';
 import { ult24 } from './cung-thu.js';
 import { ult28 } from './xa-kich.js';
 import { ult33 } from './song-xa.js';
-import { ult22 } from './nguoi-da.js';
+import { ult22 } from './khong-lo.js';
 import { ult11 } from './loi-quyen.js';
 import { tiecNgot, tiec21, vetMat, MatOng, TIEC } from './vfx-flan.js';
 import { HoaChuc, hoaVu, tungHoa } from './vfx-bach-hoa.js';
