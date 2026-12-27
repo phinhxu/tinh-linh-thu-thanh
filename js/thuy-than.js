@@ -1,5 +1,5 @@
 // Model Thủy Thần (id 3, bậc SSR): thần nước. Tóc lam tím dài xõa rộng, mái rẽ giữa ôm mặt, bốn sợi râu tóc mảnh uốn vòng trên đỉnh, sừng cong mọc từ tai vây, đai trán bốn phiến giáp tím chồng nhau,
-// da lam nhạt, thân trần thon; hông có hai tà ngắn viền ngọc sáng cong ra hai bên như nắp mang cá, mở hình chữ V trước, lộ đuôi vảy xanh. Đuôi vảy nối liền dải vây đuôi lớn cuộn quanh thân đuôi, vòng nước ở cổ tay, dòng nước trên tay và nước quanh người nằm ở js/vfx-thuy-than.js.
+// da lam nhạt, thân trần thon; hông có hai tà ngắn viền ngọc sáng cong ra hai bên như nắp mang cá, mở hình chữ V trước, lộ đuôi vảy xanh. Đuôi vảy uốn cong ra sau rồi nối liền vây đuôi ba thùy, vòng nước ở cổ tay, dòng nước trên tay và nước quanh người nằm ở js/vfx-thuy-than.js.
 // Khớp riêng: "toc" tóc dài sau lưng, "rau" bốn sợi râu tóc.
 import * as THREE from 'three';
 import { NHIP3, NHIP3R } from './ult.js';
