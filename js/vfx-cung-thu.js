@@ -10,7 +10,7 @@ const nuong = (geo, [toi, giua, sang], doc) => { const g = geo.index ? geo.toNon
 const gop = l => { const P = [], C = []; for (const g of l) { P.push(...g.attributes.position.array); C.push(...g.attributes.color.array); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return o; };
 const BA = [DAM, VANG, KEM], BAC = [NHAT, KEM, TRANG];
 // lông vũ cong: gốc ở 0, ngọn ở +y, có sống giữa, hai mép khum, ngọn ngả vàng
-const long = (L, w, cong = .22, n = 8) => { const P = [], at = (u, s) => { const r = w * Math.sin(Math.min(1, u * 1.9 + .12) * PI / 2) * (1 - Math.max(0, (u - .45) / .55) ** 2.2); return [s * r + cong * .35 * u * u * L, u * L, cong * L * u * u - Math.abs(s) * r * .45]; }; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; for (const [s, t] of [[-1, 0], [0, 1]]) P.push(...at(a, s), ...at(a, t), ...at(b, t), ...at(a, s), ...at(b, t), ...at(b, s)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return nuong(g, BAC, p => [VANG, (p.y / L - .5) * 1.5]); };
+const long = (L, w, cong = .22, n = 8, bang = BAC, ngon = VANG) => { const P = [], at = (u, s) => { const r = w * Math.sin(Math.min(1, u * 1.9 + .12) * PI / 2) * (1 - Math.max(0, (u - .45) / .55) ** 2.2); return [s * r + cong * .35 * u * u * L, u * L, cong * L * u * u - Math.abs(s) * r * .45]; }; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; for (const [s, t] of [[-1, 0], [0, 1]]) P.push(...at(a, s), ...at(a, t), ...at(b, t), ...at(a, s), ...at(b, t), ...at(b, s)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return nuong(g, bang, p => [ngon, (p.y / L - .5) * 1.5]); };
 // sao bốn cánh có khối: mỗi cánh là một mũi nhọn bốn mặt, cánh dọc dài hơn cánh ngang
 const sao = (a = 1, b = .62, t = .17, day = .16) => { const P = [], R = [[0, a], [t, t], [b, 0], [t, -t], [0, -a], [-t, -t], [-b, 0], [-t, t]]; for (const z of [day, -day]) for (let i = 0; i < 8; i++) { const p = R[i], q = R[(i + 1) % 8]; z > 0 ? P.push(0, 0, z, ...q, 0, ...p, 0) : P.push(0, 0, z, ...p, 0, ...q, 0); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return nuong(g, BA); };
 const thoi = (l, w, d = w) => new THREE.OctahedronGeometry(1).scale(w, d, l); // mũi thoi dài theo z
@@ -72,7 +72,7 @@ function dan(F, geo, n, T, each, mat) {
   const m = new THREE.InstancedMesh(geo.clone(), mat || new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), n), o = new THREE.Object3D(); m.frustumCulled = false; m.raycast = () => {}; F.scene.add(m);
   const f = k => { for (let i = 0; i < n; i++) { o.scale.setScalar(0); each(i, k * T, o); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true; }; f(0); F.list.push({ m, own: true, t: 0, T, f, end: () => { m.geometry.dispose(); m.dispose(); } });
 }
-export { dan };
+export { dan, long, nuong, gop };
 /* vòng trời có khối: hai vành vàng, mười hai mũi thoi quanh vành, sao lớn ở giữa, lông vũ xòe */
 const nam = g => g.rotateX(-PI / 2);
 let NGOAI, TRONG; const vongTroi = () => { if (NGOAI) return; const quanh = (n, f) => Array.from({ length: n }, (_, i) => f(i).rotateY(i / n * TAU));

@@ -25,7 +25,7 @@ import { mocLinh, vanMoc } from './vfx-moc-linh.js';
 import { khucNhac } from './vfx-huyen-am.js';
 import { thuyLuu, haiUyen, songThan } from './vfx-thuy-trieu.js';
 import { hacQuang, vanThu } from './vfx-lang-thinh.js';
-import { denPhuQuy, niuChan } from './vfx-den.js';
+import { denPhuQuy, niuChan, gomVang } from './vfx-den.js';
 import { phongNhan, phongLuan } from './vfx-gio.js';
 import { muaRoi, daiVuChau } from './vfx-mua.js';
 import { vungTa, nenTa } from './vfx-luc-si.js';
@@ -196,9 +196,7 @@ const CAST = {
 };
 const AURA = {
   7: () => {}, // HoaChuc trong vfx-bach-hoa.js
-  13: (F, p) => { // đom đóm lượn vòng quanh đèn rồi tụ lại thành vàng
-    for (let i = 0; i < 9; i++) { const o = i / 9 * 6.283, r0 = 1.6 + i % 3 * .7, h = 1.2 + i % 4 * .8, top = V(p.x, 5.2, p.z); F.add('ball', i % 3 ? '#ffe07a' : '#d8ff9a', 1.7, () => {}, (m, k) => { const q = Math.max(0, (k - .6) / .4), a = o + k * 5, r = r0 * Math.min(1, k * 4); m.position.set(p.x + Math.cos(a) * r, h + Math.sin(k * 9 + i) * .4, p.z + Math.sin(a) * r).lerp(top, ease(q)); m.scale.setScalar(.15 * (1 + Math.sin(k * 30 + i) * .35) * Math.min(1, (1 - k) * 9)); }, .95); }
-    F.wait(1.6, () => { F.add('ball', '#fff3b8', .35, m => m.position.set(p.x, 5.2, p.z), (m, k) => { m.scale.setScalar(.3 + k * .9); m.material.opacity = 1 - k; }); F.rise(V(p.x, 0, p.z), .8, '#ffc22e', { n: 4, geo: 'hex', s: .4, h: 5.6, T: .7, spin: 9 }); }); },
+  13: (F, p) => gomVang(F, p),
   16: () => {}, // khucNhac trong vfx-huyen-am.js
   21: () => {}, // tiecNgot trong vfx-flan.js, battle.js gọi đầu mỗi đợt quái
 };

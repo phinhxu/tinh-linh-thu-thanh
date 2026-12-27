@@ -31,10 +31,10 @@ export const UNITS = [
   U(10,'Vụ Ảnh','SR','single','#c3cbd9',170,22,2,9,{wind:.5,dot:8,dotT:4,anMon:true},'Thực Vụ Ăn Mòn: phóng luồng sương quấn lấy 1 mục tiêu, để lại vết ăn mòn tiếp tục gây sát thương.'),
   U(11,'Lôi Quyền','SR','chain','#28c8ff',180,22,1.2,5,{n:4,wind:.32},'Cú đấm điện nện một con rồi lan sang 3 con gần đó.'),
   U(12,'Xóa Sổ','SSR','single','#b06bff',280,60,1.8,9,{wind:.6,dot:12,dotT:4,riMau:true},'Phiến Bài Hư Vô: rút một lá bài ngọc từ khe hư không, phóng xuyên qua 1 mục tiêu và để lại dấu ấn lá rô, gây chảy máu 20% sát thương mỗi giây trong 4 giây, trúng cả quái bay.'),
-  U(13,'Đom Đóm','SR','farm','#ffc24a',150,0,1,2,{gold:32},'Thầy đom đóm đội mũ sao, gom ánh đèn thành vàng sau mỗi đợt quái: 32 vàng mỗi cấp, cấp 5 là 160. Tạo hình gốc: @roly_wwc.'),
+  U(13,'Đom Đóm','SR','farm','#e3d23c',150,0,1,2,{gold:32},'Tinh linh bồ công anh, gom hạt sáng thành vàng sau mỗi đợt quái: 32 vàng mỗi cấp, cấp 5 là 160.'),
   U(14,'Đấu Thần','R','single','#3f86e0',90,28,1.4,3,{air:false,wind:.5},'Liên Hoàn Quyền: lướt tới đấm thẳng rồi xoay hông đá thấp vào 1 mục tiêu mặt đất.'),
   U(15,'Mộng Linh','R','single','#c3a4f0',120,18,1.8,8,{wind:.4},'Mộng Quang: phóng quả cầu giấc ngủ vào 1 mục tiêu, trúng cả quái bay.'),
-  U(16,'Huyền Âm Nhạc Sư','SR','support','#8cc4f4',230,0,1,5,{haste:.15,skill:'Khúc Nhạc Tăng Tốc'},'Tiểu thư nhạc sư gảy đàn tranh pha lê, tăng tốc độ đánh cho đồng đội trong tầm: 15% ở cấp 1 tới 33% ở cấp 5.'),
+  U(16,'Huyền Âm Nhạc Sư','SR','support','#f58cc4',230,0,1,5,{haste:.15,skill:'Khúc Nhạc Tăng Tốc'},'Nữ ca sư áo lông vũ cất tiếng hát trong trẻo, tăng tốc độ đánh cho đồng đội trong tầm: 15% ở cấp 1 tới 33% ở cấp 5.'),
   U(17,'Tí Hon','R','single','#9be05a',70,18,1.5,8,{wind:.35},'Tiên Quang: phóng viên đạn bụi tiên bay nhanh vào 1 mục tiêu, trúng cả quái bay.'),
   U(18,'Lưu Ly','SR','chain','#4fc79a',170,35,1.6,8,{n:3,phan:.6,wind:.35,kieu:'Phản xạ'},'Kính Quang Phản Xạ: bắn đạn ngọc vào 1 con, tia sáng bật sang tối đa 2 con gần đó với 60% sát thương.'),
   U(19,'Hồi Quy','SSR','splash','#a78bd0',260,65,1.5,12,{r:2.5,lan:.6,wind:.7,don:true},'Thời Khắc Đảo Chiều: tạo vòng thời gian trước lòng bàn tay, phóng luồng năng lượng tím trắng làm quanh mục tiêu tua ngược rồi nổ thành vòng xung kích, mục tiêu chính chịu trọn sát thương, quái quanh đó chịu 60%, trúng cả quái bay.'),
@@ -71,4 +71,4 @@ for (const u of UNITS) if (TEN[u.id]) u.name = TEN[u.id];
 // câu mô tả có số thì viết theo số đang áp dụng
 { const p = v => String(Math.round(v * 1000) / 10).replace('.', ',') + '%', [a, b, c, d] = [7, 13, 16, 21].map(i => byId[i]);
   a.desc = `Xoay một vòng thả cánh hoa bay tới đồng đội trong tầm, tăng sát thương: ${p(a.buff)} mỗi cấp, cấp 5 là ${p(a.buff * 5)}. Không đánh, không có tuyệt chiêu.`; b.desc = `Thầy đom đóm đội mũ sao, gom ánh đèn thành vàng sau mỗi đợt quái: ${b.gold} vàng mỗi cấp, cấp 5 là ${b.gold * 5}. Tạo hình gốc: @roly_wwc.`;
-  c.desc = `Tiểu thư nhạc sư gảy đàn tranh pha lê, tăng tốc độ đánh cho đồng đội trong tầm: ${p(c.haste)} ở cấp 1 tới ${p(c.haste * 2.2)} ở cấp 5.`; d.desc = `Nữ hoàng pudding tí hon, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: ${p(d.buff)} mỗi cấp, cấp 5 là ${p(d.buff * 5)}.`; }
+  c.desc = `Nữ ca sư áo lông vũ cất tiếng hát trong trẻo, tăng tốc độ đánh cho đồng đội trong tầm: ${p(c.haste)} ở cấp 1 tới ${p(c.haste * 2.2)} ở cấp 5.`; d.desc = `Nữ hoàng pudding tí hon, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: ${p(d.buff)} mỗi cấp, cấp 5 là ${p(d.buff * 5)}.`; }

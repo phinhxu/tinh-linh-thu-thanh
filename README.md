@@ -83,4 +83,3 @@ rồi vào `http://localhost:8000`.
 
 Three.js (giấy phép MIT), phông chữ Baloo 2 (giấy phép OFL). Giấy phép nằm trong `lib/` và `assets/`.
 - PeerJS (giấy phép MIT) cho phần chơi online.
-- Nhân vật Đom Đóm: tạo hình gốc của họa sĩ @roly_wwc (2026), dùng khi đã được cho phép.

@@ -36,7 +36,7 @@ export const NHIP11 = { dam: .55, gian: .14, n: 7, bay: .17, thu: 1.55, ket: 2.1
 export const NHIP9 = { dap: 1.0, lan: .45, het: 2.0, xa: 3.2, rTam: 3, r: 12 };
 // Phong Luân (1): đĩa gió tách khỏi chân, tới đường quái (di) rồi lăn dọc đường (quet), kéo quái, nén, nổ, gió quay về, về thế, bán kính nổ
 export const NHIP1 = { tach: 1.15, di: .3, quet: 1.25, tu: 2.35, nen: 2.75, no: 3.15, ve: 3.5, het: 4.35, r: 7 };
-// Lồng Đèn Phú Quý (13): nâng đèn, mở nắp, xu hiện ra, xu tới tay người chơi (lúc này cộng vàng), chĩa đèn, vòng sáng lan (lúc này làm chậm), về thế, số giây làm chậm
+// Bồ Công Anh Phú Quý (13): nâng gậy hoa, hoa nở, xu hiện ra, xu tới tay người chơi (lúc này cộng vàng), chĩa gậy, vòng hoa lan (lúc này níu chân), hết động tác. cham: số giây làm chậm
 export const NHIP13 = { nang: .1, mo: .7, xu: 1.25, nhan: 2.35, soi: 2.5, vong: 2.8, het: 3.8, cham: 5 };
 // Đại Vũ Châu (4): bắt đầu tụ nước, giọt nước đủ lớn và bay đi, tới trên đầu quái, bắt đầu rơi, chạm đất, về thế, bán kính nổ
 export const NHIP4 = { tu: .15, du: 1.05, toi: 1.6, roi: 2.1, dap: 2.35, het: 3.0, r: 6 };
@@ -217,7 +217,7 @@ export const ULT = {
   11: { name: 'Bách Lôi Liên Quyền', cd: 45, m: 8, tint: '#0c2f5c', local: true, tam: 1.5, desc: 'Bảy cú đấm điện xuyên cả hàng quái phía trước, mỗi cú {100}% sát thương, rồi một cú kết liễu nổ {800}% sát thương và choáng 1 giây.',
         run: (s, u, D, all, c) => { const N = NHIP11, p = { x: c.x, z: c.z }, l = Math.hypot(c.x - u.x, c.z - u.z) || 1, dx = (c.x - u.x) / l, dz = (c.z - u.z) / l, xa = Math.max(4, l) + N.r * .55; u.t = Math.max(u.t || 0, N.het + .2);
           for (let i = 0; i < N.n; i++) s.after(N.dam + i * N.gian + N.bay * .8, () => s.alive().forEach(e => { const k = (e.x - u.x) * dx + (e.z - u.z) * dz; if (k > -.5 && k < xa + 1 && Math.abs((e.x - u.x) * dz - (e.z - u.z) * dx) < N.rong) s.hit(e, D, u); })); s.after(N.no, () => near(s.alive(), p, N.r).forEach(e => { s.hit(e, D * 8, u); if (!e.dead) stun(e, 1); })); } },
-  13: { name: 'Lồng Đèn Phú Quý', cd: 60, tint: '#141a4a', always: true, desc: 'Mở lồng đèn thả đom đóm: nhận thêm vàng bằng 1,5 lần mức tạo mỗi đợt, rồi ánh sáng níu chân mọi quái, chậm 35% trong 5 giây (trùm 17%).',
+  13: { name: 'Bồ Công Anh Phú Quý', cd: 60, tint: '#3a4a12', always: true, desc: 'Bông bồ công anh nở bung, hạt sáng hóa thành xu: nhận thêm vàng bằng 1,5 lần mức tạo mỗi đợt, rồi dây lá níu chân mọi quái, chậm 35% trong 5 giây (trùm 17%).',
         run: (s, u) => { const N = NHIP13, g = Math.round(u.s.gold * 1.5); s.after(N.nhan, () => { if (s.P[u.o]) s.P[u.o].money += g; s.emit('gold', { u, gold: g }); });
           s.after(N.vong, () => { const l = s.alive(); for (const e of l) { cham(e, boss(e) ? .17 : .35, N.cham); } s.emit('niuChan', { u, ai: l.map(e => e.uid), T: N.cham }); }); } },
   14: { name: 'Bách Liệt Võ Kỹ', cd: 40, tint: '#24508f', local: true, tam: 1, desc: 'Lao vào con quái đất khỏe nhất trong tầm, tung chuỗi 5 đòn quyền cước: mỗi đòn {100}% sát thương, tổng {500}%.',
