@@ -7,7 +7,7 @@ const sleep = t => new Promise(r => setTimeout(r, t)), rand = n => Array.from(cr
 let cid; try { cid = localStorage.getItem(KEY) || rand(10); localStorage.setItem(KEY, cid); } catch { cid = rand(10); }
 export const clean = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 const text = (v, n) => String(v ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, n);
-function safeStars(o) { const out = {}; for (const k in o || {}) { const i = +k, v = +o[k]; if (Number.isInteger(i) && i >= 1 && i <= 36 && v >= 0) out[i] = Math.min(5, Math.floor(v)); } return out; }
+function safeStars(o) { const out = {}; for (const k in o || {}) { const i = +k, v = +o[k]; if (Number.isInteger(i) && i >= 1 && i <= 37 && v >= 0) out[i] = Math.min(5, Math.floor(v)); } return out; }
 
 // bộ đồ avatar của người khác: chỉ nhận gói nhỏ, nội dung được js/avatar.js lọc lại trước khi dựng
 const boDo = o => { try { return o && typeof o === 'object' && JSON.stringify(o).length < 700 ? o : null; } catch { return null; } };

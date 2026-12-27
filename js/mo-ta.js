@@ -40,6 +40,7 @@ export const MO_TA = {
   34: ['Địa Chấn', `Nổ lan rộng, quái xung quanh chịu ${pt(U[34].lan)} sát thương.`, 'Nổ cả bản đồ, gây {600}% sát thương và choáng 2 giây mọi quái đất.'],
   35: ['Khuyết Điểm', 'Đánh 1 con rồi nứt sang 2 con gần nhất, 70% và 50%.', 'Hư vô gây {600}% sát thương chỗ đông quái nhất, làm chậm 30%.', '{1400}% sát thương, xóa quái thường dưới 20% máu.'],
   36: ['Tâm Quang', 'Đánh 1 mục tiêu.', 'Trả 10 giây hồi chiêu cho đồng đội đang chờ lâu nhất.', 'Trả 25 giây cho 3 đồng đội.'],
+  37: ['Hỏa Diệm Xuyên Kích', 'Đánh 1 mục tiêu.', 'Mưa lông vũ lửa 5 đợt, tổng {450}% sát thương, thiêu đốt 4 giây.', 'Phượng hoàng lửa lao xuống nổ {900}% sát thương, thiêu đốt 5 giây.'],
 };
 export const NOI_TAI = {
   31: 'Sau khi Thái Dương tung tuyệt chiêu, tuyệt chiêu kế tiếp của Dạ Nguyệt gây thêm {150}% sát thương.',

@@ -31,6 +31,7 @@ import { muaRoi, daiVuChau } from './vfx-mua.js';
 import { vungTa, nenTa } from './vfx-luc-si.js';
 import { loiKich, bachLoi } from './vfx-loi-quyen.js';
 import { damDat, cotDa } from './vfx-khong-lo.js';
+import { hoaDiem, hoaVu, phuongHoang } from './vfx-hoa-vu.js';
 import { kiemSongXa, ultSongXa } from './vfx-song-xa.js';
 import { xaKich, vanVu, phongMui } from './vfx-xa-kich.js';
 import { banCungThu, ultCungThu } from './vfx-cung-thu.js';
@@ -193,6 +194,7 @@ const CAST = {
   34: (F, a, b, c, r) => danhDiaChan(F, a, b, r),
   35: (F, a, b, c, r, to, u) => khuyetDiem(F, a, b, u, to[0]),
   36: (F, a, b, c, r, to, u) => tamQuang(F, a, b, u, to[0]),
+  37: (F, a, b, c, r, to, u) => hoaDiem(F, a, b, u, to[0]),
 };
 const AURA = {
   7: () => {}, // HoaChuc trong vfx-bach-hoa.js
@@ -203,6 +205,7 @@ const AURA = {
 // Tuyệt chiêu: o = { a: vị trí tung chiêu, c: tâm, foes, allies, W: nửa chiều rộng sân, dome: bán kính phủ sân }
 const some = l => l.slice(0, 14);
 const ULTFX = {
+  37: (F, o) => (o.u.level >= 5 ? phuongHoang : hoaVu)(F, o),
   36: () => {}, // vẽ trong thienKhai, gọi khi biết đồng minh nào được chọn
   2: (F, o) => ultThanAnh(F, o),
   3: (F, o) => haiUyen(F, o),

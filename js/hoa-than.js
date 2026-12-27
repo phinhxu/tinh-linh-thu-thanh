@@ -2,6 +2,7 @@
 // Thiết kế riêng theo bảng màu của chủ game. Vành lửa sau đầu và khối lửa dưới chân nằm ở js/vfx-hoa-than.js.
 // Khớp riêng: "cl" "cr" cánh, "chom" chỏm tóc vểnh.
 import * as THREE from 'three';
+import { nhip37 } from './ult.js';
 import { NanUnit, V, PI, TAU, em, mix, dau, matThan, pha } from './nan-unit.js';
 export const PIVOT37 = { body: [0, 0, 0], head: [0, 2.6, 0], la: [-.31, 2.27, 0], ra: [.31, 2.27, 0], lb: [0, -.44, 0, 'la'], rb: [0, -.44, 0, 'ra'], ll: [0, 1, 0], rl: [0, 1, 0], cl: [-.14, 2.12, -.17], cr: [.14, 2.12, -.17], vay: [0, 1.62, 0], chom: [0, .86, .12, 'head'] };
 const DA = '#f7e6e1', DA2 = '#ecd3ce', VANG = '#ffc61c', VANG2 = '#f2a50c', VANG3 = '#ffe06a', TOC = ['#c79f55', '#efd8a2', '#fff2cf'], DO = '#d8321c', DO2 = '#a81d12';
@@ -47,10 +48,19 @@ export function hoaThan(f) {
   for (const { j, g } of f.mem) if (j === 'cl' || j === 'cr') { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), d = 1.5 * Math.abs(x) ** .75 * Math.sign(x), c = 1 / Math.hypot(1, d); P.setZ(i, P.getZ(i) + uon(x, y)); const a = N.getX(i), b = N.getZ(i); N.setXYZ(i, (a - b * d) * c, N.getY(i), (b + a * d) * c); } }
   for (const j of ['cl', 'cr']) for (const [p] of NGON37[j]) p[2] += uon(p[0], p[1]);
 }
-const DUOI = V(0, -1, 0), qa = new THREE.Quaternion(), tay = (J, e, U, L, lan = 0) => { const A = J[e < 0 ? 'la' : 'ra'], B = J[e < 0 ? 'lb' : 'rb']; qa.setFromUnitVectors(DUOI, U.normalize()); A.quaternion.copy(qa); B.quaternion.copy(qa).invert().multiply(new THREE.Quaternion().setFromAxisAngle(L.normalize(), lan * e).multiply(new THREE.Quaternion().setFromUnitVectors(DUOI, L))); };
-/* ---- dáng: khoanh tay lơ lửng, cánh vỗ chậm ---- */
+const DUOI = V(0, -1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), tay = (J, e, U, L, w = 1) => { const A = J[e < 0 ? 'la' : 'ra'], B = J[e < 0 ? 'lb' : 'rb']; qa.setFromUnitVectors(DUOI, U.normalize()); qb.setFromUnitVectors(DUOI, L.normalize()); qb.premultiply(qa.clone().invert()); if (w >= 1) { A.quaternion.copy(qa); B.quaternion.copy(qb); } else { A.quaternion.slerp(qa, w); B.quaternion.slerp(qb, w); } };
+// cánh: mo từ 0 (thường) tới 1 (dang rộng hết cỡ), vo: nhịp vỗ
+const canh = (J, mo, vo) => { J.cl.rotation.set(-.12 * mo, mix(-.06, -.34, mo) + vo * .16, mix(-.13, -.52, mo) + vo * mix(.09, .16, mo)); J.cr.rotation.set(-.12 * mo, mix(.06, .34, mo) - vo * .16, mix(.13, .52, mo) - vo * mix(.09, .16, mo)); const s = mix(1.24, 1.55, mo); J.cl.scale.setScalar(s); J.cr.scale.setScalar(s); };
+/* ---- dáng: khoanh tay lơ lửng, cánh vỗ chậm. Đánh thường: đưa một tay về phía mục tiêu tụ lửa, thu nhẹ rồi vung ra phóng mũi lao ---- */
 export function dang37(J, t) {
-  const n = Math.sin(t * 1.5), h = Math.sin(t * 1.5 - .9), m = Math.sin(t * .8); J.body.position.set(0, .5 + n * .07, 0); J.body.rotation.set(0, 0, m * .012); J.head.rotation.set(-.09 + n * .02, m * .08, .035 + m * .015); J.chom.rotation.set(h * .06, 0, m * .05); 
-  J.cl.rotation.set(0, -.06 + h * .16, -.13 + h * .09); J.cr.rotation.set(0, .06 - h * .16, .13 - h * .09); J.cl.scale.setScalar(1.24); J.cr.scale.setScalar(1.24);
-  tay(J, -1, V(-.2, -.95, .2), V(.88, .22 + n * .01, .34)); tay(J, 1, V(.2, -.93, .3), V(-.86, .3 + n * .01, .4));
+  const n = Math.sin(t * 1.5), h = Math.sin(t * 1.5 - .9), m = Math.sin(t * .8), q = J.at ?? 9, w = q < 1.2 ? em(q / .13) * (1 - em((q - .72) / .4)) : 0, thu = q < 1.2 ? em((q - .2) / .14) * (1 - em((q - .38) / .06)) : 0, vung = q < 1.2 ? em((q - .38) / .07) * (1 - em((q - .6) / .3)) : 0; J.nong37 = w * .35 + vung * .3;
+  J.body.position.set(0, .5 + n * .07, vung * .16); J.body.rotation.set(vung * .12 - thu * .05, w * (-.22 * thu + .28 * vung), m * .012); J.head.rotation.set(-.09 + n * .02, m * .08 * (1 - w), .035 + m * .015); J.chom.rotation.set(h * .06 + vung * .2, 0, m * .05); canh(J, .16 * w + .22 * vung, h);
+  tay(J, -1, V(-.2, -.95, .2), V(.88, .22 + n * .01, .34)); tay(J, 1, V(.2, -.93, .3), V(-.86, .3 + n * .01, .4)); if (w > 0) tay(J, 1, V(.34 + .25 * thu, -.28 + .1 * vung, .8 - .75 * thu + .2 * vung), V(-.08, .12 - .05 * vung, 1), w);
+}
+// tuyệt chiêu. Cấp 1 tới 4: bay lên, dang cánh, hai tay mở gọi lông vũ rồi vung về phía trước, giữ tay cho tới hết mưa lửa, khép cánh hạ xuống.
+// Cấp 5: bay cao hơn, cánh mở hết cỡ, hai tay nâng lên gọi phượng hoàng, đưa ra trước điều khiển, đẩy xuống lúc chim lao
+export function ult37(J, t, lv) {
+  const N = nhip37({ level: lv }); if (t >= N.het) { J.nong37 = 0; return false; } const c5 = N.kieu === 2, len = em(t / (c5 ? .7 : .5)), ve = 1 - em((t - N.khep) / (N.het - N.khep)), w = len * ve, n = Math.sin(t * 5.5), goi = c5 ? N.hinh : N.gom, truoc = em((t - goi) / .28), day = c5 ? em((t - N.lao - .12) / .18) : em((t - N.phong + .1) / .15), rung = Math.sin(t * 21) * .012 * day * ve;
+  J.nong37 = w * (.5 + .5 * day); J.body.position.set(0, mix(J.body.position.y, (c5 ? 2.5 : 1.75) + n * .07, w), 0); J.body.rotation.set(w * mix(-.12, .16, truoc) + rung, 0, 0); J.head.rotation.set(mix(-.16, .1, truoc) * w, 0, .035 * (1 - w)); J.chom.rotation.x = -.15 * w; canh(J, w * (c5 ? 1.12 : .85) + .12 * day * ve, n * .75);
+  for (const e of [-1, 1]) { tay(J, e, V(e * .95, mix(.0, .3, c5 ? 1 : .4), .2), V(e * .55, .8, .3), w); tay(J, e, V(e * mix(.42, .3, day), mix(-.05, -.18, day), .95), V(e * -.1, mix(.2, -.28, day), 1), truoc * w); } return true;
 }

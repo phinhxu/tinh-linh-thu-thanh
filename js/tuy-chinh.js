@@ -1,5 +1,5 @@
 // ===== CHỖ DUY NHẤT BẠN CẦN SỬA ĐỂ ĐỔI TÊN, HÌNH VÀ CỠ BẢN ĐỒ =====
-// Số bên trái là id nhân vật (1 đến 36). Mỗi dòng kết thúc bằng dấu phẩy.
+// Số bên trái là id nhân vật (1 đến 37). Mỗi dòng kết thúc bằng dấu phẩy.
 export const TEN = {
   4: 'Vũ Thuật',
 };
@@ -42,6 +42,7 @@ export const ANH = {
   34: 'assets/ava/34.webp',
   35: 'assets/ava/35.webp',
   36: 'assets/ava/36.webp',
+  37: 'assets/ava/37.webp',
 };
 // Độ rộng bản đồ: Rừng, Thủy Cung, Tiệm bánh. 1 là cỡ gốc, tối đa 1.6
 export const CO_BAN_DO = [1.5, 1.5, 1.5];

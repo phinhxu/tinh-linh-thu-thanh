@@ -55,6 +55,7 @@ export const UNITS = [
   U(34,'Trấn Nguyên','SSR','splash','#7ea84a',280,72,1.8,5.6,{r:2.8,lan:.75,air:false},'Động đất diện rộng, quái quanh mục tiêu chịu 75% sát thương, không trúng quái bay.'),
   U(35,'Hư Không','UR','chain','#b4bbd6',470,110,1.8,6.5,{n:3,wind:.4,khuyet:[.7,.5],kieu:'Khuyết không gian, tối đa 3 mục tiêu'},'Khuyết Điểm: xóa một mảnh không gian ngay trên thân mục tiêu chính (100% sát thương), vết nứt lan sang hai con gần nhất (70% và 50%), trúng cả quái bay. Nội tại Song Sinh Nguyên Thủy khi cùng Hi Vọng đạt cấp 4 và đứng gần nhau.'),
   U(36,'Hi Vọng','UR','single','#f4a6c6',420,45,1.6,7,{wind:.5},'Tâm Quang: gửi một trái tim năng lượng bay tới 1 mục tiêu, trúng cả quái bay. Tuyệt chiêu trả lại thời gian hồi tuyệt chiêu cho đồng minh. Nội tại Song Sinh Nguyên Thủy khi cùng Hư Không đạt cấp 4 và đứng gần nhau.'),
+  U(37,'Hỏa Thần','SSR','single','#ff8a1e',280,62,1.6,9,{wind:.56},'Hỏa Diệm Xuyên Kích: lửa xoắn quanh tay ngưng thành mũi lao, phóng thẳng vào 1 mục tiêu rồi bùng cháy, trúng cả quái bay.'),
 ];
 // số do trang quản trị chỉnh, đặt trước khi nhân tầm
 import { CH } from './chinh-xa.js';

@@ -1,4 +1,4 @@
-// Model 3D dạng khối của 36 nhân vật. Mỗi nhân vật được ghép từ các khối đơn giản, gộp theo 6 khớp để nhẹ máy.
+// Model 3D dạng khối của 37 nhân vật. Mỗi nhân vật được ghép từ các khối đơn giản, gộp theo 6 khớp để nhẹ máy.
 import * as THREE from 'three';
 import { treo13, haoQuang13, song13 } from './vfx-den.js';
 import { dang1 } from './vfx-gio.js';
@@ -104,7 +104,7 @@ const cape = (f, c, c2 = c, h = 1.9, w = 1.35) => f.p('body', 'box', c, [0, 2.15
 const skirt = (f, c, c2, h = .75) => f.p('body', 'box', c, [0, 1.02 - h / 2 + .1, 0], [1.24, h, .84]).p('body', 'box', c2, [0, 1.08 - h, 0], [1.28, .1, .88]);
 const PI = Math.PI;
 
-/* ---- 36 nhân vật ---- */
+/* ---- 37 nhân vật ---- */
 const MODEL = {
   1: phongLinh,
   2: thanAnh,
