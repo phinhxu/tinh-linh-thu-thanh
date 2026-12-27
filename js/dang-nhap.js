@@ -14,7 +14,7 @@ export function cuaHtml(moi, id = '') {
     ${o(NGUOI, 'tkid', 'Tên tài khoản', `value="${esc(id)}" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required`)}
     ${o(KHOA, 'tkma', 'Mật khẩu', `${so} autocomplete="${moi ? 'new-password' : 'current-password'}"`, hien)}
     ${moi ? o(KHOA, 'tkma2', 'Nhập lại', `${so} autocomplete="new-password"`, '', 'Nhập lại mật khẩu') : ''}
-    <div class="hangnho"><p class="loicua" role="alert"></p>${moi ? '<span class="trai">Mật khẩu: 6 đến 12 số</span>' : '<label class="trai"><input type="checkbox" id="tknho" checked><span>Ghi nhớ đăng nhập</span></label>'}<button type="button" class="nutphu" data-cua="${moi ? 'vao' : 'tao'}">${moi ? 'Đã có tài khoản' : 'Tạo tài khoản'}</button></div>
+    <div class="hangnho"><p class="loicua" role="alert"></p>${moi ? '<span class="trai">Mật khẩu: 6 đến 12 số</span>' : '<label class="trai"><input type="checkbox" id="tknho" checked><span>Nhớ tên tài khoản</span></label>'}<button type="button" class="nutphu" data-cua="${moi ? 'vao' : 'tao'}">${moi ? 'Đã có tài khoản' : 'Tạo tài khoản'}</button></div>
     <button class="cta nutvang"><span>${moi ? 'Tạo tài khoản' : 'Đăng nhập'}</span></button></form>`) + GOC;
 }
 // bấm con mắt: hiện hoặc giấu số vừa gõ, giữ nguyên chỗ con trỏ
@@ -30,4 +30,4 @@ export async function veNen() {
   let h = 7; const r = () => (h = h * 16807 % 2147483647) / 2147483647; g.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { const x = x0 + (a - 40) * k + r() * (x4 - x0 - (a - 80) * k), y = r() * H * .27; g.globalAlpha = .25 + r() * .6; g.beginPath(); g.arc(x, y, (.5 + r() * .9) * H / 800 + .25, 0, 7); g.fill(); } g.globalAlpha = 1;
   document.querySelector('#cua').style.setProperty('--ruot', `${Math.round((W - 2 * (x0 + t.ruot * k)) / p)}px`);
 }
-addEventListener('resize', () => veNen()); dai.addEventListener('change', () => veNen());
+new ResizeObserver(() => veNen()).observe(document.documentElement); addEventListener('resize', () => veNen()); dai.addEventListener('change', () => veNen());

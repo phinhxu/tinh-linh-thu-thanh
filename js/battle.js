@@ -149,7 +149,7 @@ export class View {
       case 'place': if (!this.uv.has(v.u.uid)) this.addUnit(v.u); if (v.u.id === 7 && !this.tat) tungHoa(this.vfx, v.u, 10); else this.burst(v.u.x, .6 + (v.u.y0 || 0), v.u.z, v.u.d.color, 10); if (v.u.d.tiec && this.sim.active) this.moTiec(); sfx('place'); this.hooks.change(); break;
       case 'upgrade': { const o = this.uv.get(v.u.uid); if (o && v.u.id !== 7) o.pop = .3; } if (v.u.id === 7 && !this.tat) tungHoa(this.vfx, v.u); else this.burst(v.u.x, 1 + (v.u.y0 || 0), v.u.z, '#ffd75e', 14, 4); sfx('up'); this.hooks.viec?.('cap', v.u); this.hooks.change(); break;
       case 'sell': { const o = this.uv.get(v.u.uid); if (o) this.scene.remove(o.g); this.uv.delete(v.u.uid); if (this.selected?.uid === v.u.uid) this.selected = null; sfx('coin'); this.hooks.change(); break; }
-      case 'spawn': if (!this.ev.has(v.e.uid)) this.addEnemy(v.e); if (laQuaiRung(v.e.k.art) && !this.demo) this.rung.ra(v.e); if (v.e.k.boss) { this.hooks.toast(`Trùm xuất hiện: ${v.e.k.name}!`); sfx('boss'); } break;
+      case 'spawn': if (!this.ev.has(v.e.uid)) this.addEnemy(v.e); if (laQuaiRung(v.e.k.art) && !this.demo) this.rung.ra(v.e); if (v.e.k.boss) {  sfx('boss'); } break;
       case 'hit': { const o = this.ev.get(v.e.uid); if (o?.J.root) o.J.dn = 1; } if (v.dmg >= 1) this.pop(v.e.x, (v.e.k.fly ? 5.6 : 2.4) * Math.max(1, v.e.k.size * .8), v.e.z, short(v.dmg), '#fff'); break;
       case 'anMon': { const o = this.ev.get(v.e.uid); if (o && !this.tat) nhipAnMon(this.vfx, o); if (v.dmg >= 1) this.pop(v.e.x, (v.e.k.fly ? 5.2 : 2) * Math.max(1, v.e.k.size * .8), v.e.z, short(v.dmg), '#cdb6ff'); break; }
       case 'mau': case 'riMau': { const o = this.ev.get(v.e.uid); if (o) o.dauS = o.mauS = 1; if (v.dmg >= 1) this.pop(v.e.x, (v.e.k.fly ? 5.2 : 2) * Math.max(1, v.e.k.size * .8), v.e.z, short(v.dmg), '#ff5a70'); break; }
@@ -257,7 +257,7 @@ export class View {
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.w, this.h); c.textAlign = 'center'; c.lineJoin = 'round';
     if (this.tint) { const q = this.tint, k = (q.t += dt) / q.T; if (k >= 1) this.tint = null; else { c.globalAlpha = .42 * Math.min(1, k * 8) * (1 - k); c.fillStyle = q.c; c.fillRect(0, 0, this.w, this.h); c.globalAlpha = 1; } }
     for (const e of this.sim.enemies) {
-      if (e.hp >= e.max && !e.k.boss && !e.k.elite) continue;
+      if (e.hp >= e.max && !e.k.boss && !e.k.elite || e.uid === this.trumTo) continue;      // trùm đã có thanh máu to ở phía trên
       const q = P(e.x, (e.k.fly ? 3.4 : 0) + e.k.size * BIG * (e.k.cao || 1.45) + .4, e.z); if (!q) continue; const [x, y, k] = q, w = (e.k.boss ? 100 : 40) * k, h = Math.max(3, (e.k.boss ? 10 : 6) * k);
       c.fillStyle = '#1d1830'; c.fillRect(x - w / 2 - 1, y - 1, w + 2, h + 2); c.fillStyle = e.stunT > 0 ? '#ffe14d' : e.slow > 0 ? '#6fc6ff' : e.k.boss ? '#ff4d6a' : '#5fe07a'; c.fillRect(x - w / 2, y, w * Math.max(0, e.hp / e.max), h); if (e.k.khien && e.shield > 0) { c.fillStyle = '#7ff0ff'; c.fillRect(x - w / 2, y, w * Math.min(1, e.shield / (e.max * e.k.khien)), Math.max(2, h * .5)); } if (e.k.pha) { c.fillStyle = '#1d1830'; for (const n of e.k.pha.nguong) c.fillRect(x - w / 2 + w * n - 1, y, 2, h); }
     }
@@ -353,6 +353,7 @@ export class Battle extends View {
     };
     cv.addEventListener('pointerup', up, o); cv.addEventListener('pointercancel', up, o);
     cv.addEventListener('wheel', e => { e.preventDefault(); this.zoom(Math.exp(clamp(e.deltaY, -120, 120) * .0014)); }, { ...o, passive: false });
+    this.canh = new ResizeObserver(() => { if (this.canvas.clientWidth !== this.w || this.canvas.clientHeight !== this.h) this.resize(); }); this.canh.observe(cv); o.signal.addEventListener('abort', () => this.canh.disconnect());      // iPhone báo resize trước khi khung kịp đổi cỡ, nên đo đúng lúc khung đổi
     addEventListener('resize', () => this.resize(), o); addEventListener('blur', () => this.keys.clear(), o);
     addEventListener('keyup', e => this.keys.delete(e.code), o);
     addEventListener('keydown', e => { if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey) return; this.keys.add(e.code); if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) this.jump(); } if (e.code.startsWith('Arrow')) e.preventDefault(); }, o);

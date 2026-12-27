@@ -12,9 +12,10 @@ import { ganSan, tatSan, co3D, doi3D } from './san-ur.js';
 import { giaSao, tangDuoc, tangSao, nhanTrung } from './trung-lap.js';
 import * as AD from './admin.js';
 import { banDang, NHAP } from './chinh-xa.js';
+import { xemBan } from './cap-nhat.js';
 import { TIN, hoiTin, baoTri, chuaDoc, canMo, daXem, dungHien, boQua, choAi, gioMay, gioChu, demNguoc } from './tin.js';
 import * as TK from './tai-khoan.js';
-import { cuaHtml, dangTaiHtml, hienMa, veNen } from './dang-nhap.js';
+import { cuaHtml, hienMa, veNen } from './dang-nhap.js';
 import { ganHoa } from './canh-dao.js';
 import { ve, cat, quen, napSan } from './trang.js';
 import { doc, fresh, ghi as ghiMay, maSaoLuu, docMa, sangNgay, nhanDuoc, homNay, cap } from './luu.js';
@@ -193,17 +194,17 @@ function upgradePage() {
     <div class="grid nangcap">${L.map(id => { const g = giaSao(save, id), m = save.manh[id] || 0; return `<div class="unit" style="${mau(id)}">${card(id, `<i>${stars(save.owned[id])}</i>`)}<div class="manh" style="--k:${g ? Math.min(1, m / g) : 1}"><span>${g ? `${m}/${g} mảnh` : 'Đủ sao'}</span></div><button class="cta" data-sao="${id}" ${tangDuoc(save, id) ? '' : 'disabled'}>Tăng sao</button></div>`; }).join('')}</div>`);
 }
 /* ---------- Tài khoản: chưa đăng nhập thì chỉ thấy cửa vào ---------- */
-let kieuCua = 'vao', dangTai = false; const lucLuu = () => { const t = TK.dangVao(); return !t ? '' : t.no ? 'Đang chờ sao lưu' : `Đã sao lưu ${new Date(t.luc).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}`; };
+let kieuCua = 'vao'; const lucLuu = () => { const t = TK.dangVao(); return !t ? '' : t.no ? 'Đang chờ sao lưu' : `Đã sao lưu ${new Date(t.luc).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}`; };
 function cua(nhan = '') {
-  let c = $('#cua'); if (ADMIN || !TK.bat || TK.dangVao() && !dangTai) { c?.remove(); $('#lobby').inert = false; return; } if ($('#dialog').open) $('#dialog').close(); $('#lobby').inert = true; if (!c) { c = document.createElement('section'); c.id = 'cua'; document.body.append(c); }
-  c.innerHTML = dangTai ? dangTaiHtml() : cuaHtml(kieuCua === 'tao', $('#tkid')?.value); veNen(); ganHoa(coVfx); if (nhan) toast(nhan, 7000);
+  let c = $('#cua'); if (ADMIN || !TK.bat || TK.dangVao()) { c?.remove(); $('#lobby').inert = false; return; } if ($('#dialog').open) $('#dialog').close(); $('#lobby').inert = true; if (!c) { c = document.createElement('section'); c.id = 'cua'; document.body.append(c); }
+  c.innerHTML = cuaHtml(kieuCua === 'tao', $('#tkid')?.value ?? TK.tenNho()); veNen(); ganHoa(coVfx); if (nhan) toast(nhan, 7000);
 }
 document.addEventListener('input', e => { if (e.target.closest?.('#cuaform')) $('.loicua').textContent = ''; });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'cuaform') return; e.preventDefault(); const moi = kieuCua === 'tao', id = TK.chuanId($('#tkid').value), ma = $('#tkma').value.trim(), L = t => { const dai = t.length > 48; if (dai) toast(t, 6000); $('.loicua').textContent = dai ? 'Chưa vào được' : t; }, n = e.target.querySelector('.cta'); if (n.disabled) return;
-  if (!TK.idDung(id)) return L(TK.LOI['id-sai']); if (!TK.maDung(ma)) return L(TK.LOI['ma-sai-dang']); if (moi && $('#tkma2').value.trim() !== ma) return L('Hai mật khẩu chưa giống nhau'); L(''); if (!moi) TK.datNho($('#tknho').checked); else TK.datNho(true); n.disabled = true; const chu = n.firstElementChild; chu.textContent = 'Đang kết nối...';
-  const r = moi ? await TK.tao(id, ma, save) : await TK.vao(id, ma, save, !loiNhan && coBan); if (r.loi) { n.disabled = false; chu.textContent = moi ? 'Tạo tài khoản' : 'Đăng nhập'; return L(r.loi); }
-  if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); layThu(); toast(`Chào ${save.name}`); choAi(id); lobby(); moAvatar(id);
+  if (!TK.idDung(id)) return L(TK.LOI['id-sai']); if (!TK.maDung(ma)) return L(TK.LOI['ma-sai-dang']); if (moi && $('#tkma2').value.trim() !== ma) return L('Hai mật khẩu chưa giống nhau'); L(''); const nho = moi || $('#tknho').checked, truoc = TK.dangKhoa(), lanh = !loiNhan && coBan, moiTinh = moi && truoc ? fresh() : save; n.disabled = true; const chu = n.firstElementChild; chu.textContent = 'Đang kết nối...';
+  const r = moi ? await TK.tao(id, ma, moiTinh, save, lanh) : await TK.vao(id, ma, save, lanh); if (r.loi) { n.disabled = false; chu.textContent = moi ? 'Tạo tài khoản' : 'Đăng nhập'; return L(r.loi); }
+  TK.datNho(nho, id); if (moi || truoc !== id) dropMatch(); save = r.save || moiTinh; if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); layThu(); toast(`Chào ${save.name}`); choAi(id); lobby(); moAvatar(id);
 });
 // bật tắt hiệu ứng chiêu: nhớ riêng từng máy, vì máy này yếu chưa chắc máy kia yếu
 const KHOA_VFX = 'tinh-linh-thu-thanh-vfx'; let coVfx = true; try { coVfx = localStorage.getItem(KHOA_VFX) !== '0'; } catch { /* máy không cho lưu */ }
@@ -361,7 +362,7 @@ $('#dialog').addEventListener('click', e => { if (!e.target.closest('button') &&
 setInterval(() => { if (battle || !daCoGio()) return; const t = dongHo(); document.querySelectorAll('[data-dem]').forEach(e => { if (e.textContent !== t) e.textContent = t; }); if (pool && khung(gio()) !== pool.hienTai.khung) { pool = rotation(gio()); lobby(); toast('Pool triệu hồi đã đổi'); } }, 500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) layGio(); }); layGio().then(() => { if (!battle && tab === 'home') lobby(); });
 // tab khác của cùng máy vừa lưu thì lấy theo, để không ghi đè lên nhau
-addEventListener('storage', e => { if (ADMIN || e.key !== 'tinh-linh-thu-thanh-v2' || battle || dangGoi) return; if (TK.bat && !TK.dangVao()) return; save = doc()[0]; lobby(); });
+addEventListener('storage', e => { if (ADMIN || e.key !== 'tinh-linh-thu-thanh-v2' || battle || dangGoi) return; if (TK.bat && !TK.dangVao() && !TK.dangKhoa()) return; save = doc()[0]; lobby(); });
 
 /* ---------- Trận đấu ---------- */
 const paidOut = () => save.last.includes(matchId), nid = () => Math.random().toString(36).slice(2, 12), meCard = () => ({ name: save.name || 'Bạn', stars: save.owned, av: boDo() });
@@ -463,29 +464,41 @@ function autoUlt() {
 }
 const castUlt = id => ask('ult', id);
 setInterval(() => { if (battle && battle.selected && !$('#panel').hidden) cool(); }, 150);
-function cool() { const b = $('#panel .cool'), u = battle.selected; if (!b || !u) return; const t = battle.sim.P[u.o]?.ults[u.id] ?? 0; b.style.setProperty('--k', Math.max(0, 1 - t / (ULT[u.id].cdU?.(u) ?? ULT[u.id].cd))); b.lastChild.textContent = t > 0 ? Math.ceil(t) : ''; const go = $('#panel [data-ult]'); if (go) { go.disabled = t > 0; go.firstChild.textContent = t > 0 ? `Còn ${Math.ceil(t)}s` : 'Tung chiêu'; } }
+function cool() { const b = $('#panel [data-ult]'), u = battle.selected; if (!b || !u) return; const t = battle.sim.P[u.o]?.ults[u.id] ?? 0; b.style.setProperty('--k', Math.max(0, 1 - t / (ULT[u.id].cdU?.(u) ?? ULT[u.id].cd))); b.disabled = t > 0; b.firstChild.textContent = t > 0 ? `Hồi chiêu ${Math.ceil(t)}s` : 'Tung chiêu'; }
+let trumNay = 0;                     // thanh máu trùm to ở giữa phía trên
+function trum() {
+  const s = battle.sim, L = s.enemies.filter(e => e.k.boss && !e.dead && e.hp > 0), h = $('#trum'); $('#conq').textContent = s.enemies.filter(e => !e.dead).length; h.hidden = !L.length; if (!L.length) { trumNay = battle.trumTo = 0; return; }
+  const e = L.find(e => e.uid === trumNay) || L.sort((a, b) => b.max - a.max)[0];
+  if (e.uid !== trumNay) { trumNay = e.uid; h.innerHTML = `<span class="mat"><img src="assets/foes/${e.k.art}.webp" alt=""></span><div class="phai"><div class="ten"><em>TRÙM</em><b>${e.k.name}</b><i></i></div><div class="mau"><span class="tre"></span><span class="con"></span><span class="chia"></span><span class="giap"></span><span class="vach">${(e.k.pha?.nguong || []).map(n => `<i style="left:${n * 100}%"></i>`).join('')}</span><span class="chu"></span></div></div>`; }
+  battle.trumTo = e.uid; h.style.setProperty('--k', Math.max(0, e.hp / e.max)); h.style.setProperty('--g', e.k.khien && e.shield > 0 ? Math.min(1, e.shield / (e.max * e.k.khien)) : 0);
+  const so = v => Math.ceil(v).toLocaleString('vi-VN'); h.querySelector('.chu').textContent = `${so(e.hp)} / ${so(e.max)}`; h.querySelector('.ten i').textContent = L.length > 1 ? `x${L.length}` : e.k.pha ? `Giai đoạn ${e.ph || 1}` : '';
+}
+setInterval(() => { if (battle) trum(); }, 100);
 function hud() {
   if (!battle) return; const s = battle.sim;
-  $('#money').textContent = `${s.money} vàng`; $('#lives').textContent = `${s.lives}/20`; $('#life').style.setProperty('--k', s.lives / 20); $('#wave').textContent = stage.inf ? `Đợt ${s.wave}` : `Đợt ${s.wave}/${stage.waves}`;
+  $('#money').textContent = `${s.money.toLocaleString('vi-VN')} vàng`; $('#lives').textContent = `${s.lives}/20`; $('#life').classList.toggle('it', s.lives <= 5); $('#wave').textContent = stage.inf ? s.wave : `${s.wave}/${stage.waves}`;
   $('#go').hidden = s.active || !!s.over; goiDot();
-  $('#speed').innerHTML = `Tốc độ <i class="${battle.speed > 0 ? 'on' : ''}"></i><i class="${battle.speed > 1 ? 'on' : ''}"></i><i class="${battle.speed > 2 ? 'on' : ''}"></i> <b>${battle.speed}X</b>`; $('#auto').setAttribute('aria-pressed', auto);
+  for (const b of $('#speed').children) b.setAttribute('aria-pressed', battle.speed === +b.dataset.tocdo); $('#auto').setAttribute('aria-pressed', auto);
   $('#party').innerHTML = net ? net.list.map(m => `<li class="${m.on ? '' : 'off'}"><i style="background:${COLORS[m.color | 0]}"></i>${esc(m.name)} <b>${+s.P[m.pid]?.money || 0}</b></li>`).join('') : '';
   if (!$('#hand').children.length || $('#hand').dataset.t !== save.team.join()) { $('#hand').dataset.t = save.team.join(); $('#hand').innerHTML = save.team.map((id, i) => `<button class="unit" data-place="${id}" title="${byId[id].desc}" style="--c:${RARITY[byId[id].rarity].color}">${card(id, `<i>${byId[id].cost}</i>`)}<u>${i + 1}</u></button>`).join(''); }
   for (const b of $('#hand').children) { const id = +b.dataset.place; b.classList.toggle('poor', s.money < byId[id].cost); b.setAttribute('aria-pressed', battle.placing === id); }
   $('#view').setAttribute('aria-pressed', battle.overview); $('#vfx').setAttribute('aria-pressed', coVfx); $('#hint').hidden = !battle.placing; panel();
 }
-const goiDot = () => { const s = battle.sim, t = !s.wave ? 'BẮT ĐẦU' : s.nghi > 0 ? `GỌI ĐỢT ${s.wave + 1} NGAY, CÒN ${Math.ceil(s.nghi)}s` : `GỌI ĐỢT ${s.wave + 1}`; if ($('#go').textContent !== t) $('#go').textContent = t; };
+const goiDot = () => { const s = battle.sim, t = !s.wave ? 'Bắt đầu' : s.nghi > 0 ? `Gọi đợt ${s.wave + 1} (${Math.ceil(s.nghi)}s)` : `Gọi đợt ${s.wave + 1}`; if ($('#go').textContent !== t) $('#go').textContent = t; };
 setInterval(() => { if (battle && !battle.sim.active && !battle.sim.over) goiDot(); }, 200);
+let moMota = false, an1 = null, vuaBam = [0, 0, 0];
 function panel() {
   const u = battle.selected, p = $('#panel'); p.hidden = !u; $('#game').classList.toggle('sel', !!u); if (!u) return;
   const s = battle.sim, mine = u.o === s.me, c = s.upCost(u), a = s.stats(u), n = c == null ? null : s.stats(u, u.level + 1), d = u.d, U = ULT[u.id], pct = v => Math.round(v * 100) + '%';
   const row = (t, f) => `<div><dt>${t}</dt><dd>${f(a)}${n && f(n) !== f(a) ? ` <ins>${f(n)}</ins>` : ''}</dd></div>`, owner = net && !mine ? net.who(u.o)?.name : '';
-  p.innerHTML = `<button class="x" data-unselect aria-label="Đóng">×</button><header style="--c:${RARITY[d.rarity].color}"><div class="face">${ava(u.id)}${vien(d.rarity)}</div><div><h3>${d.name}</h3><p><em class="bac" title="${RARITY[d.rarity].name}">${d.rarity}</em>${'★'.repeat(u.level)}<s>${'★'.repeat(MAX_LEVEL - u.level)}</s></p><p>${KIND[d.kind]}${owner ? `, của ${esc(owner)}` : ''}</p></div></header>
-    <dl>${d.dmg ? row('Sát thương', x => short(x.dmg * s.boost(u))) : ''}${d.dot ? row(d.anMon ? 'Ăn Mòn mỗi giây' : d.thieu ? 'Thiêu đốt mỗi giây' : 'Chảy máu mỗi giây', x => short(x.dot)) : ''}${d.dmg ? `<div><dt>Tốc đánh</dt><dd>${(s.nhanh(u) / a.cd).toFixed(1)}/giây</dd></div>` : ''}${d.buff ? row('Tăng sát thương', x => pct(x.buff)) : ''}${d.haste ? row('Tăng tốc đánh', x => pct(x.haste)) : ''}${d.gold ? row('Vàng mỗi đợt', x => x.gold) : row(d.dmg ? 'Tầm đánh' : 'Tầm', x => x.range.toFixed(1))}${s.boost(u) > 1 || s.nhanh(u) > 1 ? `<div class="aid"><dt>Đang được buff</dt><dd>${[s.boost(u) > 1 && '+' + pct(s.boost(u) - 1) + ' sát thương', s.nhanh(u) > 1 && '+' + pct(s.nhanh(u) - 1) + ' tốc đánh'].filter(Boolean).join(', ')}</dd></div>` : ''}${d.kind === 'support' ? `<div class="aid"><dt>Đang buff cho</dt><dd>${s.units.filter(o => o !== u && o.d.dmg && Math.hypot(o.x - u.x, o.z - u.z) <= a.range).length} đồng đội</dd></div>` : ''}${d.dmg ? `<div><dt>Đã gây</dt><dd>${short(u.dealt)}</dd></div>` : ''}</dl>
-    ${U ? `<div class="ultrow"><span class="cool" style="--c:${RARITY[d.rarity].color}">${ava(u.id)}<em></em></span><div><b>${U.name}</b><small>${U.desc}</small></div></div>` : ''}
-    ${d.skill ? `<div class="ultrow"><div><b>${d.skill}</b><small>${d.desc}</small></div></div>` : ''}
-    ${mine ? `<div class="acts">${U ? `<div class="row"><button class="cta hot" data-ult="${u.id}">Tung chiêu</button><button class="tog" data-autoult="${u.id}" aria-pressed="${!!save.auto[u.id]}">Auto: ${save.auto[u.id] ? 'BẬT' : 'TẮT'}</button></div>` : ''}
-    <div class="row"><button class="cta up" data-up ${c == null || s.money < c ? 'disabled' : ''}>${c == null ? 'Cấp tối đa' : `Nâng cấp<small>${c} vàng</small>`}</button><button class="cta sell" data-sell>Bán<small>+${s.sellValue(u)} vàng</small></button></div>${d.dmg ? `<button class="tog wide" data-target>Ưu tiên: ${TARGET[u.target]}</button>` : ''}</div>` : ''}`; if (U) cool();
+if (an1 && p.contains(an1.b)) return;      // đang bấm dở thì đừng thay nút dưới ngón tay
+  p.style.setProperty('--c', RARITY[d.rarity].color); if (!U && !d.skill) moMota = false;
+  const html = `<div class="kdau"><em class="bac" title="${RARITY[d.rarity].name}">${d.rarity}</em><h3>${d.name}</h3>${U || d.skill ? `<button data-mota aria-pressed="${moMota}" aria-label="Xem mô tả kỹ năng">i</button>` : ''}<button data-unselect aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="net" d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+    ${moMota ? `<div class="kchu">${U ? `<p class="kmota"><b>${U.name}</b>${U.desc}</p>` : ''}${d.skill ? `<p class="kmota"><b>${d.skill}</b>${d.desc}</p>` : ''}</div>` : ''}
+    <div class="kthan" ${moMota ? 'hidden' : ''}><div class="kanh"><div class="face">${ava(u.id)}${vien(d.rarity)}</div><div class="sao">${'★'.repeat(u.level)}<s>${'★'.repeat(MAX_LEVEL - u.level)}</s></div><small>${owner ? `Của ${esc(owner)}` : KIND[d.kind]}</small>${mine && d.dmg ? `<button class="uutien" data-target aria-label="Đổi mục tiêu ưu tiên"><small>Ưu tiên</small>${TARGET[u.target]}</button>` : ''}</div>
+    <dl>${d.dmg ? row('Sát thương', x => short(x.dmg * s.boost(u))) : ''}${d.dot ? row(d.anMon ? 'Ăn Mòn mỗi giây' : d.thieu ? 'Thiêu đốt mỗi giây' : 'Chảy máu mỗi giây', x => short(x.dot)) : ''}${d.dmg ? `<div><dt>Tốc đánh</dt><dd>${(s.nhanh(u) / a.cd).toFixed(1)}/giây</dd></div>` : ''}${d.buff ? row('Tăng sát thương', x => pct(x.buff)) : ''}${d.haste ? row('Tăng tốc đánh', x => pct(x.haste)) : ''}${d.gold ? row('Vàng mỗi đợt', x => x.gold) : row(d.dmg ? 'Tầm đánh' : 'Tầm', x => x.range.toFixed(1))}${s.boost(u) > 1 || s.nhanh(u) > 1 ? `<div class="aid"><dt>Đang được buff</dt><dd>${[s.boost(u) > 1 && '+' + pct(s.boost(u) - 1) + ' sát thương', s.nhanh(u) > 1 && '+' + pct(s.nhanh(u) - 1) + ' tốc đánh'].filter(Boolean).join(', ')}</dd></div>` : ''}${d.kind === 'support' ? `<div class="aid"><dt>Đang buff cho</dt><dd>${s.units.filter(o => o !== u && o.d.dmg && Math.hypot(o.x - u.x, o.z - u.z) <= a.range).length} đồng đội</dd></div>` : ''}${d.dmg ? `<div><dt>Đã gây</dt><dd>${short(u.dealt)}</dd></div>` : ''}</dl></div>
+    ${mine ? `${U ? `<div class="khang"><button class="hot" data-ult="${u.id}" title="${U.name}"><span>Tung chiêu</span></button><button class="tog" data-autoult="${u.id}" aria-pressed="${!!save.auto[u.id]}">Tự tung: ${save.auto[u.id] ? 'Bật' : 'Tắt'}</button></div>` : ''}
+    <div class="khang"><button class="sell" data-sell>Bán <small>+${s.sellValue(u)}</small></button><button class="up" data-up ${c == null || s.money < c ? 'disabled' : ''}>${c == null ? 'Cấp tối đa' : `Nâng cấp <small>${c}</small>`}</button></div>` : ''}`; if (p.html !== html) p.innerHTML = p.html = html; if (U) cool();
 }
 function over(win) {
   const s = battle.sim, { w, n, inf } = stage, done = win ? stage.waves : Math.max(0, s.wave - 1), old = inf ? 0 : starOf(w, n), got = win ? starsFor(s.lives) : 0, rec = inf && done > save.inf[w];
@@ -509,7 +522,14 @@ function quit(next) { battle?.destroy(); battle = null; $('#panel').hidden = tru
 const tuGoi = () => { if (battle && auto && !battle.sim.remote && !battle.sim.active && !battle.sim.over && battle.sim.wave) battle.sim.startWave(); }; setInterval(() => { if (!an && !battle?.dangBu) tuGoi(); }, 1200);
 
 /* ---------- Sự kiện ---------- */
-const speed = () => { if (net && !net.host) return toast('Chủ phòng chỉnh tốc độ'); battle.speed = battle.speed % 3 + 1; hud(); };
+const speed = n => { if (net && !net.host) return toast('Chủ phòng chỉnh tốc độ'); battle.speed = n; hud(); };
+// Nút trong trận trên màn cảm ứng: ăn ngay lúc nhấc ngón tay, kể cả khi ngón kia đang giữ cần di chuyển (iPhone không tạo click trong trường hợp đó)
+document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || !battle || an1) return; const b = e.target.closest?.('#game button'); if (b) an1 = { id: e.pointerId, b, x: e.clientX, y: e.clientY }; }, true);
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, e => {
+  if (an1?.id !== e.pointerId) return; const { b, x, y } = an1; an1 = null;
+  if (k === 'pointerup' && b.isConnected && !b.disabled && Math.hypot(e.clientX - x, e.clientY - y) < 26) { vuaBam = [performance.now(), e.clientX, e.clientY]; b.click(); } if (battle && !$('#panel').hidden) panel();
+}, true);
+document.addEventListener('click', e => { if (e.isTrusted && performance.now() - vuaBam[0] < 600 && Math.hypot(e.clientX - vuaBam[1], e.clientY - vuaBam[2]) < 30) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const D = b.dataset; if (ADMIN && AD.bam(D)) return; if ('phongto' in D) return phongTo(ghiCai()); if ('toanman' in D) return bangHuongDan(ghiCai()); if ('sanh3d' in D) { doi3D(); b.textContent = `${co3D() ? 'Tắt' : 'Bật'} 3D ở sảnh`; toast(co3D() ? 'Đã bật 3D ở sảnh. Máy yếu có thể giật' : 'Đã tắt 3D ở sảnh cho mượt'); return; } if ('vfx' in D) { doiVfx(); b.textContent = `${coVfx ? 'Tắt' : 'Bật'} hiệu ứng chiêu`; return; } if ('dongtm' in D) return $('#dialog').close(); if ('caiandroid' in D) return caiNgay(); { const k = bamTu(D); if (k) { if (k === 'xong') xongAvatar(); return; } } if (battle) b.blur();
   if ('tin' in D) return moTin(); if (D.tab) { tab = D.tab; lobby(); xemTin(6e4); if (tab === 'room') taiPhong(); if ((tab === 'quest' || tab === 'home') && Date.now() - lucThu > 15e3) layThu(); scrollTo(0, 0); $('#page').scrollTop = 0; } else if (D.mode) { mode = D.mode; lobby(); } else if (D.world) { world = +D.world; lobby(); } else if (D.n) hoiMan(world, D.n === 'inf' ? 'inf' : +D.n); else if (D.next) { const [w, n] = D.next.split(',').map(Number); world = w; quit(() => start(w, n)); } else if (D.info) { veKq = 'kq' in D ? 'kq' : 'tupool' in D ? 'pool' : ''; info(+D.info); } else if (D.step) step(+D.step);  else if (D.filter) { filter = D.filter; lobby(); }
@@ -523,7 +543,7 @@ document.addEventListener('click', e => {
     const s = battle.sim, u = battle.selected;
     if (D.ult) castUlt(+D.ult); else if (D.place) battle.setPlacing(battle.placing === +D.place ? null : +D.place); else if ('up' in D) ask('up', u.uid); else if ('sell' in D) ask('sell', u.uid); else if (D.autoult) { save.auto[D.autoult] = !save.auto[D.autoult]; store(); panel(); } else if ('unselect' in D) battle.select(null);
     else if ('target' in D) { const k = Object.keys(TARGET); const t = k[(k.indexOf(u.target) + 1) % k.length]; ask('aim', u.uid, t); u.target = t; panel(); }
-    else if (b.id === 'go') ask('wave'); else if (b.id === 'speed') speed(); else if (b.id === 'vfx') doiVfx(); else if (b.id === 'view') battle.toggleView(); else if (b.id === 'jump') battle.jump(); else if (b.id === 'auto') { if (net && !net.host) return toast('Chủ phòng bật tự gọi đợt'); auto = !auto; hud(); }
+    else if (b.id === 'go') ask('wave'); else if (D.tocdo) speed(+D.tocdo); else if ('mota' in D) { moMota = !moMota; panel(); } else if (b.id === 'vfx') doiVfx(); else if (b.id === 'view') battle.toggleView(); else if (b.id === 'jump') battle.jump(); else if (b.id === 'auto') { if (net && !net.host) return toast('Chủ phòng bật tự gọi đợt'); auto = !auto; hud(); }
     else if (b.id === 'quit') { $('#dialog').innerHTML = net ? `<div class="result"><h2>Rời phòng?</h2><p>Các bạn còn lại vẫn chơi tiếp. Đã rời thì không vào lại trận này được.</p><div class="row"><button class="cta" data-close>Ở lại</button><button class="ghost" data-leave>Rời phòng</button></div></div>` : `<div class="result"><h2>Rời trận?</h2><p>Bỏ trận thì trận này không được lưu lại.</p><div class="row"><button class="cta" data-close>Chơi tiếp</button><button class="ghost" data-giveup>Bỏ trận</button></div></div>`; $('#dialog').showModal(); }
   }
 });
@@ -542,9 +562,12 @@ lobby();
 if (ADMIN) { document.body.classList.add('admin'); if (DT) $('.top h1').outerHTML = AD.thanhAdmin(); else $('#lobby').insertAdjacentHTML('afterbegin', AD.thanhAdmin());      // điện thoại: thanh thử nằm gọn trong hàng đầu, thay chỗ tên game
   AD.noi({ d: () => $('#dialog'), battle: () => battle, stage: () => stage, save: () => save, dat: s => { save = s; }, lobby, hud, toast, lai: () => enter(stage.w, stage.n, nid()), pool: () => { pool = null; lobby(); } }); }
 if (TK.bat && !ADMIN) {
-  TK.noi({ layLuu: () => save, coThu: n => { if (n !== thu.length) setTimeout(layThu); }, doi: () => { const e = $('#tkluc'); if (e) e.textContent = lucLuu(); }, hetPhien: tam => { quen(); dangTai = false; kieuCua = 'vao'; if (net) leave(); if (battle) quit(); save = fresh(); thu = []; ghiMay(save); dropMatch(); lobby(); cua(tam ? '' : 'Phiên chơi đã hết, thường là do tài khoản vừa đăng nhập ở máy khác. Hãy đăng nhập lại'); } });
-  TK.hetTam(); choAi(TK.dangVao()?.id); dangTai = !!TK.dangVao(); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mật khẩu (mã số cũ) một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen(); if (dangTai) TK.moLai(!loiNhan && coBan).then(s => { dangTai = false; if (s) { save = s; sangNgay(save); ghiMay(save); setMuted(save.muted); } cua(); lobby(); if (s || TK.dangVao()) moAvatar(TK.dangVao()?.id); });
+  TK.noi({ layLuu: () => save, coThu: n => { if (n !== thu.length) setTimeout(layThu); }, doi: () => { const e = $('#tkluc'); if (e) e.textContent = lucLuu(); }, hetPhien: tam => { quen(); kieuCua = 'vao'; if (net) leave(); if (battle) quit(); save = fresh(); thu = []; ghiMay(save); dropMatch(); lobby(); cua(tam ? '' : 'Phiên chơi đã hết, thường là do tài khoản vừa đăng nhập ở máy khác. Hãy đăng nhập lại'); } });
+TK.hetTam(); choAi(''); cua(TK.canChuyen() && 'Game đã chuyển sang máy chủ mới. Nhập lại mật khẩu (mã số cũ) một lần, tiến trình vẫn giữ nguyên'); if (TK.canChuyen()) $('#tkid').value = TK.canChuyen();
 }
+// có bản mới thì tự tải lại, trừ lúc đang trong trận, trong phòng, đang triệu hồi hay đang gõ mật khẩu
+const hoiBan = () => xemBan(() => !battle && !net && !joining && !dangGoi && !dangNhan && !$('#taoava') && !$('#tkma')?.value && !$('#cuaform .cta:disabled'), () => TK.gui()); hoiBan();
+document.addEventListener('visibilitychange', hoiBan); addEventListener('pageshow', hoiBan); setInterval(hoiBan, 3e5);
 if (loiNhan) toast(loiNhan); xemTin(0);
 // link thử: bỏ tệp khai báo ứng dụng để biểu tượng ngoài màn hình chính vẫn mở đúng link thử, không nhảy về game thường
 if (ADMIN) { $('link[rel=manifest]')?.remove(); const t = $('meta[name=apple-mobile-web-app-title]'); if (t) t.content = 'Tinh Linh Thử'; }

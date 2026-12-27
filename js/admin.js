@@ -12,7 +12,7 @@ export const giuNgoc = s => { if (co.ngoc) s.gems = s.vang = VO_HAN; return true
 const nut = (k, t, x = '') => `<button class="ghost" data-ad="${k}" ${x}>${t}</button>`, bat = (k, t) => `<button class="ghost bat" data-adco="${k}" aria-pressed="${co[k]}">${t}<i></i></button>`;
 export function thanhAdmin() { return `<section class="adbar"><b>${NHAP ? 'Chơi thử bản nháp' : 'Chế độ thử'}</b><span>${NHAP ? 'Đội hình chép từ máy này, không lưu gì. Muốn đổi đội thì bấm Công cụ' : 'Không lưu gì, tải lại trang là về như đầu'}</span><button class="cta" data-admo>Công cụ</button>${nut('reset', 'Reset hết')}${nut('thoat', 'Thoát')}</section>`; }
 export function noi(h) {
-  H = h; const b = document.createElement('button'); b.id = 'adnut'; b.dataset.admo = ''; b.textContent = 'Thử'; document.querySelector('#game').append(b);
+  H = h; const b = document.createElement('button'); b.id = 'adnut'; b.dataset.admo = ''; b.textContent = 'Thử'; document.querySelector('.goctrai').append(b);
   setInterval(() => { const s = H.battle()?.sim; if (!s || s.over) return; apCo(s); if (co.vang && s.money !== VO_HAN) { s.money = VO_HAN; H.hud(); } if (co.chieu) for (const k in s.ults) if (s.ults[k] > 0) s.ults[k] = 0; }, 150);
 }
 const apCo = s => { s.thu = { dat: co.dat, batTu: co.batTu }; };
