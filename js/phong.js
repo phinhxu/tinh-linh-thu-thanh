@@ -9,7 +9,7 @@ async function goi(q) {
 const the = () => { const t = dangVao(); return t && { id: t.id, the: t.the }; };
 // trả về null nếu không hỏi được máy chủ
 export async function dsPhong() { const r = await goi({ viec: 'ds' }); return Array.isArray(r?.ds) ? sach(r.ds) : null; }
-const sach = L => L.filter(p => /^[A-Z0-9]{5}$/.test(p.ma) && [0, 1, 2].includes(p.w) && /^([0-9]|inf)$/.test(p.n)).map(p => ({ ...p, n: p.n === 'inf' ? 'inf' : +p.n }));
+const sach = L => L.filter(p => /^[A-Z0-9]{5}$/.test(p.ma) && [0, 1, 2, 3].includes(p.w) && /^([0-9]|inf)$/.test(p.n)).map(p => ({ ...p, n: p.n === 'inf' ? 'inf' : +p.n }));
 // lời mời toàn server đang còn hiệu lực. moiServer trả về { ok, con } hoặc { loi, con }: con là số giây phải chờ tới lần mời sau
 export async function loiMoi() { const r = await goi({ viec: 'loi_moi' }); return Array.isArray(r?.ds) ? sach(r.ds) : []; }
 export async function moiServer(ma) { const t = the(); return t ? await goi({ viec: 'moi', ma, ...t }) || { loi: 'mang' } : { loi: 'het-phien' }; }

@@ -323,7 +323,7 @@ begin
     update rieng.phong set moi = now() where ma = v_ma; return '{"ok":true,"con":180}';
   end if;
   if viec <> 'giu' then return '{"loi":"viec-la"}'; end if;
-  v_w := (q->>'w')::int; v_so := (q->>'so')::int; v_toi := coalesce((q->>'toi')::int, 3); if v_ma !~ '^[A-Z0-9]{5}$' or v_w is null or v_w not between 0 and 2 or v_n !~ '^([0-9]|inf)$' or v_so is null or v_so not between 1 and 3 or v_toi not between 1 and 3 then return '{"loi":"phong-sai"}'; end if;
+  v_w := (q->>'w')::int; v_so := (q->>'so')::int; v_toi := coalesce((q->>'toi')::int, 3); if v_ma !~ '^[A-Z0-9]{5}$' or v_w is null or v_w not between 0 and 3 or v_n !~ '^([0-9]|inf)$' or v_so is null or v_so not between 1 and 3 or v_toi not between 1 and 3 then return '{"loi":"phong-sai"}'; end if;
   if not rieng.con_han('phong ' || v_id, 1500) then return '{"loi":"ban"}'; end if;
   delete from rieng.phong where id = v_id and ma <> v_ma or luc < now() - interval '5 minutes';
   insert into rieng.phong as p (ma, id, ten, w, n, so, toi) values (v_ma, v_id, coalesce(nullif(left(regexp_replace(coalesce(q->>'ten', ''), '[<>&"''`]', '', 'g'), 14), ''), 'Bạn'), v_w, v_n, v_so, v_toi)

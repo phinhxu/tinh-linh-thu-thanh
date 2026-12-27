@@ -9,12 +9,12 @@ const S = { mau: [.1, 20], toc: [.1, 10], vang: [0, 5000], dau: [0, 5000, 1], ng
 export const HIEU_UNG = { dot: 0, dotT: 4, chay: 0, chayT: 4, slow: 0, slowT: 2, stun: 0, stunT: 1, crit: 0, lan: 1 };
 // giới hạn của một khóa: [nhỏ nhất, lớn nhất, 1 nếu phải là số nguyên]
 export function gioiHan(k) {
-  const [a, b, c, d] = k.split('.'); if (a === 'w') return /^[0-2]$/.test(b) && { mau: S.mau, toc: S.toc, vang: [0, 20], dau: S.dau }[c]; if (a === 'c') return b === 'nghi' && S.nghi; if (a === 'm') return /^[0-2]-([0-9]|inf)$/.test(b) && c === 'mau' && S.mau;
-  if (a === 'd') return /^[0-2]-[0-9]$/.test(b) && /^[1-9]\d?$/.test(c) && [.05, 100];
-  if (a === 'q') return /^[0-2]$/.test(b) && /^[a-zA-Z]{2,10}$/.test(c) && ({ hp: S.hp, toc: S.toc, vang: [0, 5000, 1], mang: S.mang, khien: S.khien }[d]); if (a === 'u') return /^\d{1,2}$/.test(b) && (c === 'cd' ? [.1, 20] : { cost: S.cost, dmg: S.dmg, range: S.range, dot: S.dot, chay: S.dot, chayT: S.dotT, buff: S.buff, haste: S.haste, gold: S.gold, dotT: S.dotT, slow: S.slow, slowT: S.slowT, stun: S.stun, stunT: S.stunT, crit: S.crit, r: S.r, lan: S.lan }[c]);
+  const [a, b, c, d] = k.split('.'); if (a === 'w') return /^[0-3]$/.test(b) && { mau: S.mau, toc: S.toc, vang: [0, 20], dau: S.dau }[c]; if (a === 'c') return b === 'nghi' && S.nghi; if (a === 'm') return /^[0-3]-([0-9]|inf)$/.test(b) && c === 'mau' && S.mau;
+  if (a === 'd') return /^[0-3]-[0-9]$/.test(b) && /^[1-9]\d?$/.test(c) && [.05, 100];
+  if (a === 'q') return /^[0-3]$/.test(b) && /^[a-zA-Z]{2,10}$/.test(c) && ({ hp: S.hp, toc: S.toc, vang: [0, 5000, 1], mang: S.mang, khien: S.khien }[d]); if (a === 'u') return /^\d{1,2}$/.test(b) && (c === 'cd' ? [.1, 20] : { cost: S.cost, dmg: S.dmg, range: S.range, dot: S.dot, chay: S.dot, chayT: S.dotT, buff: S.buff, haste: S.haste, gold: S.gold, dotT: S.dotT, slow: S.slow, slowT: S.slowT, stun: S.stun, stunT: S.stunT, crit: S.crit, r: S.r, lan: S.lan }[c]);
   if (a === 'x') return /^\d{1,2}$/.test(b) && { cd: [1, 600], k: S.k, chay: [0, 10], chayT: S.dotT }[c]; if (a === 't') return b === 'tiLe' ? /^(R|SR|SSR|UR)$/.test(c) && [0, 1] : b === 'gia' ? /^(1|10)$/.test(c) && [1, 1e5, 1] : b === 'bh' && /^(SSR|UR)$/.test(c) && [2, 1000, 1];
   if (a === 'a') return /^(toc|do|phukien)$/.test(b) && /^[a-z]{2,12}$/.test(c) && { gia: [1, 1e6, 1], giam: [0, 90, 1], gden: [0, 1e10, 1], den: [0, 1e10, 1] }[d];
-  if (a === 'g') return b === 'cayNgay' ? c === '0' && [0, 100, 1] : (/^(dau|baSao|trum|cay)$/.test(b) && /^[0-2]$/.test(c) || b === 'dd' && /^[0-6]$/.test(c) || b === 'nv' && /^[a-z]{2,8}$/.test(c) || b === 'vang' && /^(dau|thang)$/.test(c)) && [0, 1e4, 1]; return false;
+  if (a === 'g') return b === 'cayNgay' ? c === '0' && [0, 100, 1] : (/^(dau|baSao|trum|cay)$/.test(b) && /^[0-3]$/.test(c) || b === 'dd' && /^[0-6]$/.test(c) || b === 'nv' && /^[a-z]{2,8}$/.test(c) || b === 'vang' && /^(dau|thang)$/.test(c)) && [0, 1e4, 1]; return false;
 }
 export const hopLe = (k, v) => { const g = gioiHan(k); return !!g && typeof v === 'number' && Number.isFinite(v) && v >= g[0] && v <= g[1] && (!g[2] || Number.isInteger(v)); };
 const BAC = ['R', 'SR', 'SSR', 'UR'];

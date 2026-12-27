@@ -3,12 +3,12 @@ import { UNITS, byId } from '../js/data.js';
 import { WORLDS, makeStage, DOT } from '../js/worlds.js';
 import { BAN_SAN } from './ban-san.js';
 import { ULT, SO_CHIEU } from '../js/ult.js';
-import { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, NGHI_GOC, QUAI_1, QUAI_2, QUAI_3, TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU } from '../js/cau-hinh.js';
+import { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, NGHI_GOC, QUAI_1, QUAI_2, QUAI_3, QUAI_4, TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU } from '../js/cau-hinh.js';
 import { HANG, giaSau } from '../js/avatar-gia.js';
 import { oCua, gioiHan, hopLe, loc } from '../js/chinh.js';
 import { KHOA_NHAP } from '../js/chinh-xa.js';
 import { DOI } from './may-choi.js';
-const C = { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, QUAI: [QUAI_1, QUAI_2, QUAI_3], TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU, UNITS: UNITS.map(u => ({ ...u, range: u.tamO, ...(u.r && { r: u.rO }) })), ULT, DOT, HANG };
+const C = { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, QUAI: [QUAI_1, QUAI_2, QUAI_3, QUAI_4], TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU, UNITS: UNITS.map(u => ({ ...u, range: u.tamO, ...(u.r && { r: u.rO }) })), ULT, DOT, HANG };
 const goc = k => k === 'c.nghi' ? NGHI_GOC : oCua(k, C)?.[2], BAC = ['R', 'SR', 'SSR', 'UR'], TRUM = ['trumPhu', 'boss'];
 let H, dang = null, nen = 0, nhap = {}, muc = 'kho', w = 0, man = 0, may = null, kq = {}, lich = null;      // dang: bản đang chạy, nen: số của nó, nhap: bản nháp, kq: kết quả máy chơi thử theo world
 export const noi = h => { H = h; };
@@ -69,7 +69,7 @@ function hieu() {
 const tongTL = () => BAC.reduce((a, b) => a + gt(nhap, `t.tiLe.${b}`), 0);
 const goi = () => `<section class="muc"><h3>Tỉ lệ triệu hồi (%)</h3>${luoi(BAC.map(b => [b, `t.tiLe.${b}`]))}<p id="tongtl" class="${Math.abs(tongTL() - 1) > 1e-6 ? 'loi' : 'nho'}">${chuTL()}</p></section>
   <section class="muc"><h3>Giá và bảo hiểm</h3>${luoi([['Giá 1 lượt (ngọc)', 't.gia.1'], ['Giá 10 lượt (ngọc)', 't.gia.10'], ['Chắc chắn ra SSR ở lượt', 't.bh.SSR'], ['Chắc chắn ra UR ở lượt', 't.bh.UR']])}</section>
-  <section class="muc"><h3>Ngọc từ trận đấu</h3><div class="bang cuon"><table><thead><tr><th></th><th>World 1</th><th>World 2</th><th>World 3</th></tr></thead><tbody>${[['dau', 'Thắng lần đầu mỗi màn'], ['baSao', 'Lần đầu đủ 3 sao'], ['trum', 'Hạ trùm cuối lần đầu'], ['cay', 'Cày lại mỗi trận']].map(([k, t]) => `<tr><td>${t}</td>${[0, 1, 2].map(i => `<td>${o(`g.${k}.${i}`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${luoi([['Số trận cày có ngọc mỗi ngày', 'g.cayNgay.0']])}</section>
+  <section class="muc"><h3>Ngọc từ trận đấu</h3><div class="bang cuon"><table><thead><tr><th></th><th>World 1</th><th>World 2</th><th>World 3</th><th>World 4</th></tr></thead><tbody>${[['dau', 'Thắng lần đầu mỗi màn'], ['baSao', 'Lần đầu đủ 3 sao'], ['trum', 'Hạ trùm cuối lần đầu'], ['cay', 'Cày lại mỗi trận']].map(([k, t]) => `<tr><td>${t}</td>${[0, 1, 2, 3].map(i => `<td>${o(`g.${k}.${i}`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${luoi([['Số trận cày có ngọc mỗi ngày', 'g.cayNgay.0']])}</section>
   <section class="muc"><h3>Vàng tài khoản từ trận đấu</h3>${luoi([['Thắng lần đầu mỗi màn', 'g.vang.dau'], ['Mỗi trận thắng lại', 'g.vang.thang']])}<p class="nho">Dùng để mua đồ cho avatar.</p></section>
   <section class="muc"><h3>Điểm danh 7 ngày (ngọc)</h3>${luoi(DIEM_DANH.map((_, i) => [`Ngày ${i + 1}`, `g.dd.${i}`]))}</section><section class="muc"><h3>Nhiệm vụ mỗi ngày (ngọc)</h3>${luoi(NHIEM_VU.map(q => [q.ten, `g.nv.${q.ma}`]))}</section>`;
 const NGAN = { toc: 'Tóc', do: 'Đồ', phukien: 'Phụ kiện' }, giaBan = k0 => { const v = c => gt(nhap, `${k0}.${c}`), t = Date.now() / 1000, g = v('giam') && (!v('gden') || t < v('gden')) ? v('giam') : 0; return `<b>${giaSau(v('gia'), g).toLocaleString('vi-VN')}</b> vàng${v('den') ? t >= v('den') ? '<br><span class="nhan do">Đã hết hạn bán</span>' : '<br><span class="nhan">Giới hạn</span>' : ''}`; };

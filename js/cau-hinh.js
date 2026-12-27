@@ -1,17 +1,17 @@
 // ===== MỌI CON SỐ CÂN BẰNG CỦA QUÁI, VÀNG, NGỌC, TRIỆU HỒI NẰM Ở ĐÂY =====
-// Đợt quái từng màn: js/dot-rung.js (World 1), js/dot-bien.js (World 2), js/dot-banh.js (World 3). Chỉ số nhân vật: js/data.js. Tuyệt chiêu: js/ult.js.
+// Đợt quái từng màn: js/dot-rung.js (World 1), js/dot-bien.js (World 2), js/dot-banh.js (World 3), js/dot-sa-mac.js (World 4). Chỉ số nhân vật: js/data.js. Tuyệt chiêu: js/ult.js.
 // Tầm và tốc độ tính bằng ô (1 ô = 2,3 mét trong game). Thời gian tính bằng giây.
 export const O = 2.3;
 
 /* ---------- Trận đấu ---------- */
-export const VANG_DAU = [300, 300, 350];        // vàng đầu màn của World 1, 2, 3
+export const VANG_DAU = [300, 300, 350, 350];   // vàng đầu màn của World 1, 2, 3, 4
 export const NGHI_GOC = 10;                      // giây nghỉ giữa hai đợt rồi tự sang đợt mới
-export const NHAN_MAU = [1, 1, 1];               // nhân máu mọi quái của cả world: 1.1 là trâu hơn 10%
-export const NHAN_VANG = [1, 1, 1];              // nhân vàng rơi từ quái của cả world
+export const NHAN_MAU = [1, 1, 1, 1];             // nhân máu mọi quái của cả world: 1.1 là trâu hơn 10%
+export const NHAN_VANG = [1, 1, 1, 1];            // nhân vàng rơi từ quái của cả world
 export const TRUM = { mienCung: 8, chamToiDa: .4 };   // trùm: miễn nhiễm choáng, ngủ, trói, đóng băng 8 giây sau mỗi lần dính; chậm tối đa 40%
 
-export const NHAN_TOC = [1, 1, 1];               // nhân tốc độ mọi quái của cả world
-export const NHAN_MAN = Object.fromEntries([0, 1, 2].flatMap(w => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'inf'].map(n => [`${w}-${n}`, 1])));   // nhân máu mọi quái, cả trùm, của riêng một màn: '0-3' là màn 1-4
+export const NHAN_TOC = [1, 1, 1, 1];             // nhân tốc độ mọi quái của cả world
+export const NHAN_MAN = Object.fromEntries([0, 1, 2, 3].flatMap(w => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 'inf'].map(n => [`${w}-${n}`, 1])));   // nhân máu mọi quái, cả trùm, của riêng một màn: '0-3' là màn 1-4
 
 /* ---------- Quái World 1: Rừng Thì Thầm ----------
  hp: máu gốc (nhân với hệ số máu của đợt), toc: ô mỗi giây, mang: số mạng mất khi lọt cổng, vang: vàng khi diệt
@@ -95,14 +95,37 @@ export const QUAI_3 = {
   ] } },
 };
 
+/* ---------- Quái World 4: Sa Mạc Cổ Đại ----------
+ noKem có doc: vùng độc của Bọ Cạp, hoiSinh: chết thì đứng dậy thành loài này đúng một lần, goi: gọi quái { con, hoi: giây giữa hai lần, toi: số lần tối đa, bao: giây báo trước }, không cho vàng
+ to có ca: mọi nhân vật trong tầm cùng dính, kỹ năng 'khien' của trùm: lá chắn bằng muc lần máu tối đa, một lần */
+export const QUAI_4 = {
+  basic:    { hp: 130, toc: 1.8, mang: 1, vang: 6,  trong: 100 },
+  runner:   { hp: 95,  toc: 3,   mang: 1, vang: 6,  trong: 70 },
+  bocap:    { hp: 230, toc: 1.6, mang: 2, vang: 13, trong: 30, noKem: { tam: 2.5, cham: .3, keo: 4, doc: 1 } },
+  tank:     { hp: 700, toc: 1.1, mang: 3, vang: 20, trong: 25, khangCham: .2 },
+  fly:      { hp: 170, toc: 2.2, mang: 1, vang: 9,  trong: 45 },
+  uop:      { hp: 220, toc: 1.5, mang: 2, vang: 11, trong: 30, hoiSinh: 'uopS' },
+  uopS:     { hp: 130, toc: 1.6, mang: 1, vang: 3 },          // Xác Ướp đã hồi sinh, chết là hết
+  den:      { hp: 420, toc: 1.4, mang: 2, vang: 18, trong: 12, goi: { con: { basic: 2 }, hoi: 8, toi: 3, bao: .9 } },
+  nhen:     { hp: 260, toc: 1.6, mang: 2, vang: 15, trong: 20, to: { cham: .25, keo: 3, hoi: 8, tam: 3, ca: 1 } },
+  giap:     { hp: 300, toc: 1.4, mang: 2, vang: 17, trong: 20, khien: 1, khangChoang: .3 },
+  hoveE:    { hp: 2100, toc: 1,  mang: 6, vang: 70, giam: .25, khangCham: .3 },
+  xaE:      { hp: 900, toc: 1.3, mang: 5, vang: 65, thoi: { tam: 3.5, muc: .2 }, hoi: { muc: .05, moi: 1.2, tam: 3 } },
+  boss:     { hp: 22000, toc: .95, mang: 20, vang: 600, pha: { ten: ['Cát Thức Tỉnh', 'Lời Nguyền Cổ Đại', 'Lá Chắn Pharaoh'], nguong: [.7, .35], nghi: [2.5, 3], tocPha: [.95, 1.05, 1.15], kn: [
+    [{ ky: 'truong', loai: 'choang', hoi: 8, tam: 2.5, keo: 1.5, bao: .8 }],
+    [{ ky: 'bao', loai: 'cham', hoi: 11, tam: 4, muc: .3, keo: 4, bao: 1.5 }, { ky: 'goi', loai: 'goi', hoi: 18, toi: 2, con: { uop: 3 }, bao: .7 }],
+    [{ ky: 'khien', loai: 'khien', muc: .1, bao: .8, dau: .5 }, { ky: 'mo', loai: 'troi', hoi: 13, tam: 4, keo: 3, bao: .7 }, { ky: 'truong', loai: 'choang', hoi: 7, tam: 2.5, keo: 1.5, bao: .8 }, { ky: 'goi', loai: 'goi', hoi: 20, toi: 2, con: { basic: 6, giap: 1 }, bao: .7 }],
+  ] } },
+};
+
 /* ---------- Ngọc ---------- */
 export const GEM = {
   buSR: 100,                                     // đã có đủ SR khi qua World 1 thì quà đổi thành ngọc
-  dau: [30, 40, 40],                             // thắng lần đầu mỗi màn, theo world (World 3 tạm lấy bằng World 2)
-  baSao: [20, 25, 25],                           // lần đầu đủ 3 sao mỗi màn
-  trum: [100, 150, 150],                         // thưởng thêm lần đầu hạ trùm cuối (màn 10)
+  dau: [30, 40, 40, 40],                         // thắng lần đầu mỗi màn, theo world
+  baSao: [20, 25, 25, 25],                       // lần đầu đủ 3 sao mỗi màn
+  trum: [100, 150, 150, 150],                    // thưởng thêm lần đầu hạ trùm cuối (màn 10)
   vang: { dau: 200, thang: 50 },                 // vàng tài khoản để mua đồ avatar: thắng lần đầu mỗi màn, và mỗi trận thắng lại (gồm cả vô tận từ 10 đợt)
-  cay: [10, 14, 14], cayMoiNgay: 5,              // mỗi trận thắng lại, và số trận cày có ngọc mỗi ngày (tính chung mọi world, gồm cả vô tận từ 10 đợt)
+  cay: [10, 14, 14, 14], cayMoiNgay: 5,              // mỗi trận thắng lại, và số trận cày có ngọc mỗi ngày (tính chung mọi world, gồm cả vô tận từ 10 đợt)
 };
 export const SAO = [18, 10];                     // còn từ 18 mạng là 3 sao, từ 10 mạng là 2 sao, còn lại 1 sao
 export const DIEM_DANH = [80, 100, 120, 120, 150, 180, 250];
@@ -141,5 +164,5 @@ export { MAY_CHU, MAY_CHU_CU } from './may-chu.js';
 /* ---------- Số do trang quản trị chỉnh, đè lên số ở trên. Ý nghĩa từng khóa ở js/chinh.js ---------- */
 import { CH } from './chinh-xa.js';
 import { datSo } from './chinh.js';
-datSo(CH, 'wmqtg', { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, QUAI: [QUAI_1, QUAI_2, QUAI_3], TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU });
+datSo(CH, 'wmqtg', { NHAN_MAU, NHAN_TOC, NHAN_VANG, VANG_DAU, NHAN_MAN, QUAI: [QUAI_1, QUAI_2, QUAI_3, QUAI_4], TRIEU_HOI, GEM, DIEM_DANH, NHIEM_VU });
 export const NGHI = CH['c.nghi'] ?? NGHI_GOC;       // giây nghỉ giữa hai đợt đang áp dụng
