@@ -190,9 +190,13 @@ export class Sim {
   tuaVe(e, to, T) { if (this.mien(e)) return; e.pull = { d0: e.d, to, t: T, T }; }
   don(e, t) { const P = this.duong(e), p = P.at(Math.min(P.len, e.d + (e.pull || e.nghi > 0 || e.tg && !e.k.boss ? 0 : this.toc(e) * Math.max(0, t - Math.max(0, e.stunT))))); return { x: p.x, z: p.z }; }
   // Tung tuyệt chiêu. Trả về câu báo lỗi, hoặc null nếu thành công
-  castUlt(id) {
-    const U = ULT[id], u = this.units.filter(o => o.id === id && o.o === this.me).sort((a, b) => b.level - a.level)[0], all = this.alive().filter(e => (!u || U?.dong || trung(u.d, e)) && (!U?.local || !u || Math.hypot(e.x - u.x, e.z - u.z) <= tamUlt(U, u)));
-    if (!U || !u || this.over) return 'Chưa đặt nhân vật này'; if (this.ults[id] > 0) return `Còn ${Math.ceil(this.ults[id])} giây hồi chiêu`; if (!all.length && !U.always) return U.local ? 'Chưa có quái trong tầm đánh' : u.d.air ? 'Chưa có quái để đánh' : 'Chưa có quái đất để đánh';
+  // quái mà tuyệt chiêu của nhân vật u với tới được
+  voiToi(u, U = ULT[u.id]) { return this.alive().filter(e => (U.dong || trung(u.d, e)) && (!U.local || Math.hypot(e.x - u.x, e.z - u.z) <= tamUlt(U, u))); }
+  // đặt nhiều nhân vật giống nhau: con đang chọn (uid) đánh trước, nếu nó không với tới quái thì tới con cấp cao nhất có quái trong tầm
+  chonUlt(id, uid) { const L = this.units.filter(o => o.id === id && o.o === this.me).sort((a, b) => (b.uid === uid) - (a.uid === uid) || b.level - a.level); return L.find(o => this.voiToi(o).length) || L[0]; }
+  castUlt(id, uid) {
+    const U = ULT[id], u = U && this.chonUlt(id, uid), all = u ? this.voiToi(u, U) : [];
+    if (!U || !u || this.over) return 'Chưa đặt nhân vật này'; if (this.ults[id] > 0) return `Còn ${Math.ceil(this.ults[id])} giây hồi chiêu`; if (!all.length && !U.always) return U.local ? (!u.d.air && this.alive().some(e => e.k.fly && Math.hypot(e.x - u.x, e.z - u.z) <= tamUlt(U, u)) ? 'Chỉ có quái bay ở gần, chiêu này không đánh quái bay' : 'Chưa có quái trong tầm đánh') : u.d.air ? 'Chưa có quái để đánh' : 'Chưa có quái đất để đánh';
     const khong = U.can?.(this, u); if (khong) return khong;
     // nhắm vào chỗ đông quái nhất, riêng Thần Ảnh và Tí Hon nhắm con nhiều máu nhất
     const c = id === 14 || id === 28 ? all.reduce((a, b) => !a || b.hp > a.hp ? b : a, null) : id === 2 || id === 17 ? this.strongest() : all.map(e => [e, all.filter(o => Math.hypot(o.x - e.x, o.z - e.z) < 10).length]).sort((a, b) => b[1] - a[1])[0]?.[0];

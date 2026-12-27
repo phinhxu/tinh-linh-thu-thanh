@@ -390,7 +390,7 @@ function run(pid, k, a) {
     const u = ['up', 'sell', 'aim'].includes(k) && s.units.find(u => u.uid === a[0] && u.o === pid);
     if (k === 'place') { const [id, x, z] = a.map(Number); if (!byId[id] || !(id in s.stars) || !Number.isFinite(x + z)) return 'Không đặt được'; return s.placeError(id, x, z) || (s.place(id, x, z), null); }
     if (k === 'up') return u && s.upgrade(u) ? null : 'Chưa nâng cấp được'; if (k === 'sell') return u ? (s.sell(u), null) : 'Không bán được';
-    if (k === 'aim') { if (u && TARGET[a[1]]) u.target = a[1]; return null; } if (k === 'ult') return byId[+a[0]] ? s.castUlt(+a[0]) : null; if (k === 'wave') { s.startWave(); return null; }
+    if (k === 'aim') { if (u && TARGET[a[1]]) u.target = a[1]; return null; } if (k === 'ult') return byId[+a[0]] ? s.castUlt(+a[0], +a[1] || 0) : null; if (k === 'wave') { s.startWave(); return null; }
   });
 }
 const ask = (k, ...a) => { if (net && !net.host) return net.act(k, a); const e = run(meId(), k, a); if (e) { toast(e); sfx('no'); } hud(); };
@@ -461,11 +461,11 @@ const held = {};                     // tự tung chiêu: chờ có từ 3 quái
 function autoUlt() {
   const s = battle.sim; if (!s.active) return;
   for (const id in s.ults) {
-    if (!save.auto[id] || s.ults[id] > 0) { held[id] = 0; continue; } const u = s.units.find(u => u.id === +id && u.o === s.me); if (!u) continue; const U = ULT[id], l = s.alive().filter(e => (U.dong || trung(u.d, e)) && (!U.local || Math.hypot(e.x - u.x, e.z - u.z) <= tamUlt(U, u)));
+    if (!save.auto[id] || s.ults[id] > 0) { held[id] = 0; continue; } const u = s.chonUlt(+id); if (!u) continue; const U = ULT[id], l = s.voiToi(u, U);
     if (!l.length && (!U.always || U.dong) || U.can?.(s, u)) continue; held[id] = (held[id] || 0) + .3; if (l.length < 3 && !l.some(e => e.k.boss) && held[id] < 3) continue; held[id] = -1; if (net && !net.host) net.act('ult', [+id]); else run(meId(), 'ult', [+id]);
   }
 }
-const castUlt = id => ask('ult', id);
+const castUlt = (id, uid) => ask('ult', id, uid);
 setInterval(() => { if (battle && battle.selected && !$('#panel').hidden) cool(); }, 150);
 function cool() { const b = $('#panel [data-ult]'), u = battle.selected; if (!b || !u) return; const t = battle.sim.P[u.o]?.ults[u.id] ?? 0; b.style.setProperty('--k', Math.max(0, 1 - t / (ULT[u.id].cdU?.(u) ?? ULT[u.id].cd))); b.disabled = t > 0; b.firstChild.textContent = t > 0 ? `Hồi chiêu ${Math.ceil(t)}s` : 'Tung chiêu'; }
 let trumNay = 0;                     // thanh máu trùm to ở giữa phía trên
@@ -547,7 +547,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'mute') { save.muted = !save.muted; setMuted(save.muted); store(); b.textContent = save.muted ? 'Bật tiếng' : 'Tắt tiếng'; }
   else if (battle) {
     const s = battle.sim, u = battle.selected;
-    if (D.ult) castUlt(+D.ult); else if (D.place) battle.setPlacing(battle.placing === +D.place ? null : +D.place); else if ('up' in D) ask('up', u.uid); else if ('sell' in D) ask('sell', u.uid); else if (D.autoult) { save.auto[D.autoult] = !save.auto[D.autoult]; store(); panel(); } else if ('unselect' in D) battle.select(null);
+    if (D.ult) castUlt(+D.ult, battle.selected?.uid); else if (D.place) battle.setPlacing(battle.placing === +D.place ? null : +D.place); else if ('up' in D) ask('up', u.uid); else if ('sell' in D) ask('sell', u.uid); else if (D.autoult) { save.auto[D.autoult] = !save.auto[D.autoult]; store(); panel(); } else if ('unselect' in D) battle.select(null);
     else if ('target' in D) { const k = Object.keys(TARGET); const t = k[(k.indexOf(u.target) + 1) % k.length]; ask('aim', u.uid, t); u.target = t; panel(); }
     else if (b.id === 'go') ask('wave'); else if (D.tocdo) speed(+D.tocdo); else if ('mota' in D) { moMota = !moMota; panel(); } else if (b.id === 'vfx') doiVfx(); else if (b.id === 'view') battle.toggleView(); else if (b.id === 'jump') battle.jump(); else if (b.id === 'auto') { if (net && !net.host) return toast('Chủ phòng bật tự gọi đợt'); auto = !auto; hud(); }
     else if (b.id === 'quit') { $('#dialog').innerHTML = net ? `<div class="result"><h2>Rời phòng?</h2><p>Các bạn còn lại vẫn chơi tiếp. Đã rời thì không vào lại trận này được.</p><div class="row"><button class="cta" data-close>Ở lại</button><button class="ghost" data-leave>Rời phòng</button></div></div>` : `<div class="result"><h2>Rời trận?</h2><p>Bỏ trận thì trận này không được lưu lại.</p><div class="row"><button class="cta" data-close>Chơi tiếp</button><button class="ghost" data-giveup>Bỏ trận</button></div></div>`; $('#dialog').showModal(); }
@@ -562,7 +562,7 @@ addEventListener('keydown', e => {
   if (!battle || $('#dialog').open) return; const n = +e.key;
   if (n >= 1 && n <= save.team.length) battle.setPlacing(save.team[n - 1]); else if (e.key === 'Escape') { battle.setPlacing(null); battle.select(null); } else if (e.key === 'Enter') { if (e.target.closest?.('button')) return; if (!battle.sim.active) ask('wave'); } else if (e.code === 'KeyV') battle.toggleView();
   const u = battle?.selected; if (!u || u.o !== battle.sim.me || e.repeat || e.ctrlKey || e.metaKey) return;
-  if (e.code === 'KeyU') ask('up', u.uid); else if (e.code === 'KeyX') ask('sell', u.uid); else if (e.code === 'KeyF' && ULT[u.id]) castUlt(u.id); else if (e.code === 'KeyZ' && ULT[u.id]) { save.auto[u.id] = !save.auto[u.id]; store(); panel(); }
+  if (e.code === 'KeyU') ask('up', u.uid); else if (e.code === 'KeyX') ask('sell', u.uid); else if (e.code === 'KeyF' && ULT[u.id]) castUlt(u.id, u.uid); else if (e.code === 'KeyZ' && ULT[u.id]) { save.auto[u.id] = !save.auto[u.id]; store(); panel(); }
 });
 lobby();
 if (ADMIN) { document.body.classList.add('admin'); if (DT) $('.top h1').outerHTML = AD.thanhAdmin(); else $('#lobby').insertAdjacentHTML('afterbegin', AD.thanhAdmin());      // điện thoại: thanh thử nằm gọn trong hàng đầu, thay chỗ tên game
