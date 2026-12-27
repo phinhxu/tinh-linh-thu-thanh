@@ -1,0 +1,6 @@
+// Mở game với ?do để hiện bảng đo: khung hình nào bị đứng quá 0,2 giây, ở tab nào. Dùng khi cần tìm chỗ giật trên máy thật.
+import { NHAT_KY } from './do-hoa.js';
+const o = document.createElement('pre'), L = []; o.style.cssText = 'position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;margin:0;padding:4px 10px;font:700 12px/1.35 monospace;color:#fff;background:#000c;border-radius:0 0 10px 10px;pointer-events:none;white-space:pre'; document.body.append(o);
+let cu = performance.now(), bam = ''; addEventListener('click', e => { const b = e.target.closest?.('button'); if (b) bam = b.textContent.trim().slice(0, 18); }, true); document.addEventListener('visibilitychange', () => { cu = performance.now(); });
+const v = t => { const d = t - cu; cu = t; if (d > 200 && !document.hidden) { L.push(`${(d / 1000).toFixed(1)} giây | ${document.body.classList.contains('battle') ? 'trong trận' : location.hash || 'sảnh'} | vừa bấm: ${bam || 'chưa bấm'}`); if (L.length > 6) L.shift(); } requestAnimationFrame(v); }; requestAnimationFrame(v);
+setInterval(() => { const M = NHAT_KY.map(x => x[1]); o.textContent = `Đo giật (đứng trên 0,2 giây)\n${L.join('\n') || 'chưa thấy'}\nĐã dựng ${M.length} hiệu ứng, lâu nhất ${Math.max(0, ...M)} ms`; }, 500);

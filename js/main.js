@@ -79,7 +79,7 @@ datVi({ co: () => save.vang, tru: (g, ten) => { if (save.vang < g) return false;
 khiDoi(() => { veMat(); net?.refresh(meCard()); });
 // đăng nhập xong: lấy avatar của tài khoản, tài khoản chưa có thì mở màn dựng avatar
 async function moAvatar(id, lan = 0) { if (ADMIN) return; const moi = await moKho(id); if (moi === null && lan < 5) { setTimeout(() => { if (TK.dangVao()?.id === id) moAvatar(id, lan + 1); }, 4000); return; } if (!moi || $('#cua') || $('#taoava') || battle || net) return; luuDo(ngauNhien()); const o = document.createElement('section'); o.id = 'taoava'; document.body.append(o); if ($('#dialog').open) $('#dialog').close(); $('#lobby').inert = true; trangTu(o, true); }
-const xongAvatar = () => { boSan(); $('#taoava')?.remove(); $('#lobby').inert = false; lobby(); toast('Avatar của bạn đã sẵn sàng. Đổi đồ ở mục Tủ đồ', 3500); };
+const xongAvatar = () => { $('#taoava')?.remove(); $('#lobby').inert = false; lobby(); toast('Avatar của bạn đã sẵn sàng. Đổi đồ ở mục Tủ đồ', 3500); };
 const doiHinh = () => `<section class="team"><h2>Đội hình <small>${save.team.length}/${TEAM}</small></h2><div class="slots">${Array.from({ length: TEAM }, (_, i) => save.team[i]
     ? `<button class="unit" data-info="${save.team[i]}" style="${mau(save.team[i])}">${card(save.team[i])}</button>` : `<button class="unit empty" data-tab="units">Thêm</button>`).join('')}</div></section>`;
 function lobby() {
@@ -101,7 +101,7 @@ function lobby() {
         : `<div class="endless"><p>Quái kéo tới không dừng và mạnh dần, cứ 5 đợt có tinh nhuệ, cứ 10 đợt có trùm. Trụ từ 10 đợt được ${GEM.cay[world]} ngọc, tính chung vào ${GEM.cayMoiNgay} lượt cày có ngọc mỗi ngày.</p><button class="cta hot" data-n="inf" ${ok ? '' : 'disabled'}>Chơi vô tận<small>${save.inf[world] ? `Kỷ lục ${save.inf[world]} đợt` : 'Chưa có kỷ lục'}</small></button></div>`}
       ${thanhQuai(W)}</section>${team}`;
   }
-  if (tab === 'units') trangNV(); if (tab === 'tudo') { if (!$('#page .tudo')) trangTu($('#page')); } else if (!$('#taoava')) boSan();
+  if (tab === 'units') trangNV(); if (tab === 'tudo') { if (!$('#page .tudo')) trangTu($('#page')); }
   veTin(); ganSan();
 }
 /* ---------- Trang nhân vật: kho bên trái, thẻ nhân vật đang chọn bên phải, đội hình ghim ở đáy ---------- */
@@ -124,7 +124,7 @@ function theNV() {
 const doiNV = () => `<div class="chondoi" role="group" aria-label="Đội hình đã lưu">${[0, 1, 2].map(i => `<button data-doi="${i}" aria-pressed="${save.doiSo === i}">Đội ${i + 1}</button>`).join('')}</div><div class="hangdoi">${Array.from({ length: TEAM }, (_, i) => { const id = save.team[i]; return id ? `<button class="op" data-chon="${id}" style="${mau(id)}" aria-label="${byId[id].name}"><span>${ava(id)}${vien(byId[id].rarity)}<i>${byId[id].cost}</i></span></button>` : '<span class="op rong"><span></span></span>'; }).join('')}</div><button class="ghost" data-botdoi ${save.team.length ? '' : 'disabled'}>Bỏ hết</button>`;
 // nạp sẵn ảnh toàn thân lúc rảnh, để bấm nhân vật nào là hiện ngay
 const sanAnh = new Map(); let dangNap = false;
-function napAnh() { if (dangNap) return; dangNap = true; const L = dsNV().map(u => u.id); const lam = () => { const id = L.find(i => !sanAnh.has(i)); if (!id || tab !== 'units' || battle) { dangNap = false; return; } const a = new Image(); sanAnh.set(id, a); a.src = `assets/to/${String(id).padStart(2, '0')}.webp`; (a.decode?.() || Promise.resolve()).catch(() => 0).then(() => setTimeout(lam, 20)); }; for (let i = 0; i < 3; i++) setTimeout(lam, 60 * i); }
+function napAnh() { if (dangNap) return; dangNap = true; const L = dsNV().map(u => u.id); const lam = () => { const id = L.find(i => !sanAnh.has(i)); if (!id || tab !== 'units' || battle) { dangNap = false; return; } const a = new Image(); sanAnh.set(id, a); a.src = `assets/to/${String(id).padStart(2, '0')}.webp`; (DT ? new Promise(r => { a.onload = a.onerror = r; }) : a.decode?.() || Promise.resolve()).catch(() => 0).then(() => setTimeout(lam, DT ? 120 : 20)); }; for (let i = 0; i < (DT ? 1 : 3); i++) setTimeout(lam, 60 * i); }
 function trangNV() {
   setTimeout(napAnh, 100);
   if (!byId[chonNV]) chonNV = save.team[0] || +Object.keys(save.owned)[0]; const n = Object.keys(save.owned).length, tang = Object.keys(save.owned).some(id => tangDuoc(save, id));
@@ -542,6 +542,7 @@ if (TK.bat && !ADMIN) {
 if (loiNhan) toast(loiNhan); xemTin(0);
 // link thử: bỏ tệp khai báo ứng dụng để biểu tượng ngoài màn hình chính vẫn mở đúng link thử, không nhảy về game thường
 if (ADMIN) { $('link[rel=manifest]')?.remove(); const t = $('meta[name=apple-mobile-web-app-title]'); if (t) t.content = 'Tinh Linh Thử'; }
+if (new URLSearchParams(location.search).has('do')) import('./do-lag.js');
 ganNut(); tuHien(() => ranh() && !$('#cua') && !$('.themoi') && !$('#themoi:not([hidden])'), ghiCai);
 /* ---------- Điện thoại chơi ngang: cầm dọc thì hiện màn che, trận vẫn chạy ---------- */
 batXoay(k => {
