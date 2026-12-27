@@ -38,7 +38,7 @@ import { mongDu, MO, dang29 } from './mong-du.js';
 import { haoQuang29, song29 } from './vfx-mong-du.js';
 import { huyenAm, dang16 } from './huyen-am.js';
 import { haoQuang16, song16 } from './vfx-huyen-am.js';
-import { lucSi, IRONS, dang9 } from './luc-si.js';
+import { lucSi, dang9 } from './luc-si.js';
 import { loiQuyen, VOLTS, sang11, dang11 } from './loi-quyen.js';
 import { nguoiDa, STONES, sang22, dang22 } from './nguoi-da.js';
 import { songXa, SNAKES, haoQuang33, dang33 } from './song-xa.js';
@@ -55,7 +55,7 @@ const SRC = {
   box: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.IcosahedronGeometry(.5, 1), cyl: new THREE.CylinderGeometry(.5, .5, 1, 10), cone: new THREE.ConeGeometry(.5, 1, 10),
   pyr: new THREE.ConeGeometry(.6, 1, 4).rotateY(Math.PI / 4), octa: new THREE.OctahedronGeometry(.5), ring: new THREE.TorusGeometry(.5, .07, 6, 18), arc: new THREE.TorusGeometry(.5, .07, 6, 14, Math.PI),
 };
-Object.assign(SRC, CLOTHS, NIGHT, CLOUDS, SNAKES, STONES, VOLTS, IRONS, MO, GUONG_G, MOC); SRC.bell = new THREE.CylinderGeometry(.27, .5, 1, 16); SRC.cone2 = new THREE.ConeGeometry(.5, 1, 14); SRC.ball2 = new THREE.SphereGeometry(.5, 14, 10);
+Object.assign(SRC, CLOTHS, NIGHT, CLOUDS, SNAKES, STONES, VOLTS, MO, GUONG_G, MOC); SRC.bell = new THREE.CylinderGeometry(.27, .5, 1, 16); SRC.cone2 = new THREE.ConeGeometry(.5, 1, 14); SRC.ball2 = new THREE.SphereGeometry(.5, 14, 10);
 SRC.cylx = new THREE.CylinderGeometry(.5, .5, 1, 14).rotateZ(-Math.PI / 2);
 for (const k in SRC) if (SRC[k].index) SRC[k] = SRC[k].toNonIndexed();
 export const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), GLOW = new THREE.MeshBasicMaterial({ vertexColors: true });

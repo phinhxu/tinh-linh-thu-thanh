@@ -12,7 +12,7 @@ export const MO_TA = {
   6: ['Hắc Quang', 'Tia sáng xuyên tối đa 2 mục tiêu.', 'Bàn tay bóng tối gây {400}% sát thương, làm chậm 40% trong 3 giây.'],
   7: ['Hoa Vũ Chúc Phúc', `Tăng sát thương đồng đội trong tầm, ${pt(byId[7].buff)} mỗi cấp. Không tấn công.`],
   8: ['Thời Luân', 'Nổ vùng nhỏ, mọi quái trong vùng chịu trọn sát thương.', 'Đóng băng thời gian 2 giây rồi gây {400}% sát thương.', '{1000}% sát thương, đóng băng 3 giây.'],
-  9: ['Vung Tạ', 'Đánh gần, lan nhẹ sang quái sát bên.', 'Nện đất gây {1000}% sát thương, sóng lan ra trước {500}%.'],
+  9: ['Quyền Hoa', 'Đánh gần, lan nhẹ sang quái sát bên.', 'Nện đất gây {1000}% sát thương, sóng lan ra trước {500}%.'],
   10: ['Thực Vụ Ăn Mòn', `Đánh 1 mục tiêu, gây thêm Ăn Mòn trong ${so(U[10].dotT)} giây.`, '5 đợt sương phủ kín bản đồ, mỗi đợt {167}% sát thương, kèm Ăn Mòn.'],
   11: ['Quyền Điện', 'Đấm 1 con rồi lan sang 3 con gần đó.', '7 cú đấm xuyên hàng, rồi cú kết liễu nổ {800}% và choáng 1 giây.'],
   12: ['Phiến Bài Hư Vô', `Đánh 1 mục tiêu, gây chảy máu ${so(U[12].dotT)} giây.`, 'Gây {600}% sát thương, chậm 30%. Quái thường dưới 10% máu bị xóa luôn.', '{1000}% sát thương, xóa quái thường dưới 25% máu.'],
