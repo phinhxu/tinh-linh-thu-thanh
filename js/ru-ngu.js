@@ -13,7 +13,7 @@ export function ruNgu(f) {
   n.ngoiSao('body', [0, 1.88, .262], .145, [TRANG, '#dbe9fb'], { day: .35 });
   /* ---- tay trần, vòng tay xanh; chân trần, giày xanh mũi cong gắn sao ---- */
   for (const [a, b, l, k, e] of [['la', 'lb', 'll', 'lk', -1], ['ra', 'rb', 'rl', 'rk', 1]]) {
-    n.bo(a, -.46, .1, () => [.1, .108], DA, .07, { n: 3 }); n.bo(b, -.36, .04, () => [.088, .096], DA, .04, { n: 3 }); n.bo(b, -.54, -.3, () => [.1, .118], DA, .05, { n: 3.4 }); n.hop(b, DA, [-e * .1, -.39, .05], [.06, .15, .08], [0, 0, -e * .3], .03, 3); if (e > 0) n.bo(b, -.3, -.2, () => [.122, .13], XANH, .035, { n: 3 });
+    n.bo(a, -.46, .1, () => [.1, .108], DA, .07, { n: 3 }); n.bo(b, -.36, .04, () => [.088, .096], DA, .04, { n: 3 }); n.bo(b, e < 0 ? -.54 : -.46, -.3, () => [.1, e < 0 ? .118 : .1], DA, .05, { n: 3.4 }); if (e > 0) for (let i = 0; i < 4; i++) n.hop(b, DA, [-.084 + i * .056, -.5 + (i === 0 || i === 3 ? .02 : 0), .02 + .012 * i], [.05, .19, .062], [-.12 - i * .1, 0, (i - 1.5) * .16], .024, 3); n.hop(b, DA, [-e * .1, -.39, .05], [.06, .15, .08], [0, 0, -e * .3], .03, 3); if (e > 0) n.bo(b, -.3, -.2, () => [.122, .13], XANH, .035, { n: 3 });
     n.bo(l, -.2, .1, () => [.152, .172], XANH, .02, { n: 3 }); n.bo(l, -.215, -.18, () => [.157, .177], XANH3, .015, { n: 3 }); n.bo(l, -.52, 0, () => [.128, .138], DA, .03, { n: 3 }); n.bo(k, -.42, .05, y => [.105 + (y + .42) * .05, .115 + (y + .42) * .05], DA, .04, { n: 3 });
     n.bo(k, -.56, -.34, y => [.142, .2, 0, .05], XANH, .07, { n: 3 }); n.bo(k, -.375, -.325, () => [.15, .16, 0, 0], XANH3, .02, { n: 3 }); n.mat(k, 20, 16, (u, v) => { const q = v * TAU, w = .148 * Math.max(0, 1 - u ** 1.25) ** .9 + .001, z = .1 + .6 * u, y = -.46 - .015 * Math.sin(u * PI) + .17 * u ** 2.6; return [V(-Math.cos(q) * w, y + Math.sin(q) * w * .72, z - Math.sin(q) * w * .3 * u), XANH]; }, 1); n.ngoiSao(k, [0, -.36, .19], .095, [TRANG, '#dbe9fb'], { day: .4, xoay: [-.9, 0, 0] });
   }
@@ -40,16 +40,19 @@ export function ruNgu(f) {
   n.mat('gay', 34, 14, (u, v) => { const a = -PI / 2 + (u - .5) * 4.5, q = v * TAU, w = .105 * Math.max(.02, Math.sin(u * PI)) ** .8, r = .27 + Math.cos(q) * w - .03 * Math.sin(u * PI); return [V(Math.cos(a) * r, 1.03 + Math.sin(a) * r, Math.sin(q) * w * .6), pha(BAC, '#ffffff', .5 + .5 * Math.cos(q))]; }, 1);
   f.mem = n.xong();
 }
-/* ---- dáng: bay nghiêng nhẹ, một chân co một chân duỗi, tay phải giơ cạnh má, tay trái cầm gậy trăng chếch ra; đánh thường thì đưa tay phải ra trước ---- */
+/* ---- dáng: bay nhẹ nghiêng người, một chân duỗi một chân co, tay trái đưa gậy chếch ra ngoài, tay phải vươn trước điều khiển phép, cánh xòe vỗ chậm ---- */
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), eu = new THREE.Euler();
 const dungGay = (J, x, z) => { qa.copy(J.la.quaternion).multiply(J.lb.quaternion).invert(); J.gay.quaternion.copy(qa).multiply(qb.setFromEuler(eu.set(x, 0, z))); };
 export function dang15(J, t) {
   const n = Math.sin(t * 1.7), h = Math.sin(t * 1.7 - .8), m = Math.sin(t * .9), q = J.at ?? 9, a = q < 1.2 ? em(q / .15) * (1 - em((q - .5) / .55)) : 0, day = q < 1.2 ? em((q - .18) / .07) * (1 - em((q - .28) / .3)) : 0, y = 1 - a;
-  J.body.position.set(0, .62 + n * .08, a * .05 + day * .1); J.body.rotation.set(.06 + a * .08, m * .08 * y - a * .2, (.1 + m * .04) * y); J.head.rotation.set(.03 + h * .03 - a * .05, m * .06 + a * .15, (-.12 + n * .03) * y); J.toc.rotation.set(0, 0, 0);
-  J.la.rotation.set(-.32, 0, -.86 + n * .03); J.lb.rotation.set(-.5, 0, -.12); dungGay(J, .16, .62 + m * .03);
-  J.ra.rotation.set(-.3 * y - a * 1.45 - day * .12, 0, (1.0 + h * .04) * y); J.rb.rotation.set(-.55 * y, 0, 1.75 * y);
-  J.ll.rotation.set(.12 - h * .05, 0, -.04); J.lk.rotation.set(.14 + h * .05, 0, 0); J.rl.rotation.set(-.42 + h * .05, 0, .26); J.rk.rotation.set(.3 - h * .08, 0, 0);
-  const v = Math.sin(t * 3) * .16; J.cl.rotation.set(0, .3 - v - a * .2, v * .25); J.cr.rotation.set(0, -.3 + v + a * .2, -v * .25); J.tai.rotation.set(0, 0, n * .03 + v * .12); doiMat(J, 1);
+  J.body.position.set(m * .05 * y, .66 + n * .11, a * .05 + day * .1); J.body.rotation.set(.16 + h * .03 + a * .04, (.12 + m * .08) * y - a * .2, (.13 + m * .05) * y); J.head.rotation.set(-.1 + h * .03 - a * .05, (-.12 + m * .05) * y + a * .15, (-.14 + n * .03) * y); J.toc.rotation.set(0, 0, 0);
+  // tay trái đưa gậy chếch ra ngoài; tay phải vươn tới trước, lượn chậm một vòng nhỏ như đang điều khiển phép
+  J.la.rotation.set(-.2 + h * .03, 0, -1.12 + n * .04); J.lb.rotation.set(-.28, 0, -.1); dungGay(J, .2, .74 + m * .04);
+  const q1 = Math.sin(t * 1.3) * y, q2 = Math.cos(t * 1.3) * y; J.ra.rotation.set(-1.22 - q1 * .09 - a * .42 - day * .12, 0, (.42 + q2 * .09) * y); J.rb.rotation.set((-.42 + q1 * .08) * y, 0, (.1 + q2 * .06) * y);
+  // chân trái duỗi thẳng xuống, chân phải co gối lên
+  J.ll.rotation.set(.2 - h * .05, 0, -.03); J.lk.rotation.set(.1 + h * .05, 0, 0); J.rl.rotation.set(-1.32 + h * .06, 0, .14); J.rk.rotation.set(1.95 - h * .1, 0, 0);
+  // cánh mở rộng, vỗ chậm, đầu cánh trễ nhịp
+  const v = Math.sin(t * 3.4), w = Math.sin(t * 3.4 - .6); J.cl.scale.setScalar(1.22); J.cr.scale.setScalar(1.22); J.cl.rotation.set(0, .02 - v * .26 - a * .15, .2 - w * .12); J.cr.rotation.set(0, -.02 + v * .26 + a * .15, -.2 + w * .12); J.tai.rotation.set(0, 0, n * .03 + w * .02); doiMat(J, 1);
 }
 // Vĩnh Dạ Miên Ca: nhắm mắt, nâng gậy trước ngực, nhẹ nhàng mở rộng tay phóng sóng rồi về dáng cũ
 export function ult15(J, t) {
