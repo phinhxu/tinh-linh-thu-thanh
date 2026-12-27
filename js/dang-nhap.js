@@ -7,20 +7,20 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const san = ruot => `<canvas class="dnnen" aria-hidden="true"></canvas><div class="dnsan"><h1><img src="assets/dang-nhap/logo.webp" alt="Tinh Linh Thủ Thành" draggable="false"></h1>${ruot}</div>`;
 export const dangTaiHtml = () => san('<p class="dangtai" role="status">Đang tải tiến trình...</p>');
 const GOC = `<div class="goc"><span>Beta 1.0</span><button type="button" data-caicua aria-label="Âm thanh và màn hình">${CAI}</button></div>`;
-export function cuaHtml(moi, nhan, id = '') {
+export function cuaHtml(moi, id = '') {
   const so = 'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" required', o = (icon, ma, ten, them, sau = '', day = ten) => `<label class="odn">${icon}<input id="${ma}" placeholder="${ten}" aria-label="${day}" ${them}>${sau}</label>`;
   const hien = `<button type="button" class="hienma" data-hienma aria-label="Hiện mật khẩu" aria-pressed="false">${MAT}</button>`;
-  return san(`<form id="cuaform" class="${moi ? 'tao' : ''}" novalidate><p class="loicua" role="alert">${esc(nhan || '')}</p>
+  return san(`<form id="cuaform" class="${moi ? 'tao' : ''}" novalidate>
     ${o(NGUOI, 'tkid', 'Tên tài khoản', `value="${esc(id)}" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required`)}
     ${o(KHOA, 'tkma', 'Mật khẩu', `${so} autocomplete="${moi ? 'new-password' : 'current-password'}"`, hien)}
-    ${moi ? o(KHOA, 'tkma2', 'Nhập lại', `${so} autocomplete="new-password"`, '', 'Nhập lại mật khẩu') + '<p class="tip">Tên: 3 tới 16 chữ không dấu hoặc số. Mật khẩu: 6 tới 12 chữ số, đừng dùng mã PIN ngân hàng.</p>'
-      : '<div class="hangnho"><label><input type="checkbox" id="tknho" checked><span>Ghi nhớ đăng nhập</span></label></div>'}
-    <button class="cta nutvang"><span>${moi ? 'Tạo tài khoản' : 'Đăng nhập'}</span></button><button type="button" class="nutphu" data-cua="${moi ? 'vao' : 'tao'}">${moi ? 'Đã có tài khoản? <b>Đăng nhập</b>' : 'Tạo tài khoản'}</button></form>`) + GOC;
+    ${moi ? o(KHOA, 'tkma2', 'Nhập lại', `${so} autocomplete="new-password"`, '', 'Nhập lại mật khẩu') : ''}
+    <div class="hangnho"><p class="loicua" role="alert"></p>${moi ? '<span class="trai">Mật khẩu: 6 đến 12 số</span>' : '<label class="trai"><input type="checkbox" id="tknho" checked><span>Ghi nhớ đăng nhập</span></label>'}<button type="button" class="nutphu" data-cua="${moi ? 'vao' : 'tao'}">${moi ? 'Đã có tài khoản' : 'Tạo tài khoản'}</button></div>
+    <button class="cta nutvang"><span>${moi ? 'Tạo tài khoản' : 'Đăng nhập'}</span></button></form>`) + GOC;
 }
 // bấm con mắt: hiện hoặc giấu số vừa gõ, giữ nguyên chỗ con trỏ
 export function hienMa(b) { const an = b.getAttribute('aria-pressed') === 'true'; for (const e of b.form.querySelectorAll('#tkma,#tkma2')) e.type = an ? 'password' : 'text'; b.setAttribute('aria-pressed', !an); b.setAttribute('aria-label', an ? 'Hiện mật khẩu' : 'Giấu mật khẩu'); }
 // Nền phủ kín mọi bề ngang: hai bên nhân vật và viên ngọc ở giữa giữ nguyên dáng, chỉ hai đoạn thẳng của khung đá được nới ra hay thu lại cho vừa màn hình
-const TRANH = { dai: { src: 'assets/dang-nhap/rong.webp', w: 2042, cat: [700, 925, 1117, 1342], ruot: 590 }, thuong: { src: 'assets/dang-nhap/thuong.webp', w: 1672, cat: [694, 746, 929, 981], ruot: 578 } }, CAO = 941, dai = matchMedia('(min-aspect-ratio:193/100)');
+const TRANH = { dai: { src: 'assets/dang-nhap/rong.webp', w: 2042, cat: [700, 925, 1117, 1342], ruot: 590 }, thuong: { src: 'assets/dang-nhap/thuong.webp', w: 1672, cat: [694, 746, 929, 981], ruot: 578 } }, CAO = 941, dai = matchMedia('(min-aspect-ratio:193/100), (max-height:520px)');
 const nap = t => t.nap ||= new Promise(r => { t.anh = new Image(); t.anh.onload = () => r(t); t.anh.onerror = () => { t.nap = null; r(null); }; t.anh.src = t.src; });
 export async function veNen() {
   const t = await nap(dai.matches ? TRANH.dai : TRANH.thuong), c = document.querySelector('#cua .dnnen'); if (!t || !c || t !== (dai.matches ? TRANH.dai : TRANH.thuong)) return;

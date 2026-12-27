@@ -15,6 +15,7 @@ import { banDang, NHAP } from './chinh-xa.js';
 import { TIN, hoiTin, baoTri, chuaDoc, canMo, daXem, dungHien, boQua, choAi, gioMay, gioChu, demNguoc } from './tin.js';
 import * as TK from './tai-khoan.js';
 import { cuaHtml, dangTaiHtml, hienMa, veNen } from './dang-nhap.js';
+import { ganHoa } from './canh-dao.js';
 import { doc, fresh, ghi as ghiMay, maSaoLuu, docMa, sangNgay, nhanDuoc, homNay, cap } from './luu.js';
 import { Net, clean, COLORS, MAX_PLAYERS } from './net.js';
 import { trangTu, bamTu, boSan, matAvatar, datVi } from './avatar-tu.js';
@@ -194,17 +195,18 @@ function upgradePage() {
 let kieuCua = 'vao', dangTai = false; const lucLuu = () => { const t = TK.dangVao(); return !t ? '' : t.no ? 'Đang chờ sao lưu' : `Đã sao lưu ${new Date(t.luc).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}`; };
 function cua(nhan = '') {
   let c = $('#cua'); if (ADMIN || !TK.bat || TK.dangVao() && !dangTai) { c?.remove(); $('#lobby').inert = false; return; } if ($('#dialog').open) $('#dialog').close(); $('#lobby').inert = true; if (!c) { c = document.createElement('section'); c.id = 'cua'; document.body.append(c); }
-  c.innerHTML = dangTai ? dangTaiHtml() : cuaHtml(kieuCua === 'tao', nhan, $('#tkid')?.value); veNen();
+  c.innerHTML = dangTai ? dangTaiHtml() : cuaHtml(kieuCua === 'tao', $('#tkid')?.value); veNen(); ganHoa(coVfx); if (nhan) toast(nhan, 7000);
 }
+document.addEventListener('input', e => { if (e.target.closest?.('#cuaform')) $('.loicua').textContent = ''; });
 document.addEventListener('submit', async e => {
-  if (e.target.id !== 'cuaform') return; e.preventDefault(); const moi = kieuCua === 'tao', id = TK.chuanId($('#tkid').value), ma = $('#tkma').value.trim(), L = t => { $('.loicua').textContent = t; }, n = e.target.querySelector('.cta'); if (n.disabled) return;
-  if (!TK.idDung(id)) return L(TK.LOI['id-sai']); if (!TK.maDung(ma)) return L(TK.LOI['ma-sai-dang']); if (moi && $('#tkma2').value.trim() !== ma) return L('Hai lần nhập mật khẩu chưa giống nhau'); L(''); if (!moi) TK.datNho($('#tknho').checked); else TK.datNho(true); n.disabled = true; const chu = n.firstElementChild; chu.textContent = 'Đang kết nối...';
+  if (e.target.id !== 'cuaform') return; e.preventDefault(); const moi = kieuCua === 'tao', id = TK.chuanId($('#tkid').value), ma = $('#tkma').value.trim(), L = t => { const dai = t.length > 48; if (dai) toast(t, 6000); $('.loicua').textContent = dai ? 'Chưa vào được' : t; }, n = e.target.querySelector('.cta'); if (n.disabled) return;
+  if (!TK.idDung(id)) return L(TK.LOI['id-sai']); if (!TK.maDung(ma)) return L(TK.LOI['ma-sai-dang']); if (moi && $('#tkma2').value.trim() !== ma) return L('Hai mật khẩu chưa giống nhau'); L(''); if (!moi) TK.datNho($('#tknho').checked); else TK.datNho(true); n.disabled = true; const chu = n.firstElementChild; chu.textContent = 'Đang kết nối...';
   const r = moi ? await TK.tao(id, ma, save) : await TK.vao(id, ma, save, !loiNhan && coBan); if (r.loi) { n.disabled = false; chu.textContent = moi ? 'Tạo tài khoản' : 'Đăng nhập'; return L(r.loi); }
   if (r.save) { save = r.save; dropMatch(); } if (!save.name) save.name = id.slice(0, 14); sangNgay(save); store(); setMuted(save.muted); cua(); layThu(); toast(`Chào ${save.name}`); choAi(id); lobby(); moAvatar(id);
 });
 // bật tắt hiệu ứng chiêu: nhớ riêng từng máy, vì máy này yếu chưa chắc máy kia yếu
 const KHOA_VFX = 'tinh-linh-thu-thanh-vfx'; let coVfx = true; try { coVfx = localStorage.getItem(KHOA_VFX) !== '0'; } catch { /* máy không cho lưu */ }
-function doiVfx() { coVfx = !coVfx; try { localStorage.setItem(KHOA_VFX, coVfx ? '1' : '0'); } catch { /* máy không cho lưu */ } battle?.datVfx(coVfx); if (battle) hud(); toast(coVfx ? 'Đã bật hiệu ứng chiêu' : 'Đã tắt hiệu ứng chiêu, chỉ còn thấy quái mất máu'); }
+function doiVfx() { coVfx = !coVfx; try { localStorage.setItem(KHOA_VFX, coVfx ? '1' : '0'); } catch { /* máy không cho lưu */ } battle?.datVfx(coVfx); ganHoa(coVfx); if (battle) hud(); toast(coVfx ? 'Đã bật hiệu ứng chiêu' : 'Đã tắt hiệu ứng chiêu, chỉ còn thấy quái mất máu'); }
 const nutVfx = () => `<button class="ghost" data-vfx>${coVfx ? 'Tắt' : 'Bật'} hiệu ứng chiêu</button>`;
 const ghiCai = () => ADMIN ? '' : TK.bat ? `Lần đầu mở từ biểu tượng, bạn đăng nhập lại${TK.dangVao() ? ` bằng ID <b>${esc(TK.dangVao().id)}</b>` : ''} là có đủ tiến trình.` : 'Bản mở từ biểu tượng lưu riêng, nên hãy vào Cài đặt, bấm Sao lưu tiến trình trước.';
 function caiDat() {
