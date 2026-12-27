@@ -588,6 +588,7 @@ if (ADMIN) { $('link[rel=manifest]')?.remove(); const t = $('meta[name=apple-mob
 if (new URLSearchParams(location.search).has('do')) import('./do-lag.js');
 ganNut(); tuHien(() => ranh() && !$('#cua') && !$('.themoi') && !$('#themoi:not([hidden])'), ghiCai);
 /* ---------- Điện thoại chơi ngang: cầm dọc thì hiện màn che, trận vẫn chạy ---------- */
+Promise.race([Promise.resolve(veNen()), new Promise(r => setTimeout(r, 1500))]).then(() => window.__xong?.());      // có tranh đăng nhập rồi mới cất trang chờ
 batXoay(k => {
   if (!battle) return; battle.keys.clear(); battle.stick = { x: 0, y: 0 };
   if (!k) battle.resize();

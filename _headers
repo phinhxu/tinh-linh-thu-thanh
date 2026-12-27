@@ -1,0 +1,6 @@
+/js/*
+  ! Cache-Control
+  Cache-Control: public, max-age=600
+/lib/*
+  ! Cache-Control
+  Cache-Control: public, max-age=600

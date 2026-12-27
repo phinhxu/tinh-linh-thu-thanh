@@ -19,15 +19,6 @@ export function cuaHtml(moi, id = '') {
 }
 // bấm con mắt: hiện hoặc giấu số vừa gõ, giữ nguyên chỗ con trỏ
 export function hienMa(b) { const an = b.getAttribute('aria-pressed') === 'true'; for (const e of b.form.querySelectorAll('#tkma,#tkma2')) e.type = an ? 'password' : 'text'; b.setAttribute('aria-pressed', !an); b.setAttribute('aria-label', an ? 'Hiện mật khẩu' : 'Giấu mật khẩu'); }
-// Nền phủ kín mọi bề ngang: hai bên nhân vật và viên ngọc ở giữa giữ nguyên dáng, chỉ hai đoạn thẳng của khung đá được nới ra hay thu lại cho vừa màn hình
-const TRANH = { dai: { src: 'assets/dang-nhap/rong.webp', w: 2042, cat: [700, 925, 1117, 1342], ruot: 590 }, thuong: { src: 'assets/dang-nhap/thuong.webp', w: 1672, cat: [694, 746, 929, 981], ruot: 578 } }, CAO = 941, dai = matchMedia('(min-aspect-ratio:193/100), (max-height:520px)');
-const nap = t => t.nap ||= new Promise(r => { t.anh = new Image(); t.anh.onload = () => r(t); t.anh.onerror = () => { t.nap = null; r(null); }; t.anh.src = t.src; });
-export async function veNen() {
-  const t = await nap(dai.matches ? TRANH.dai : TRANH.thuong), c = document.querySelector('#cua .dnnen'); if (!t || !c || t !== (dai.matches ? TRANH.dai : TRANH.thuong)) return;
-  const p = Math.min(3, devicePixelRatio || 1), W = c.width = Math.round(c.clientWidth * p), H = c.height = Math.round(c.clientHeight * p), k = H / CAO, [a, b, d, e] = t.cat; if (!W || !H) return;
-  const trai = Math.round(a * k), giua = Math.round((d - b) * k), phai = Math.round((t.w - e) * k), it = Math.round((b - a) * k * .5), S = Math.max(it, (W - trai - giua - phai) / 2), x0 = Math.round(W / 2 - giua / 2 - S - trai), g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-  const x1 = x0 + trai, x2 = Math.round(W / 2 - giua / 2), x3 = x2 + giua, x4 = W - x0 - phai, o = (sx, sw, x, w) => g.drawImage(t.anh, sx, 0, sw, CAO, x, 0, w, H); o(a, b - a, x1 - 1, x2 - x1 + 2); o(d, e - d, x3 - 1, x4 - x3 + 2); o(0, a, x0, trai); o(b, d - b, x2, giua); o(e, t.w - e, x4, phai);
-  let h = 7; const r = () => (h = h * 16807 % 2147483647) / 2147483647; g.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { const x = x0 + (a - 40) * k + r() * (x4 - x0 - (a - 80) * k), y = r() * H * .27; g.globalAlpha = .25 + r() * .6; g.beginPath(); g.arc(x, y, (.5 + r() * .9) * H / 800 + .25, 0, 7); g.fill(); } g.globalAlpha = 1;
-  document.querySelector('#cua').style.setProperty('--ruot', `${Math.round((W - 2 * (x0 + t.ruot * k)) / p)}px`);
-}
-new ResizeObserver(() => veNen()).observe(document.documentElement); addEventListener('resize', () => veNen()); dai.addEventListener('change', () => veNen());
+// Tranh nền do trang chờ trong index.html vẽ (veTranh), màn đăng nhập dùng lại đúng tranh đó nên chuyển sang không bị giật
+export const veNen = () => document.querySelector('#cua') && window.veTranh?.('cua');
+new ResizeObserver(() => veNen()).observe(document.documentElement); addEventListener('resize', () => veNen());
