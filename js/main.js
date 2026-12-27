@@ -144,7 +144,8 @@ let moQuai = false; const so = v => String(Math.round(v * 10) / 10).replace('.',
 // World 4: dải ảnh quái dưới hàng màn, loài chưa gặp hiện bóng đen. Đã gặp là có mặt trong một màn đã thắng
 function daiQuai(W, w) {
   const gap = new Set(); for (let n = 0; n < STAGE_COUNT; n++) if (starOf(w, n)) { const s = makeStage(w, n); for (let k = 1; k <= s.waves; k++) for (const [t] of s.list(k)) gap.add(t); }
-  return `<ul class="daiquai">${Object.values(W.foes).filter(f => f.role !== 'mini').map(f => { const co = FULL || gap.has(f.role); return `<li class="${co ? '' : 'an'}" style="--c:${f.color}"><img src="assets/foes/${f.art}.webp" alt="" loading="lazy"><b>${co ? f.name : '???'}</b><p>${co ? f.note : 'Chưa gặp'}</p></li>`; }).join('')}</ul>`;
+  const F = Object.values(W.foes).filter(f => f.role !== 'mini');
+  return `<details class="quai" ${moQuai ? 'open' : ''}><summary><b>Quái vật</b><small>${F.length} loại</small><i></i></summary><ul class="daiquai">${F.map(f => { const co = FULL || gap.has(f.role); return `<li class="${co ? '' : 'an'}" style="--c:${f.color}"><img src="assets/foes/${f.art}.webp" alt="" loading="lazy"><b>${co ? f.name : '???'}</b><p>${co ? f.note : 'Chưa gặp'}</p></li>`; }).join('')}</ul></details>`;
 }
 function thanhQuai(W) {
   const F = Object.values(W.foes), b = W.foes.basic, nhom = [['Quái thường', F.filter(f => !f.elite && !f.boss)], ['Tinh nhuệ', F.filter(f => f.elite)], ['Trùm', F.filter(f => f.boss)]].filter(n => n[1].length);
