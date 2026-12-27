@@ -54,7 +54,7 @@ export function thuyThan(f) {
 }
 const XUOI = V(0, -1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), tay = (J, e, U, L, w = 1) => { const A = J[e < 0 ? 'la' : 'ra'], B = J[e < 0 ? 'lb' : 'rb']; qa.setFromUnitVectors(XUOI, U.normalize()); qb.setFromUnitVectors(XUOI, L.normalize()); qb.premultiply(qa.clone().invert()); if (w >= 1) { A.quaternion.copy(qa); B.quaternion.copy(qb); } else { A.quaternion.slerp(qa, w); B.quaternion.slerp(qb, w); } };
 /* ---- dáng thường: tay trái nâng dòng nước, tay phải buông, thân bồng bềnh. Đánh thường: tay đưa ra sau vặn dòng nước rồi đẩy mạnh về trước (mốc .42 giây) ---- */
-export const CAO3 = .74;
+export const CAO3 = .94;
 export function dang3(J, t) {
   const n = Math.sin(t * 1.2), h = Math.sin(t * 1.2 - .9), m = Math.sin(t * .65), q = J.at ?? 9, w = q < 1.2 ? em(q / .12) * (1 - em((q - .74) / .4)) : 0, thu = q < 1.2 ? em((q - .06) / .2) * (1 - em((q - .36) / .06)) : 0, day = q < 1.2 ? em((q - .36) / .07) * (1 - em((q - .66) / .35)) : 0; J.gio = w * .15; J.nuoc1 = w * .5 + day * .4;
   J.body.position.set(0, CAO3 + n * .06, day * .12); J.body.rotation.set(.015 + day * .1 - thu * .05, w * (.3 * thu - .34 * day) + m * .04 * (1 - w), h * .018); J.head.rotation.set(.02 + h * .02, m * .06 * (1 - w) - w * (.22 * thu - .26 * day), n * .015); J.toc.rotation.set(h * .03 + .05 - day * .1, -J.head.rotation.y * .6, n * .018); J.rau.rotation.set(h * .06 - day * .15, 0, n * .03); J.ll.rotation.set(0, 0, 0); J.rl.rotation.set(0, 0, 0);

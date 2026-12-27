@@ -36,7 +36,7 @@ export function thoThan(f) {
   /* ---- vai lá đá ---- */
   for (const e of [-1, 1]) { [[72, .55, .11, -.02], [50, .74, .13, .02], [28, .95, .145, -.03], [8, 1.02, .15, .04], [-13, .92, .145, -.02], [-34, .72, .13, .03]].forEach(([g, L, w, z]) => la(n, 'body', [e * .26, 2.33, z - .02], [e * Math.cos(g * G), Math.sin(g * G), z * 1.5], [0, .35, 1], L, w, LA[0], { go: .35, dinh: .42, cong: .03 })); [[58, .4, .085, .09], [34, .56, .1, .11], [12, .62, .11, .12], [-10, .56, .1, .12], [-34, .4, .085, .1]].forEach(([g, L, w, z]) => la(n, 'body', [e * .2, 2.31, z], [e * Math.cos(g * G), Math.sin(g * G), .12], [0, .3, 1], L, w, LA[1], { go: .4, dinh: .42, cong: .05 }));
     [[60, .5, .11], [25, .74, .13], [-8, .74, .13]].forEach(([g, L, w]) => la(n, 'body', [e * .2, 2.32, -.12], [e * Math.cos(g * G), Math.sin(g * G), -.5], [e * .3, .3, -1], L, w, LA[0], { go: .35 })); }
-  hoa(n, 'body', [0, 2.2, .185], .235, .12);
+  // khối pha lê hổ phách trước ngực nằm ở js/vfx-tho-than.js (có ánh sáng riêng)
   /* ---- mặt ---- */
   n.hop('head', DA, [0, .4, 0], [.8, .78, .76], 0, .14, 4.2); matSac(n, { tren: '#ff5a0c', duoi: '#ffc040', vien: '#3a1206', mi: '#170c08', may: '#22140c', mui: '#b9806a', moi: '#6b0f1c', moi2: '#a3202e', bong: '#e0a184' });
   /* ---- tóc vấn cao: mặt trước và mặt sau tỏa quạt từ chân tóc tới vành, hai đầu cuộn tròn như vân gỗ ---- */
