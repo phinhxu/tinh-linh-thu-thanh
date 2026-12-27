@@ -1,4 +1,4 @@
-// Model Thủy Triều (id 3): nữ vương biển sâu. Tóc xanh đêm dài bồng gợn, mái rẽ giữa hơi rối; vương miện gai bạc nạm ngọc lam, vòng hào quang gai sau đầu, tai vây, hoa tai pha lê dài; mắt lam lạnh khép hờ;
+// Model Thủy Thần (id 3): nữ vương biển sâu. Tóc xanh đêm dài bồng gợn, mái rẽ giữa hơi rối; vương miện gai bạc nạm ngọc lam, vòng hào quang gai sau đầu, tai vây, hoa tai pha lê dài; mắt lam lạnh khép hờ;
 // không mặc áo: hai cụm vảy cá ôm ngực, vảy sườn liền xuống đuôi, chuỗi ngọc và vòng cổ bạc; vòng bắp tay thả voan xanh nhạt nhiều lớp, dây ngọc trai; từ hông xuống là đuôi cá xanh thẫm phủ voan, vây đuôi lớn. Tay trái nâng dòng nước nhỏ. Dưới chân là vũng nước phát sáng, quanh người có hai dòng nước lượn và hạt sáng bay lên.
 // Khớp: "lb" "rb" cẳng tay, "tl" "tr" voan rủ từ bắp tay, "toc" mái tóc, "ta" voan quanh hông, "vd" vây đuôi.
 import * as THREE from 'three';

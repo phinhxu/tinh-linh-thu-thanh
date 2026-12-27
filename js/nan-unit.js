@@ -133,3 +133,32 @@ function veDiu(n, { tren, duoi, vien, mi, may, moi, mui, z0 = .4 }) { const { da
     const N = []; for (let i = 0; i <= 10; i++) { const p = i / 10; N.push([x + e * mix(-.098, .06, p), y0 + h + .062 + .012 * Math.sin(p * PI) - .006 * p, 0, .002 + .005 * Math.sin(p * PI)]); } dai(N, z0 + .002, mi);
     const Y = []; for (let i = 0; i <= 14; i++) { const p = i / 14; Y.push([x + e * mix(-.115, .155, p), y0 + h + .108 + .038 * Math.sin(p * PI * .72 + .12) - .034 * p * p, 0, .003 + .011 * Math.sin(Math.min(1, p * .85 + .12) * PI)]); } dai(Y, z0 + .002, may); }
   dai([[.012, .236, .01, .001], [-.012, .222, .008, -.003]], z0, mui); const K = []; for (let i = 0; i <= 14; i++) { const u = i / 14 * 2 - 1; K.push([u * .058, .142 + .015 * u * u, 0, .003 + .008 * (1 - u * u)]); } dai(K, z0, moi); }
+// mắt sắc sảo: khe mắt hẹp xếch lên, viền trên đen dày vuốt nhọn ra đuôi, thấy lòng trắng hai bên, tròng cam bị mí trên che bớt; chân mày dày ở đầu rồi vút xéo lên; môi sẫm nhỏ hé cười một bên
+export function matSac(n, o) { veNet(n, veSac, o); }
+function veSac(n, { tren, duoi, vien, mi, may, moi, moi2, mui, bong, z0 = .4 }) { const { dai, kin } = netVe(n), W = .122, day = u => .318 + .012 * u + .062 * Math.max(0, (u - .35) / .65) ** 1.5 + .004 * u * u, dinh = u => .33 + .08 * Math.sin((u + 1) / 2 * PI * .66) ** .82 + .012 * u;      // u: -1 phía sống mũi, 1 phía đuôi mắt
+  const to = (D, z, m) => { let s = 0; D.forEach(([x, y], i) => { const [a, b] = D[(i + 1) % D.length]; s += x * b - a * y; }); kin(s > 0 ? D : D.reverse(), z, m); };
+  for (const e of [-1, 1]) { const x = e * .205, X = u => x + e * u * W, chia = (n0, f) => Array.from({ length: n0 + 1 }, (_, i) => f(i / n0 * 2 - 1));
+    dai(chia(14, u => { const p = (u + 1) / 2; return [X(mix(-.95, 1.05, p)), dinh(mix(-.95, 1, p)) + .012, 0, .008 + .034 * Math.sin(p * PI)]; }), z0 - .004, bong);
+    to([...chia(14, u => [X(u), dinh(u)]), ...chia(14, u => [X(-u), day(-u)])], z0 - .002, '#fffaf2');
+    const tr = (g) => chia(28, k => { const q = k * PI, a = -.06 + Math.cos(q) * (.4 + g / W), y = .358 + Math.sin(q) * (.062 + g); return [X(a), Math.max(day(a) + .001, Math.min(dinh(a) - .001, y))]; });
+    to(tr(.007), z0 + .002, vien); to(tr(-.004), z0 + .005, (a, b) => pha(duoi, tren, Math.max(0, Math.min(1, (b - .33) / .06))));
+    for (const [u, y, r, k] of [[-.3, .385, .01, 1], [.2, .374, .007, 1.2]]) to(Array.from({ length: 12 }, (_, i) => { const q = i / 12 * TAU; return [X(u * .75) + Math.cos(q) * r, y + Math.sin(q) * r * k]; }), z0 + .009, '#ffffff');
+    // viền trên dày dần, vuốt nhọn quá đuôi mắt; viền dưới mảnh
+    const M = chia(18, u => [X(u * 1.04 - .02), dinh(Math.max(-1, u)) - .004, 0, .013 + .036 * ((u + 1) / 2) ** 1.15]); M.push([X(1.2), dinh(1) + .022, 0, .03], [X(1.42), dinh(1) + .058, 0, .003]); dai(M, z0 + .012, mi);
+    const D = chia(14, u => [X(u), day(u) - .007, 0, .005 + .011 * ((u + 1) / 2) ** 2]); D.push([X(1.14), day(1) + .022, 0, .024]); dai(D, z0 + .011, mi);
+    dai(Array.from({ length: 19 }, (_, i) => { const p = i / 18; return [e * mix(.066, .372, p), .438 + .168 * p + .042 * Math.sin(p * PI) ** .9 - .008, 0, .003 + .042 * Math.sin(Math.min(1, p * .82 + .16) * PI) ** 1.1 * (1 - .55 * p)]; }), z0 + .003, may); }
+  dai([[-.026, .262, .008, .001], [-.03, .24, .01, 0], [-.012, .226, .004, -.007], [.012, .23, .002, -.006]], z0, mui);
+  const L = 28, T = u => .176 + .016 * Math.max(0, u) ** 1.6 + .005 * Math.exp(-(((Math.abs(u) - .3) / .24) ** 2)), B = u => .176 + .016 * Math.max(0, u) ** 1.6 - .062 * (1 - Math.abs(u) ** 1.7), P = Array.from({ length: L + 1 }, (_, i) => i / L * 2 - 1), mx = u => .006 + u * .088;
+  to([...P.map(u => [mx(u), T(u)]), ...[...P].reverse().map(u => [mx(u), B(u)])], z0 - .002, (a, b) => pha(moi2, moi, Math.max(0, Math.min(1, (b - .125) / .05))));
+  dai(P.map(u => [mx(u * .78), T(u * .78) - .021 - .004 * (1 - u * u), 0, .002 + .005 * (1 - u * u)]), z0 + .003, vien); dai(Array.from({ length: 9 }, (_, i) => { const p = i / 8; return [mix(-.012, .044, p), .133 + .004 * p, 0, .001 + .007 * Math.sin(p * PI)]; }), z0 + .004, '#ffe9e4'); }
+// mắt lạnh: khe mắt hẹp, mí trên một nét xéo thẳng màu lam xám, tròng ngọc lam sáng khép dưới mí, không viền dưới; nếp mí mảnh thay chân mày, mũi một chấm, miệng một nét ngang
+export function matLanh(n, o) { veNet(n, veLanh, o); }
+function veLanh(n, { tren, duoi, sang: S, mi, nep, moi, z0 = .4 }) { const { dai, kin } = netVe(n), mep = x => .338 + .088 * Math.max(0, Math.min(1, (x - .075) / .27)) ** .72;
+  const to = (D, z, m) => { let s = 0; D.forEach(([x, y], i) => { const [a, b] = D[(i + 1) % D.length]; s += x * b - a * y; }); kin(s > 0 ? D : D.reverse(), z, m); }, day = (n0, a, b, f) => Array.from({ length: n0 + 1 }, (_, i) => f(mix(a, b, i / n0), i / n0));
+  for (const e of [-1, 1]) { to([...day(14, .09, .325, x => [e * x, mep(x)]), ...day(14, .325, .09, (x, p) => [e * x, Math.min(mep(x), mep(x) - .062 * Math.sin((1 - p) * PI) ** .7 - .001)])], z0 - .002, '#f6fcff');
+    const tr = (w, h) => [...day(12, .205 - w, .205 + w, x => [e * x, mep(x) - .002]), ...day(18, 0, PI, q => [e * (.205 + Math.cos(q) * w), Math.min(mep(.205 + Math.cos(q) * w) - .002, .366 - Math.sin(q) ** .8 * h)])];
+    to(tr(.076, .078), z0 + .002, tren); to(tr(.069, .071), z0 + .005, (a, b) => pha(duoi, tren, em((b - .325) / .075))); to(Array.from({ length: 14 }, (_, i) => { const q = i / 14 * TAU; return [e * .212 + Math.cos(q) * .034, .322 + Math.sin(q) * .017]; }), z0 + .008, S);
+    dai(day(18, .07, .352, (x, p) => [e * x, mep(x) - .004, 0, .004 + .024 * Math.sin(Math.min(1, p * .9 + .06) * PI) ** .8]).concat([[e * .378, mep(.352) + .012, 0, .001]]), z0 + .012, mi);
+    dai(day(10, .15, .29, (x, p) => [e * x, .286 + .02 * p, 0, .001 + .004 * Math.sin(p * PI)]), z0 + .004, nep);
+    dai(day(16, 0, 1, p => [e * mix(.058, .365, p), .4 + .118 * p ** .55 + .008 * p, 0, .002 + .012 * Math.sin(Math.min(1, p * .8 + .16) * PI) ** 1.2]), z0 + .002, nep); }
+  to(Array.from({ length: 10 }, (_, i) => { const q = i / 10 * TAU; return [-.008 + Math.cos(q) * .006, .228 + Math.sin(q) * .007]; }), z0, moi); dai(day(10, -.052, .052, (x, p) => [x, .152, 0, .003 + .006 * Math.sin(p * PI) ** .5]), z0, moi); }

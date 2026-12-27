@@ -27,7 +27,7 @@ import { ult1 } from './phong-linh.js';
 import { song1 } from './vfx-phong-linh.js';
 import { ult5 } from './co-moc.js';
 import { song20 } from './vfx-da-diep.js';
-import { ult3 } from './thuy-trieu.js';
+import { ult3 } from './thuy-than.js';
 import { ult6 } from './lang-thinh.js';
 import { ult20 } from './da-diep.js';
 import { ult26 } from './tuyet-son.js';

@@ -1,4 +1,4 @@
-// Sóng nổ lan có khối cho Thủy Triều (nước) và Sa Thần (cát): một gờ sóng cuộn thật dâng lên rồi loang tròn, mặt trong thấy được bề dày, đỉnh tung bọt hoặc hạt.
+// Sóng nổ lan có khối cho Thủy Thần (nước) và Sa Thần (cát): một gờ sóng cuộn thật dâng lên rồi loang tròn, mặt trong thấy được bề dày, đỉnh tung bọt hoặc hạt.
 import * as THREE from 'three';
 import { them } from './vfx-hoi-quy.js';
 import { V, TAU, ease, clamp } from './vfx-dia-chan.js';

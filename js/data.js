@@ -21,7 +21,7 @@ const U = (id, name, rarity, kind, color, cost, dmg, cd, range, x, desc) =>
 export const UNITS = [
   U(1,'Phong Thần','SSR','line','#f0d58c',270,44,1.2,8,{wind:.34},'Phong Nhận Xuyên Kích: ngưng gió trong lòng bàn tay thành lưỡi gió bán nguyệt rồi phóng thẳng, xuyên qua mọi quái trên đường bay, trúng cả quái bay.'),
   U(2,'Thần Ảnh','SSR','single','#8a5cff',260,70,1.5,6,{crit:.3},'Đòn đơn cực mạnh, 30% chí mạng gấp đôi.'),
-  U(3,'Thủy Triều','SSR','splash','#5cc8ff',270,58,1.4,11,{r:1.5,lan:.5,wind:.6,huyDon:true},'Thủy Lưu: xoắn nước thành mũi nhọn phóng thẳng, chạm mục tiêu thì vỡ thành đợt sóng tròn gây 50% sát thương cho quái quanh đó, trúng cả quái bay.'),
+  U(3,'Thủy Thần','SSR','splash','#5cc8ff',270,58,1.4,11,{r:1.5,lan:.5,wind:.6,huyDon:true},'Thủy Lưu: xoắn nước thành mũi nhọn phóng thẳng, chạm mục tiêu thì vỡ thành đợt sóng tròn gây 50% sát thương cho quái quanh đó, trúng cả quái bay.'),
   U(4,'Vũ Thuật','R','splash','#7fb4ff',120,11,1.2,5.6,{r:1.7,wind:.55,don:true},'Gọi đám mây nhỏ bay tới trút mưa lên nhóm quái.'),
   U(5,'Thanh Đằng','SR','single','#5fbf4a',150,34,1.8,8,{air:false,wind:.4},'Mộc Linh Xuyên Kích: gọi dây leo mọc dưới chân quái, phóng gai gỗ vào 1 mục tiêu mặt đất.'),
   U(6,'Lặng Thinh','SSR','line','#a99be0',250,75,1.5,12,{xuyen:2,wind:.7,kieu:'Xuyên 2 mục tiêu'},'Hắc Quang: tụ ma lực trong lòng bàn tay rồi phóng tia đen tím, xuyên tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),

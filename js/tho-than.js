@@ -3,7 +3,7 @@
 // Khớp riêng: "cl" "cr" áo choàng hai bên, "kl" "kr" khuyên rủ ở ngọn tóc.
 import * as THREE from 'three';
 import { nhip34 } from './ult.js';
-import { NanUnit, V, PI, TAU, em, mix, dau, matDiu, pha } from './nan-unit.js';
+import { NanUnit, V, PI, TAU, em, mix, dau, matSac, pha } from './nan-unit.js';
 export const PIVOT34 = { body: [0, 0, 0], head: [0, 2.6, 0], la: [-.31, 2.24, 0], ra: [.31, 2.24, 0], lb: [0, -.44, 0, 'la'], rb: [0, -.44, 0, 'ra'], ll: [0, 1, 0], rl: [0, 1, 0], cl: [-.3, 2.3, -.02], cr: [.3, 2.3, -.02], kl: [-1.18, 1.47, .1, 'head'], kr: [1.18, 1.47, .1, 'head'] };
 const DA = '#f6dcca', DA2 = '#e8c2ab', NAU = ['#4a3120', '#6f4f35', '#94704e'], VAY = ['#5b4029', '#7a583a', '#a47c56'], TOC = ['#3a2415', '#5c3d26', '#8a6242'], VG = ['#b97808', '#f2b21c', '#ffe27a'], KEM = ['#c9a48d', '#f0d6c4', '#fff0e4'], LA = [['#3d2919', '#5c4129', '#7d5d40'], ['#6a5039', '#92775a', '#b8a081']], G = PI / 180, kc = x => Math.max(0, Math.min(1, x));
 // lá đá, cánh pha lê: thoi dài có sống giữa, hai nửa hai sắc rõ mặt cắt
@@ -38,15 +38,15 @@ export function thoThan(f) {
     [[60, .5, .11], [25, .74, .13], [-8, .74, .13]].forEach(([g, L, w]) => la(n, 'body', [e * .2, 2.32, -.12], [e * Math.cos(g * G), Math.sin(g * G), -.5], [e * .3, .3, -1], L, w, LA[0], { go: .35 })); }
   hoa(n, 'body', [0, 2.2, .185], .235, .12);
   /* ---- mặt ---- */
-  n.hop('head', DA, [0, .4, 0], [.8, .78, .76], 0, .14, 4.2); matDiu(n, { tren: '#a8671a', duoi: '#ffd37a', vien: '#6d4014', mi: '#4a2c1a', may: '#5c3d26', mui: '#cf9d83', moi: '#c0675a' });
+  n.hop('head', DA, [0, .4, 0], [.8, .78, .76], 0, .14, 4.2); matSac(n, { tren: '#ff5a0c', duoi: '#ffc040', vien: '#3a1206', mi: '#170c08', may: '#22140c', mui: '#b9806a', moi: '#6b0f1c', moi2: '#a3202e', bong: '#e0a184' });
   /* ---- tóc vấn cao: mặt trước và mặt sau tỏa quạt từ chân tóc tới vành, hai đầu cuộn tròn như vân gỗ ---- */
   const VANH = new THREE.CatmullRomCurve3([[0, 1.5], [.42, 1.56], [.82, 1.76], [1.16, 1.98], [1.42, 1.97], [1.52, 1.76], [1.38, 1.46], [1.08, 1.12], [.76, .82], [.47, .56], [.4, .34]].map(([x, y]) => V(x, y, 0))), ngoai = s => VANH.getPointAt(s), chan = s => V(.41 * em(s * 1.5), s < .62 ? .74 - .02 * s : mix(.728, .34, (s - .62) / .38), 0), C0 = V(1.24, 1.68, 0);
-  for (const e of [-1, 1]) for (const m of [1, -1]) n.mat('head', 40, 120, (t, s0) => { const s = m * e > 0 ? 1 - s0 : s0, A = chan(s), B = ngoai(s), p = A.lerp(B, t ** .92), d = Math.hypot(p.x - C0.x, (p.y - C0.y) * .85), cuon = kc(1.35 - d / .3), van = Math.cos(s * 74 + Math.sin(t * 5 + s * 9) * .8), vong = Math.cos(d * 62), g = mix(van, vong, em(cuon)), day = mix(.43, .24, em(p.x / 1.3)), z = day * Math.sqrt(Math.max(0, 1 - t ** 3.2)) * (m > 0 ? 1 : 1.02) + .016 * g * (1 - t ** 6); return [V(p.x * e, p.y, m * z - .04), pha(pha(TOC[0], TOC[1], .5 + .5 * g), TOC[2], .5 * kc(g) * (.3 + .7 * kc(Math.sin(t * PI))))]; });
+  for (const e of [-1, 1]) for (const m of [1, -1]) n.mat('head', 40, 120, (t, s0) => { const s = m * e > 0 ? 1 - s0 : s0, A = chan(s), B = ngoai(s), p = A.lerp(B, t ** .92), d = Math.hypot(p.x - C0.x, (p.y - C0.y) * .85), cuon = kc(1.35 - d / .3), van = Math.cos(s * 74 + Math.sin(t * 5 + s * 9) * .8), vong = Math.cos(d * 62), g = mix(van, vong, em(cuon)), day = mix(.43, .24, em(p.x / 1.3)), z = day * Math.sqrt(Math.max(0, 1 - t ** 3.2)) * (m > 0 ? 1 : 1.02) + .016 * g * (1 - t ** 6) * em(t * 7); return [V(p.x * e, p.y, m * z - .04), pha(pha(TOC[0], TOC[1], .5 + .5 * g), TOC[2], .5 * kc(g) * (.3 + .7 * kc(Math.sin(t * PI))))]; });
   n.bo('head', -.42, .78, y => [y < .1 ? mix(.24, .33, (y + .42) / .52) : .37, .22, 0, -.15], TOC[1], .12, { n: 3.6 }); for (let i = 0; i < 9; i++) { const q = PI + (i / 8 - .5) * 2.3, s = Math.sin(q), c = Math.cos(q); n.soi('head', [[s * .36, .8, c * .3 - .1], [s * .42, .45, c * .34 - .12], [s * .38, .05, c * .32 - .13], [s * .28, -.4 - .06 * Math.cos((i - 4) * .7), c * .26 - .12]], .115, [TOC[0], TOC[1], '#6d4a30'], { S: 18, tu: .5 }); }
   hoa(n, 'head', [0, .93, .47], .33, .16);
   /* ---- cánh pha lê ở thái dương, khuyên rủ ---- */
   for (const e of [-1, 1]) { [[4, .56, .075], [24, .5, .08], [45, .42, .08], [67, .36, .075], [90, .3, .07], [115, .25, .065], [140, .22, .06]].forEach(([g, L, w], i) => la(n, 'head', [e * (.45 + .015 * i), .53, .16 - i * .012], [e * Math.sin(g * G), Math.cos(g * G), .02], [e * .35, .1, 1], L, w, VG, { go: .5, dinh: .4 })); [[14, .34, .055], [38, .3, .055], [62, .25, .05]].forEach(([g, L, w]) => la(n, 'head', [e * .45, .53, .2], [e * Math.sin(g * G), Math.cos(g * G), .12], [e * .3, .1, 1], L, w, ['#d08c10', '#ffc93a', '#fff0a6'], { go: .5 }));
-    n.cau('head', '#ffd9a0', [e * .455, .515, .235], .052, 1); tinh(n, 'head', [e * .455, .27, .225], [0, 1, 0], .2, .068, VG, { vai: .25, k: 4, xoay: .5 }); n.cau('head', VG[1], [e * .82, .74, .08], .026, 1); tinh(n, 'head', [e * .82, .55, .08], [0, 1, 0], .165, .05, VG, { vai: .2, k: 4, xoay: .5 });
+    n.cau('head', '#ffd9a0', [e * .425, .325, .07], .044, 1); tinh(n, 'head', [e * .437, .15, .072], [0, 1, 0], .145, .056, VG, { vai: .25, k: 4, xoay: .5 }); n.cau('head', VG[1], [e * .82, .74, .08], .026, 1); tinh(n, 'head', [e * .82, .55, .08], [0, 1, 0], .165, .05, VG, { vai: .2, k: 4, xoay: .5 });
     const k = e < 0 ? 'kl' : 'kr'; n.cau(k, VG[1], [0, 0, 0], .042, 1); tinh(n, k, [0, -.46, 0], [0, 1, 0], .43, .1, VG, { vai: .12, k: 4, xoay: .5 }); }
   f.mem = n.xong();
 }

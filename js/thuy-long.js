@@ -1,4 +1,4 @@
-// Thủy Long: con rồng nước của Thủy Triều cấp 5. DuongRong: đường bay đã lấy mẫu đều. thuyLong: thân dựng lại mỗi khung hình theo đường bay, đầu là một khối riêng gắn ở mũi.
+// Thủy Long: con rồng nước của Thủy Thần cấp 5. DuongRong: đường bay đã lấy mẫu đều. thuyLong: thân dựng lại mỗi khung hình theo đường bay, đầu là một khối riêng gắn ở mũi.
 import * as THREE from 'three';
 import { Mat } from './mong-du.js';
 import { V, PI, TAU, clamp } from './vfx-dia-chan.js';
