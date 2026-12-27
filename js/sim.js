@@ -199,10 +199,15 @@ export class Sim {
     if (!U || !u || this.over) return 'Chưa đặt nhân vật này'; if (this.ults[id] > 0) return `Còn ${Math.ceil(this.ults[id])} giây hồi chiêu`; if (!all.length && !U.always) return U.local ? (!u.d.air && this.alive().some(e => e.k.fly && Math.hypot(e.x - u.x, e.z - u.z) <= tamUlt(U, u)) ? 'Chỉ có quái bay ở gần, chiêu này không đánh quái bay' : 'Chưa có quái trong tầm đánh') : u.d.air ? 'Chưa có quái để đánh' : 'Chưa có quái đất để đánh';
     const khong = U.can?.(this, u); if (khong) return khong;
     // nhắm vào chỗ đông quái nhất, riêng Thần Ảnh và Tí Hon nhắm con nhiều máu nhất
+    this.ults[id] = U.cdU ? U.cdU(u) : U.cd; (this.my.da ||= {})[id] = 1; this.banUlt(id, U, u, all);
+    // chiêu "ca": mọi con cùng loại đang có quái trong tầm cùng ra chiêu một lượt
+    if (U.ca) for (const o of this.units.filter(o => o !== u && o.id === id && o.o === this.me)) { const l = this.voiToi(o, U); if (l.length) this.banUlt(id, U, o, l, 1); } return null;
+  }
+  banUlt(id, U, u, all, phu = 0) {
     const c = id === 14 || id === 28 ? all.reduce((a, b) => !a || b.hp > a.hp ? b : a, null) : id === 2 || id === 17 ? this.strongest() : all.map(e => [e, all.filter(o => Math.hypot(o.x - e.x, o.z - e.z) < 10).length]).sort((a, b) => b[1] - a[1])[0]?.[0];
     const at = !c ? { x: u.x, z: u.z } : U.don ? this.don(c, U.don.call ? U.don(u) : U.don) : { x: c.x, z: c.z };
-    this.ults[id] = U.cdU ? U.cdU(u) : U.cd; (this.my.da ||= {})[id] = 1; this.emit('ult', { u, U, at, uid: c?.uid, foes: all.map(e => ({ x: e.x, z: e.z, fly: e.k.fly })), allies: this.units.map(o => ({ x: o.x, z: o.z, id: o.id })) });
-    U.run(this, u, u.s.dmg * this.boost(u) * (U.k || 1), all, c, at, this.luanPhien(u)); return null;
+    this.emit('ult', { phu, u, U, at, uid: c?.uid, foes: all.map(e => ({ x: e.x, z: e.z, fly: e.k.fly })), allies: this.units.map(o => ({ x: o.x, z: o.z, id: o.id })) });
+    U.run(this, u, u.s.dmg * this.boost(u) * (U.k || 1), all, c, at, this.luanPhien(u));
   }
   startWave() {
     if (this.active || this.over || this.wave >= this.stage.waves) return false;
