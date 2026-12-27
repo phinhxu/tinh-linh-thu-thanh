@@ -469,7 +469,7 @@ let trumNay = 0;                     // thanh máu trùm to ở giữa phía tr�
 function trum() {
   const s = battle.sim, L = s.enemies.filter(e => e.k.boss && !e.dead && e.hp > 0), h = $('#trum'); $('#conq').textContent = s.enemies.filter(e => !e.dead).length; h.hidden = !L.length; if (!L.length) { trumNay = battle.trumTo = 0; return; }
   const e = L.find(e => e.uid === trumNay) || L.sort((a, b) => b.max - a.max)[0];
-  if (e.uid !== trumNay) { trumNay = e.uid; h.innerHTML = `<span class="mat"><img src="assets/foes/${e.k.art}.webp" alt=""></span><div class="phai"><div class="ten"><em>TRÙM</em><b>${e.k.name}</b><i></i></div><div class="mau"><span class="tre"></span><span class="con"></span><span class="chia"></span><span class="giap"></span><span class="vach">${(e.k.pha?.nguong || []).map(n => `<i style="left:${n * 100}%"></i>`).join('')}</span><span class="chu"></span></div></div>`; }
+  if (e.uid !== trumNay) { trumNay = e.uid; h.innerHTML = `<span class="mat"><img src="assets/foes/${e.k.art}.webp" alt=""></span><div class="phai"><div class="ten"><em>TRÙM</em><b>${e.k.name}</b><i></i></div><div class="mau"><span class="tre"></span><span class="con"></span><span class="giap"></span><span class="vach">${(e.k.pha?.nguong || []).map(n => `<i style="left:${n * 100}%"></i>`).join('')}</span><span class="chu"></span></div></div>`; }
   battle.trumTo = e.uid; h.style.setProperty('--k', Math.max(0, e.hp / e.max)); h.style.setProperty('--g', e.k.khien && e.shield > 0 ? Math.min(1, e.shield / (e.max * e.k.khien)) : 0);
   const so = v => Math.ceil(v).toLocaleString('vi-VN'); h.querySelector('.chu').textContent = `${so(e.hp)} / ${so(e.max)}`; h.querySelector('.ten i').textContent = L.length > 1 ? `x${L.length}` : e.k.pha ? `Giai đoạn ${e.ph || 1}` : '';
 }
