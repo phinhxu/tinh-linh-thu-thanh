@@ -2,12 +2,16 @@
 import { MAY_CHU, MAY_CHU_CU } from './cau-hinh.js';
 import { dong, moGoi } from './luu.js';
 const KHOA = 'tinh-linh-thu-thanh-tk', CU = 'tinh-linh-thu-thanh-truoc-khi-vao'; let tk = null, hen = 0, dangGui = null, tre = 4000, hetPhien = () => {}, doi = () => {}, coThu = () => {}, layLuu = null;
-const SB = !!MAY_CHU.url, VER = SB ? 2 : 1; export const bat = SB || !!MAY_CHU_CU; try { tk = JSON.parse(localStorage.getItem(KHOA)); } catch { /* chưa có */ } if (!tk?.id || !tk.the) tk = null;
+const SB = !!MAY_CHU.url, VER = SB ? 2 : 1; export const bat = SB || !!MAY_CHU_CU; 
+// không tích Ghi nhớ đăng nhập: khóa phiên nằm ở sessionStorage, đóng game là mất. TAM đánh dấu bản lưu trên máy thuộc về phiên đó, để lần mở sau dọn đi
+const TAM = KHOA + '-tam'; let tam = false; try { tk = JSON.parse(localStorage.getItem(KHOA)); if (!tk) { tk = JSON.parse(sessionStorage.getItem(KHOA)); tam = !!tk; } } catch { /* chưa có */ } if (!tk?.id || !tk.the) tk = null;
 // tài khoản đang đăng nhập ở máy chủ cũ: hỏi lại mã số một lần để chuyển sang máy chủ mới, tiến trình trên máy giữ nguyên
 let chuyen = SB && tk && tk.v !== 2 ? tk.id : ''; if (chuyen) tk = null; export const canChuyen = () => chuyen;
  const noCu = !!tk?.no; let cho = !!tk;      // cho: chưa biết bản nào mới nhất thì chưa gửi gì lên
-export const dangVao = () => tk; const giu = () => { try { tk ? localStorage.setItem(KHOA, JSON.stringify(tk)) : localStorage.removeItem(KHOA); } catch { /* máy không cho lưu */ } };
-export const LOI = { 'trung-id': 'ID này đã có người dùng, hãy chọn ID khác', 'id-sai': 'ID dài 3 tới 16 ký tự, chỉ gồm chữ không dấu, số và dấu _', 'ma-sai-dang': 'Mã số dài 6 tới 12 chữ số', sai: 'Sai ID hoặc mã số', ban: 'Máy chủ đang bận, hãy thử lại sau ít phút', mang: 'Không kết nối được, hãy kiểm tra mạng rồi thử lại' };
+export const dangVao = () => tk; const giu = () => { try { const [A, B] = tam ? [sessionStorage, localStorage] : [localStorage, sessionStorage]; B.removeItem(KHOA); tk ? A.setItem(KHOA, JSON.stringify(tk)) : A.removeItem(KHOA); tk && tam ? localStorage.setItem(TAM, '1') : localStorage.removeItem(TAM); } catch { /* máy không cho lưu */ } };
+export const datNho = nho => { tam = !nho; };
+export function hetTam() { try { if (tk || !localStorage.getItem(TAM)) return; localStorage.setItem(CU, dong(layLuu())); localStorage.removeItem(TAM); hetPhien(true); } catch { /* máy không cho lưu */ } }
+export const LOI = { 'trung-id': 'Tên này đã có người dùng, hãy chọn tên khác', 'id-sai': 'Tên tài khoản dài 3 tới 16 ký tự, chỉ gồm chữ không dấu, số và dấu _', 'ma-sai-dang': 'Mật khẩu dài 6 tới 12 chữ số', sai: 'Sai tên tài khoản hoặc mật khẩu', ban: 'Máy chủ đang bận, hãy thử lại sau ít phút', mang: 'Không kết nối được, hãy kiểm tra mạng rồi thử lại' };
 async function goi(viec, d, o = {}, cu = !SB) {
   const c = new AbortController(), h = setTimeout(() => c.abort(), 25000);
   try { const q = { viec, ...d }, r = await (cu ? fetch(MAY_CHU_CU, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q), signal: c.signal, ...o }) : fetch(`${MAY_CHU.url.replace(/\/+$/, '')}/rest/v1/rpc/tai_khoan`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MAY_CHU.khoa }, body: JSON.stringify({ q }), signal: c.signal, ...o })), k = await r.json(); if (typeof k?.thu === 'number') coThu(k.thu); return k; } catch { return { loi: 'mang' }; } finally { clearTimeout(h); }
@@ -42,4 +46,4 @@ export async function gui() {
   if (!r.ok) { tre = Math.min(12e4, tre * 2); hen = setTimeout(gui, tre); doi(); return false; } tre = 4000; tk.luc = r.luc; if (dong(layLuu()) === luu) tk.no = 0; else hen = setTimeout(gui, tre); giu(); doi(); return true;
 }
 export async function ra() { if (!await gui()) return false; const t = tk; tk = null; giu(); goi('ra', t || {}); return true; }
-if (bat) { addEventListener('storage', e => { if (e.key !== KHOA) return; let m = null; try { m = JSON.parse(e.newValue); } catch { /* bỏ qua */ } if ((m?.the || '') !== (tk?.the || '')) location.reload(); }); addEventListener('online', () => tk?.no && gui()); document.addEventListener('visibilitychange', () => { if (document.hidden && tk?.no && !cho && !dangGui) { const luu = dong(layLuu()); goi('luu', { ...tk, luu }, luu.length < 6e4 ? { keepalive: true } : {}).then(r => { if (r.ok && tk && dong(layLuu()) === luu) { tk.no = 0; tk.luc = r.luc; giu(); clearTimeout(hen); } }); } }); }
+if (bat) { addEventListener('storage', e => { if (e.key !== KHOA || tam) return; let m = null; try { m = JSON.parse(e.newValue); } catch { /* bỏ qua */ } if ((m?.the || '') !== (tk?.the || '')) location.reload(); }); addEventListener('online', () => tk?.no && gui()); document.addEventListener('visibilitychange', () => { if (document.hidden && tk?.no && !cho && !dangGui) { const luu = dong(layLuu()); goi('luu', { ...tk, luu }, luu.length < 6e4 ? { keepalive: true } : {}).then(r => { if (r.ok && tk && dong(layLuu()) === luu) { tk.no = 0; tk.luc = r.luc; giu(); clearTimeout(hen); } }); } }); }
