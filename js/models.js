@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { treo13, haoQuang13, song13 } from './vfx-den.js';
 import { dang1 } from './vfx-gio.js';
 import { dang4 } from './vfx-mua.js';
-import { vuThuat, haoQuang4 } from './vu-thuat.js';
+import { vuThuat } from './vu-thuat.js';
 import { phongLinh, haoQuang1, nen1 } from './phong-linh.js';
 import { xoaSo, haoQuang12, dang12, song12 } from './xoa-so.js';
 import { vangVong, haoQuang27, dang27, song27 } from './vang-vong.js';
@@ -31,8 +31,8 @@ import { suongMu, dang10 } from './suong-mu.js';
 import { haoQuang10, song10 } from './vfx-suong-mu.js';
 import { coMoc, MOC, dang5 } from './co-moc.js';
 import { haoQuang5, song5 } from './vfx-co-moc.js';
-import { guongSoi, GUONG_G, dang18 } from './guong-soi.js';
-import { haoQuang18, song18 } from './vfx-guong-soi.js';
+import { luuLy, dang18 } from './luu-ly.js';
+import { haoQuang18, song18 } from './vfx-luu-ly.js';
 import { mongDu, MO, dang29 } from './mong-du.js';
 import { haoQuang29, song29 } from './vfx-mong-du.js';
 import { huyenAm, dang16 } from './huyen-am.js';
@@ -55,7 +55,7 @@ const SRC = {
   box: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.IcosahedronGeometry(.5, 1), cyl: new THREE.CylinderGeometry(.5, .5, 1, 10), cone: new THREE.ConeGeometry(.5, 1, 10),
   pyr: new THREE.ConeGeometry(.6, 1, 4).rotateY(Math.PI / 4), octa: new THREE.OctahedronGeometry(.5), ring: new THREE.TorusGeometry(.5, .07, 6, 18), arc: new THREE.TorusGeometry(.5, .07, 6, 14, Math.PI),
 };
-Object.assign(SRC, CLOTHS, NIGHT, CLOUDS, SNAKES, VOLTS, MO, GUONG_G, MOC); SRC.bell = new THREE.CylinderGeometry(.27, .5, 1, 16); SRC.cone2 = new THREE.ConeGeometry(.5, 1, 14); SRC.ball2 = new THREE.SphereGeometry(.5, 14, 10);
+Object.assign(SRC, CLOTHS, NIGHT, CLOUDS, SNAKES, VOLTS, MO, MOC); SRC.bell = new THREE.CylinderGeometry(.27, .5, 1, 16); SRC.cone2 = new THREE.ConeGeometry(.5, 1, 14); SRC.ball2 = new THREE.SphereGeometry(.5, 14, 10);
 SRC.cylx = new THREE.CylinderGeometry(.5, .5, 1, 14).rotateZ(-Math.PI / 2);
 for (const k in SRC) if (SRC[k].index) SRC[k] = SRC[k].toNonIndexed();
 export const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), GLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -121,7 +121,7 @@ const MODEL = {
   15: ruNgu,
   16: huyenAm,
   17: tiHon,
-  18: guongSoi,
+  18: luuLy,
   19: hoiQuy,
   20: daDiep,
   21: keoNgot,
@@ -148,7 +148,7 @@ export function makeFigure(id, ghost) {
   const { parts, scale, joint } = cache.get(id), root = new THREE.Group(), J = {}; root.scale.setScalar(scale * 1.12);
   for (const k in joint) { const [x, y, z, up = 'body'] = joint[k]; J[k] = new THREE.Group(); J[k].position.set(x, y, z); (k === 'body' ? root : J[up]).add(J[k]); }
   for (const p of parts) { const m = new THREE.Mesh(p.g, ghost || (p.glow ? THANG : p.mem ? MEM : THAN)); m.castShadow = !ghost; J[p.j].add(m); }
-  if (id === 8 && !ghost) haoQuang8(J); if (id === 35 && !ghost) haoQuang35(J); if (id === 36 && !ghost) haoQuang36(J); if (id === 31 && !ghost) haoQuang31(J); if (id === 32 && !ghost) haoQuang32(J); if (id === 12 && !ghost) haoQuang12(J); if (id === 27 && !ghost) haoQuang27(J); if (id === 19 && !ghost) haoQuang19(J); if (id === 23 && !ghost) haoQuang23(J); if (id === 1 && !ghost) haoQuang1(J); if (id === 4 && !ghost) haoQuang4(J); if (id === 34 && !ghost) haoQuang34(J); if (id === 3 && !ghost) haoQuang3(J); if (id === 6 && !ghost) haoQuang6(J); if (id === 2 && !ghost) haoQuang2(J); if (id === 33 && !ghost) haoQuang33(J); if (id === 22 && !ghost) haoQuang22(J); if (id === 11 && !ghost) sang11(J);  if (id === 13 && !ghost) haoQuang13(J); if (id === 16 && !ghost) haoQuang16(J); if (id === 29 && !ghost) haoQuang29(J); if (id === 18 && !ghost) haoQuang18(J); if (id === 5 && !ghost) haoQuang5(J); if (id === 10 && !ghost) haoQuang10(J);  if (id === 15 && !ghost) haoQuang15(J); if (id === 25 && !ghost) haoQuang25(J); if (id === 14 && !ghost) haoQuang14(J); if (id === 30 && !ghost) haoQuang30(J); if (id === 26 && !ghost) haoQuang26(J); if (id === 20 && !ghost) haoQuang20(J); if (id === 7 && !ghost) haoQuang7(J);
+  if (id === 8 && !ghost) haoQuang8(J); if (id === 35 && !ghost) haoQuang35(J); if (id === 36 && !ghost) haoQuang36(J); if (id === 31 && !ghost) haoQuang31(J); if (id === 32 && !ghost) haoQuang32(J); if (id === 12 && !ghost) haoQuang12(J); if (id === 27 && !ghost) haoQuang27(J); if (id === 19 && !ghost) haoQuang19(J); if (id === 23 && !ghost) haoQuang23(J); if (id === 1 && !ghost) haoQuang1(J); if (id === 34 && !ghost) haoQuang34(J); if (id === 3 && !ghost) haoQuang3(J); if (id === 6 && !ghost) haoQuang6(J); if (id === 2 && !ghost) haoQuang2(J); if (id === 33 && !ghost) haoQuang33(J); if (id === 22 && !ghost) haoQuang22(J); if (id === 11 && !ghost) sang11(J);  if (id === 13 && !ghost) haoQuang13(J); if (id === 16 && !ghost) haoQuang16(J); if (id === 29 && !ghost) haoQuang29(J); if (id === 18 && !ghost) haoQuang18(J); if (id === 5 && !ghost) haoQuang5(J); if (id === 10 && !ghost) haoQuang10(J);  if (id === 15 && !ghost) haoQuang15(J); if (id === 25 && !ghost) haoQuang25(J); if (id === 14 && !ghost) haoQuang14(J); if (id === 30 && !ghost) haoQuang30(J); if (id === 26 && !ghost) haoQuang26(J); if (id === 20 && !ghost) haoQuang20(J); if (id === 7 && !ghost) haoQuang7(J);
   return { root, J };
 }
 // dáng đứng và động tác ra chiêu. a: 0..1 cường độ đòn, side: tay đang đánh

@@ -36,7 +36,7 @@ export const UNITS = [
   U(15,'Mộng Linh','R','single','#8cc8f2',120,18,1.8,8,{wind:.4},'Mộng Quang: phóng ngôi sao giấc mơ vào 1 mục tiêu, trúng cả quái bay.'),
   U(16,'Huyền Âm Nhạc Sư','SR','support','#f58cc4',230,0,1,5,{haste:.15,skill:'Khúc Nhạc Tăng Tốc'},'Nữ ca sư áo lông vũ cất tiếng hát trong trẻo, tăng tốc độ đánh cho đồng đội trong tầm: 15% ở cấp 1 tới 33% ở cấp 5.'),
   U(17,'Tí Hon','R','single','#ffc93c',70,18,1.5,8,{wind:.35},'Hạt Nắng: ném hạt nắng tí hon bay nhanh vào 1 mục tiêu, trúng cả quái bay.'),
-  U(18,'Lưu Ly','SR','chain','#4fc79a',170,35,1.6,8,{n:3,phan:.6,wind:.35,kieu:'Phản xạ'},'Kính Quang Phản Xạ: bắn đạn ngọc vào 1 con, tia sáng bật sang tối đa 2 con gần đó với 60% sát thương.'),
+  U(18,'Lưu Ly','SR','chain','#5fcfc0',170,35,1.6,8,{n:3,phan:.6,wind:.35,kieu:'Phản xạ'},'Kính Quang Phản Xạ: bắn đạn ngọc vào 1 con, tia sáng bật sang tối đa 2 con gần đó với 60% sát thương.'),
   U(19,'Hồi Quy','SSR','splash','#a78bd0',260,65,1.5,12,{r:2.5,lan:.6,wind:.7,don:true},'Thời Khắc Đảo Chiều: tạo vòng thời gian trước lòng bàn tay, phóng luồng năng lượng tím trắng làm quanh mục tiêu tua ngược rồi nổ thành vòng xung kích, mục tiêu chính chịu trọn sát thương, quái quanh đó chịu 60%, trúng cả quái bay.'),
   U(20,'Dạ Điệp','SR','single','#b79bff',150,35,1.5,9,{wind:.6},'Mộng Điệp: thả một con bướm đen tím bay tới 1 mục tiêu, trúng cả quái bay.'),
   U(21,'Kẹo Ngọt','R','support','#ff9ab5',140,0,1,4.2,{buff:.035,even:true,tiec:true,skill:'Tiệc Ngọt Sức Mạnh'},'Cô tiên bông gòn tí hon bay lơ lửng, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: 3,5% mỗi cấp, cấp 5 là 17,5%.'),
