@@ -42,7 +42,7 @@ export const UNITS = [
   U(21,'Kẹo Ngọt','R','support','#ff9ab5',140,0,1,4.2,{buff:.035,even:true,tiec:true,skill:'Tiệc Ngọt Sức Mạnh'},'Cô bé kẹo bông tí hon, mở tiệc đầu mỗi đợt quái, tăng sát thương đồng đội trong tầm: 3,5% mỗi cấp, cấp 5 là 17,5%.'),
   U(22,'Khổng Lồ','SR','splash','#35d6b8',190,40,1.9,4.4,{r:2.2,air:false,wind:.4},'Nắm đấm đá nện nứt đất, đau cả quái đứng gần.'),
   U(23,'Xuyên Thấu','SSR','line','#f0b45a',270,46,1.5,7.5,{xuyen:2,wind:.62,kieu:'Xuyên 2 mục tiêu'},'Vũ Lụa Xuyên Ảnh: đưa dải lụa cam chui qua cổng không gian, vọt ra xuyên thẳng qua tối đa 2 mục tiêu trên cùng đường bay, trúng cả quái bay.'),
-  U(24,'Cung Thủ','R','single','#6fbf4a',100,22,1.3,7.5,{},'Bắn xa, đánh được quái bay.'),
+  U(24,'Cung Thủ','R','single','#f0b93f',100,22,1.3,7.5,{},'Bắn xa, đánh được quái bay.'),
   U(25,'Bong Bóng','R','splash','#79d4ff',110,17,1.5,8,{r:2,lan:.6,wind:.4},'Thủy Phiến: thổi bong bóng xà phòng vào 1 mục tiêu, vỡ ra gây 60% sát thương cho quái quanh đó, trúng cả quái bay.'),
   U(26,'Tuyết Sơn','SR','single','#a9d8ff',180,45,1.8,9,{wind:.7,slow:.25,slowT:2},'Băng Tiễn: kết tinh thể băng thành mũi nhọn, phóng vào 1 mục tiêu và phủ băng làm chậm 25% trong 2 giây, trúng cả quái bay.'),
   U(27,'Thiên Vịnh','SSR','single','#ff8fd2',260,34,1.5,8,{wind:.6},'Âm Ba Hồng Ngọc: ngân một nốt cao, hóa thành cầu âm thanh hồng bay vào 1 mục tiêu rồi tỏa vòng cộng hưởng, trúng cả quái bay.'),
