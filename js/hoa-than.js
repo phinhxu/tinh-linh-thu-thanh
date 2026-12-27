@@ -11,9 +11,9 @@ export function hoaThan(f) {
   f.joint = PIVOT37; const n = new NanUnit(), S = dau([.41, .39, .02, .8]);
   /* ---- thân trần, vai rộng, eo thon; từ eo trở xuống là lửa (js/vfx-hoa-than.js) ---- */
   const co = y => { const k = Math.max(0, Math.min(1, (y - 1.5) / .92)); return [.2 + .125 * Math.sin(Math.min(1, k * 1.12) * PI * .55) ** 1.5, .15 + .062 * Math.sin(k * PI * .62)]; }; n.bo('body', 1.42, 2.42, co, DA, .07, { n: 2.6, seg: 40 }); n.bo('body', 2.34, 2.66, () => [.115, .11], DA, .02, { n: 2.6 });
-  /* ---- tay trần, mặt dưới cẳng tay là găng vàng, bàn tay nhỏ ---- */
+  /* ---- tay trần, bàn tay nhỏ ---- */
   for (const [a, b, e] of [['la', 'lb', -1], ['ra', 'rb', 1]]) { n.tien(a, [[-.46, .088, .09, DA], [-.22, .092, .096, DA], [0, .1, .11, DA], [.08, .078, .09, DA], [.12, .01, .01, DA]], { n: 2.3, seg: 22 }); n.cau(b, DA, [0, 0, 0], .092, 1);
-    n.mat(b, 16, 30, (u, v) => { const q = v * TAU, r = mix(.09, .066, u), d = Math.sin(q) * -e; return [V(-Math.sin(q) * r, -.45 * u, -Math.cos(q) * r), u > .04 && d > .15 + .25 * Math.abs(u - .5) ? pha(VANG, VANG2, d - .3) : DA]; }, 1); n.bo(b, -.6, -.42, () => [.052, .075], DA, .035, { n: 2.8 }); for (let i = 0; i < 4; i++) n.hop(b, DA, [e * .012, -.655 + (i === 0 || i === 3 ? .018 : 0), -.054 + i * .036], [.036, .16, .032], [0, 0, e * .1], .015, 3); }
+    n.mat(b, 16, 30, (u, v) => { const q = v * TAU, r = mix(.09, .066, u); return [V(-Math.sin(q) * r, -.45 * u, -Math.cos(q) * r), DA]; }, 1); n.bo(b, -.6, -.42, () => [.052, .075], DA, .035, { n: 2.8 }); for (let i = 0; i < 4; i++) n.hop(b, DA, [e * .012, -.655 + (i === 0 || i === 3 ? .018 : 0), -.054 + i * .036], [.036, .16, .032], [0, 0, e * .1], .015, 3); }
   /* ---- mặt, băng trán đỏ hình khiên, mặt trời vàng, tai nhọn dài ---- */
   n.hop('head', DA, [0, .4, 0], [.8, .78, .76], 0, .14, 4.2); matThan(n, { tren: '#ffc3a0', duoi: '#e4552c', vien: '#8f3320', mi: '#4a2018', may: '#a9783a', mui: '#c98f80', moi: '#9c5448' });
   n.mat('head', 6, 60, (u, v) => { const q = mix(-1.45, 1.45, v), s = Math.sin(q), c = Math.cos(q), r = 1 / ((Math.abs(s) / .414) ** 4.2 + (Math.abs(c) / .394) ** 4.2) ** (1 / 4.2), x = s * r, y = mix(.565 - .085 * Math.max(0, 1 - Math.abs(x) / .13), .79, u); return [V(x, y, c * r - Math.max(0, y - .68) ** 1.4 * .5), pha(DO, DO2, .75 * Math.abs(s) + .15 * (1 - u))]; });
@@ -38,6 +38,10 @@ export function hoaThan(f) {
     long(8, .05, 5, 50, 1.5, s => .32 + .82 * s, s => .19 + .1 * s, ['#ffd02c', '#ffbe16', '#ffe680']);
   }
   f.mem = n.xong();
+  // uốn đôi cánh cong ra phía trước: càng xa thân càng đưa tới, đầu lông dưới hơi khum vào
+  const uon = (x, y) => .4 * Math.abs(x) ** 1.7 + .07 * Math.max(0, -y) ** 1.4 * Math.min(1, Math.abs(x) * 2);
+  for (const { j, g } of f.mem) if (j === 'cl' || j === 'cr') { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), d = .68 * Math.abs(x) ** .7 * Math.sign(x), c = 1 / Math.hypot(1, d); P.setZ(i, P.getZ(i) + uon(x, y)); const a = N.getX(i), b = N.getZ(i); N.setXYZ(i, (a - b * d) * c, N.getY(i), (b + a * d) * c); } }
+  for (const j of ['cl', 'cr']) for (const [p] of NGON37[j]) p[2] += uon(p[0], p[1]);
 }
 const DUOI = V(0, -1, 0), qa = new THREE.Quaternion(), tay = (J, e, U, L, lan = 0) => { const A = J[e < 0 ? 'la' : 'ra'], B = J[e < 0 ? 'lb' : 'rb']; qa.setFromUnitVectors(DUOI, U.normalize()); A.quaternion.copy(qa); B.quaternion.copy(qa).invert().multiply(new THREE.Quaternion().setFromAxisAngle(L.normalize(), lan * e).multiply(new THREE.Quaternion().setFromUnitVectors(DUOI, L))); };
 /* ---- dáng: khoanh tay lơ lửng, cánh vỗ chậm ---- */
