@@ -1,0 +1,36 @@
+// Mục Thống kê: người chơi thật thắng thua ra sao ở từng màn. Số do game tự gửi về (js/thong-ke.js), máy chủ gộp lại (public.quan_tri_so)
+import { byId } from '../js/data.js';
+import { WORLDS, makeStage } from '../js/worlds.js';
+let H; export const noi = h => { H = h; };
+let L = { w: 0, ngay: 7, ban: 0, nguoi: 1 }, man = null, B = []; const IT = 5;      // IT: dưới bấy nhiêu trận thì chưa kết luận khó dễ
+const goi = (viec, d) => H.goi(viec, d, 'quan_tri_so'), pt = (a, b) => b ? Math.round(a / b * 100) : 0, le = v => v == null ? '' : String(v).replace('.', ',');
+const chon = (k, ds, nhan) => `<label>${nhan}<select data-tk="${k}">${ds.map(([v, t]) => `<option value="${v}" ${+v === L[k] ? 'selected' : ''}>${H.esc(t)}</option>`).join('')}</select></label>`;
+const ava = i => byId[i] ? `<img src="../assets/ava/${i === 8 ? 8 : String(i).padStart(2, '0')}.webp" alt="${byId[i].name}" title="${byId[i].name}" loading="lazy">` : '';
+const muc = (p, n) => n < IT ? ['it', 'Còn ít trận'] : p >= 90 ? ['de', 'Dễ'] : p >= 60 ? ['vua', 'Vừa'] : p >= 35 ? ['khokhan', 'Khó'] : ['thua', 'Rất khó'];
+const cot = (p, n) => `<div class="cotp"><b>${p}%</b><i><s class="${muc(p, n)[0]}" data-p="${Math.round(p / 5) * 5}"></s></i></div>`;
+const ten = n => n === 10 ? 'Vô tận' : `${L.w + 1}-${n + 1}`;
+const tenMan = n => n === 10 ? '' : H.esc(makeStage(L.w, n).title.split(': ')[1] || '');
+const KQ = { 1: ['xanh', 'Thắng'], 0: ['do', 'Thua'], 2: ['', 'Bỏ giữa chừng'] };
+export const dong = () => { man = null; };
+export async function ve() {
+  if (man != null) return chi(); const r = await goi('man', L); if (!r.ok) return H.hong(r); B = r.ban; const c = r.chung, O = Object.fromEntries(r.ds.map(q => [q.n, q]));
+  return `<h2>Thống kê</h2><p class="nho">Game tự ghi mỗi trận của người chơi đã đăng nhập, tính từ lúc có bản cập nhật này. Bấm vào một màn để xem đội hình và từng trận.</p>
+    <div class="chonw">${WORLDS.map((w, i) => `<button data-tkw="${i}" aria-pressed="${i === L.w}">World ${i + 1}, ${w.name}</button>`).join('')}</div>${boLoc()}
+    <div class="so"><div><b>${c.nguoi}</b><span>người chơi</span></div><div><b>${c.tran}</b><span>trận</span></div><div><b>${pt(c.thang, c.tran)}%</b><span>trận thắng</span></div><div><b>${c.bo}</b><span>trận bỏ giữa chừng</span></div></div>
+    <div class="bang gap tk">${c.tran ? `<table><thead><tr><th>Màn</th><th>Tỉ lệ thắng</th><th>Độ khó</th><th class="p">Người chơi</th><th class="p">Trận</th><th class="p">Lần thử tới khi thắng</th><th class="p">Mạng còn khi thắng</th><th class="p">Hay thua ở wave</th><th class="p">Bỏ</th></tr></thead><tbody>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => dongMan(n, O[n])).join('')}</tbody></table>` : '<p class="trong">Chưa có trận nào khớp với lựa chọn ở trên. Người chơi cần tải lại trang game để bắt đầu được ghi.</p>'}</div>
+    <p class="nho cach">Độ khó: Dễ từ 90% thắng, Vừa từ 60%, Khó từ 35%, dưới nữa là Rất khó. Màn chưa đủ ${IT} trận thì chưa xếp. Trận bỏ giữa chừng tính là chưa thắng.</p>`;
+}
+const boLoc = () => `<div class="loctk">${chon('ngay', [[1, '24 giờ qua'], [7, '7 ngày qua'], [30, '30 ngày qua'], [0, 'Từ trước tới nay']], 'Thời gian')}${chon('ban', [[0, 'Mọi bản chỉnh số'], ...B.map(b => [b.so, `Từ bản ${b.so}: ${b.ly_do}`])], 'Bản chỉnh số')}${chon('nguoi', [[1, 'Chơi một mình'], [2, 'Chơi chung phòng'], [0, 'Tất cả']], 'Kiểu chơi')}</div>`;
+function dongMan(n, q) {
+  if (!q) return n === 10 ? '' : `<tr class="rongt"><td><b>${ten(n)}</b> <span class="nho">${tenMan(n)}</span></td><td class="nho" colspan="8">Chưa có trận</td></tr>`; const p = pt(q.thang, q.tran), [k, t] = muc(p, q.tran), vt = n === 10;
+  return `<tr data-tkn="${n}"><td><button class="lk" data-tkn="${n}">${ten(n)}</button> <span class="nho">${tenMan(n)}</span></td><td data-t="Tỉ lệ thắng">${vt ? '' : cot(p, q.tran)}</td><td>${vt ? '' : `<span class="kqm ${k}">${t}</span>`}</td><td class="p" data-t="Người chơi">${q.nguoi}</td><td class="p" data-t="Trận">${q.tran}</td><td class="p" data-t="Lần thử tới khi thắng">${vt ? '' : le(q.lan)}</td><td class="p" data-t="Mạng còn khi thắng">${vt ? '' : le(q.mang)}</td><td class="p" data-t="${vt ? 'Xa nhất' : 'Hay thua ở wave'}">${vt ? `Xa nhất ${q.xa}` : q.dot ? `${q.dot}/${q.tong}` : ''}</td><td class="p" data-t="Bỏ">${q.bo || ''}</td></tr>`;
+}
+async function chi() {
+  const r = await goi('chi', { ...L, n: man }), vt = man === 10; if (!r.ok) return `<button data-tkve>Về bảng các màn</button>${H.hong(r)}`; const T = r.thua.reduce((a, [, c]) => a + c, 0), to = Math.max(1, ...r.thua.map(q => q[1]));
+  return `<div class="hang"><button data-tkve>Về bảng các màn</button><h2>${vt ? `World ${L.w + 1}, ` : 'Màn '}${ten(man)}${tenMan(man) ? `: ${tenMan(man)}` : ''}</h2></div>${boLoc()}
+    <section class="muc"><h3>Nhân vật được dùng</h3>${r.unit.length ? `<div class="bang gap"><table><thead><tr><th>Nhân vật</th><th class="p">Số trận có đặt</th><th class="p">Người dùng</th>${vt ? '' : '<th>Tỉ lệ thắng khi có</th>'}</tr></thead><tbody>${r.unit.filter(u => byId[u.id]).map(u => `<tr><td><span class="tku">${ava(u.id)}<b>${byId[u.id].name}</b><span class="nhan b${byId[u.id].rarity}">${byId[u.id].rarity}</span></span></td><td class="p" data-t="Số trận có đặt">${u.tran}</td><td class="p" data-t="Người dùng">${u.nguoi}</td>${vt ? '' : `<td data-t="Tỉ lệ thắng khi có">${cot(pt(u.thang, u.tran), u.tran)}</td>`}</tr>`).join('')}</tbody></table></div>` : '<p class="nho">Chưa có trận nào.</p>'}</section>
+    ${T ? `<section class="muc"><h3>${vt ? 'Dừng ở wave nào' : 'Thua ở wave nào'} <span class="nho">${T} trận</span></h3><ul class="tkw">${r.thua.map(([d, c]) => `<li><span>Wave ${d}</span><i><s data-p="${Math.max(5, Math.round(c / to * 20) * 5)}"></s></i><b>${c}</b></li>`).join('')}</ul></section>` : ''}
+    <section class="muc"><h3>Trận gần đây</h3>${r.gan.length ? `<div class="bang gap"><table><thead><tr><th>Người chơi</th><th>Đội mang vào</th><th class="p">Lần thử</th><th>Kết quả</th><th class="p">Mạng còn</th><th class="p">Tới wave</th><th class="p">Bản</th><th>Lúc</th></tr></thead><tbody>${r.gan.map(g => `<tr><td><button class="lk" data-xem="${H.esc(g.id)}">${H.esc(g.id)}</button>${g.nguoi > 1 ? ` <span class="nhan">${g.nguoi} người</span>` : ''}</td><td><span class="tkd">${g.doi.map((i, k) => `<span class="${g.dung.includes(i) ? '' : 'mo'}">${ava(i)}<small>${g.sao[k]}★</small></span>`).join('')}</span></td><td class="p" data-t="Lần thử">${g.l}</td><td><span class="nhan ${vt && g.kq === 0 ? '' : KQ[g.kq][0]}">${vt && g.kq === 0 ? 'Hết mạng' : KQ[g.kq][1]}</span></td><td class="p" data-t="Mạng còn">${g.kq === 1 ? g.mang : ''}</td><td class="p" data-t="Tới wave">${g.dot}${vt ? '' : `/${g.tong}`}</td><td class="p" data-t="Bản">${g.ban}</td><td data-t="Lúc">${H.gio(g.luc)}</td></tr>`).join('')}</tbody></table></div><p class="nho cach">Hình mờ là có mang vào mà cuối trận không có trên sân. Số ★ là số sao của nhân vật lúc đó. Hiện tối đa 60 trận mới nhất.</p>` : '<p class="nho">Chưa có trận nào.</p>'}</section>`;
+}
+export function bam(D) { if (D.tkw != null) { L.w = +D.tkw; man = null; } else if (D.tkn != null) { man = +D.tkn; scrollTo(0, 0); } else if ('tkve' in D) man = null; else return false; H.ve(); return true; }
+export function doi(e) { const k = e.target.dataset?.tk; if (!k) return; L[k] = +e.target.value; H.ve(); }

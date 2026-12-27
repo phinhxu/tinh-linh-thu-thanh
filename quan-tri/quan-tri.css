@@ -45,3 +45,11 @@ dialog ul{margin:0;padding-left:20px}
 @media(prefers-reduced-motion:reduce){#bao{transition:none}}
 
 .ttudo .os input[type=datetime-local]{width:228px!important}.ttudo .os input[type=number]{width:92px!important}.ttudo td:last-child{min-width:130px}
+
+.loctk{display:flex;flex-wrap:wrap;gap:12px 16px;margin:0 0 18px}.loctk label{font-size:14px}.loctk select{width:auto;max-width:330px;display:block}
+tr[data-tkn]{cursor:pointer}tr[data-tkn]:hover{background:#faf8fe}.tk td{vertical-align:middle}.kqm.it{background:#efedf5;color:var(--mo)}
+.cotp{display:flex;align-items:center;gap:10px;min-width:150px}.cotp b{width:46px;text-align:right}.cotp i,.tkw i{flex:1;height:10px;border-radius:5px;background:#eeebf6;overflow:hidden}.cotp s,.tkw s{display:block;height:100%;border-radius:5px;background:var(--tim)}.cotp .de{background:#2f9c76}.cotp .vua{background:#e0a920}.cotp .khokhan{background:#e07a2c}.cotp .thua{background:#c9443a}.cotp .it{background:#aaa2c2}
+.tkw{list-style:none;margin:0;padding:0;display:grid;gap:7px;max-width:560px}.tkw li{display:flex;align-items:center;gap:12px}.tkw span{width:74px}.tkw b{width:36px}
+.tku{display:flex;align-items:center;gap:10px}.tku img{width:38px;height:38px;border-radius:8px;background:var(--timnhat)}.tkd{display:flex;gap:5px}.tkd>span{text-align:center;line-height:1}.tkd img{display:block;width:38px;height:38px;border-radius:8px;background:var(--timnhat)}.tkd small{font-size:12px;color:var(--mo)}.tkd .mo img{opacity:.35}
+[data-p="0"]{width:0%}[data-p="5"]{width:5%}[data-p="10"]{width:10%}[data-p="15"]{width:15%}[data-p="20"]{width:20%}[data-p="25"]{width:25%}[data-p="30"]{width:30%}[data-p="35"]{width:35%}[data-p="40"]{width:40%}[data-p="45"]{width:45%}[data-p="50"]{width:50%}[data-p="55"]{width:55%}[data-p="60"]{width:60%}[data-p="65"]{width:65%}[data-p="70"]{width:70%}[data-p="75"]{width:75%}[data-p="80"]{width:80%}[data-p="85"]{width:85%}[data-p="90"]{width:90%}[data-p="95"]{width:95%}[data-p="100"]{width:100%}
+.hang+.loctk{margin-top:16px}.tk td,.muc .gap td{vertical-align:middle}@media(max-width:760px){.cotp{max-width:320px}.cotp b{width:auto;text-align:left;min-width:42px}.tkd{margin:4px 0}}

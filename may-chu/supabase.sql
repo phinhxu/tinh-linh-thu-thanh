@@ -348,11 +348,72 @@ begin
   return '{"ok":true}';
 end $$;
 
+/* ================= THỐNG KÊ TRẬN ĐẤU ================= */
+-- mỗi trận của một người chơi đã đăng nhập là một dòng. n: 0..9 là màn, 10 là vô tận. kq: 1 thắng, 0 thua, 2 bỏ giữa chừng. ban: số bản chỉnh game lúc chơi. nguoi: số người trong trận
+create table if not exists rieng.tran (
+  so bigint generated always as identity primary key,
+  id text not null references rieng.tai_khoan(id) on delete cascade,
+  ma text not null, luc timestamptz not null default now(),
+  w smallint not null, n smallint not null, kq smallint not null, mang smallint not null, dot smallint not null, tong smallint not null,
+  doi smallint[] not null, sao smallint[] not null, dung smallint[] not null, ban int not null default 0, nguoi smallint not null default 1,
+  unique (id, ma)
+);
+create index if not exists tran_man on rieng.tran (w, n, luc desc);
+alter table rieng.tran enable row level security;
+create or replace function rieng.day_so(j jsonb, dai int, lon int) returns smallint[] language plpgsql immutable set search_path = '' as $$
+declare r smallint[];
+begin
+  if jsonb_typeof(j) is distinct from 'array' or jsonb_array_length(j) > dai then return null; end if;
+  select coalesce(array_agg(v::smallint order by o), '{}') into r from jsonb_array_elements_text(j) with ordinality as t(v, o) where v ~ '^\d{1,3}$' and v::int between 0 and lon;
+  return case when cardinality(r) = jsonb_array_length(j) then r end;
+end $$;
+-- cửa cho game: ghi một trận
+create or replace function public.tran(q jsonb) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare v_id text := lower(trim(coalesce(q->>'id', ''))); v_the text := coalesce(q->>'the', ''); k text; a int[]; v_doi smallint[]; v_sao smallint[]; v_dung smallint[];
+begin
+  if v_the = '' or not exists (select 1 from rieng.tai_khoan where id = v_id and the = rieng.bam_the(v_the) and not cam) then return '{"loi":"het-phien"}'; end if;
+  foreach k in array array['w', 'n', 'kq', 'mang', 'dot', 'tong', 'ban', 'nguoi'] loop
+    if coalesce(q->>k, '') !~ '^\d{1,6}$' then return '{"loi":"tran-sai"}'; end if; a := a || (q->>k)::int;
+  end loop;
+  v_doi := rieng.day_so(q->'doi', 5, 999); v_sao := rieng.day_so(q->'sao', 5, 5); v_dung := rieng.day_so(q->'dung', 5, 999);
+  if a[1] > 3 or a[2] > 10 or a[3] > 2 or a[4] > 20 or a[5] > 9999 or a[6] > 99 or a[8] not between 1 and 3 or v_doi is null or v_sao is null or v_dung is null or cardinality(v_doi) <> cardinality(v_sao) or coalesce(q->>'ma', '') !~ '^[a-z0-9]{4,16}$' then return '{"loi":"tran-sai"}'; end if;
+  if not rieng.con_han('tran ' || v_id, 120) then return '{"loi":"ban"}'; end if;
+  insert into rieng.tran (id, ma, w, n, kq, mang, dot, tong, doi, sao, dung, ban, nguoi) values (v_id, q->>'ma', a[1], a[2], a[3], a[4], a[5], a[6], v_doi, v_sao, v_dung, a[7], a[8]) on conflict (id, ma) do nothing;
+  return '{"ok":true}';
+end $$;
+-- cửa cho trang quản trị: 'man' là bảng các màn của một world, 'chi' là chi tiết một màn
+create or replace function public.quan_tri_so(q jsonb) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare viec text := q->>'viec'; v_w int := coalesce((q->>'w')::int, 0); v_n int := coalesce((q->>'n')::int, 0); v_ngay int := coalesce((q->>'ngay')::int, 0); v_ban int := coalesce((q->>'ban')::int, 0); v_nguoi int := coalesce((q->>'nguoi')::int, 0); tu timestamptz;
+begin
+  if not exists (select 1 from rieng.quan_tri where uid = auth.uid()) then return '{"loi":"khong-quyen"}'; end if;
+  tu := case when v_ngay > 0 then now() - make_interval(days => v_ngay) else '-infinity' end;
+  if viec = 'man' then
+    return jsonb_build_object('ok', true,
+      'ban', coalesce((select jsonb_agg(jsonb_build_object('so', x.so, 'ly_do', x.ly_do) order by x.so desc) from (select so, ly_do from rieng.cau_hinh order by so desc limit 8) x), '[]'),
+      'chung', (select jsonb_build_object('tran', count(*), 'nguoi', count(distinct t.id), 'thang', count(*) filter (where t.kq = 1), 'bo', count(*) filter (where t.kq = 2)) from rieng.tran t where t.w = v_w and t.luc >= tu and t.ban >= v_ban and (v_nguoi = 0 or v_nguoi = 1 and t.nguoi = 1 or v_nguoi = 2 and t.nguoi > 1)),
+      'ds', coalesce((
+        with t as (select x.*, row_number() over (partition by x.id, x.n order by x.luc, x.so) l from rieng.tran x where x.w = v_w and x.luc >= tu and x.ban >= v_ban and (v_nguoi = 0 or v_nguoi = 1 and x.nguoi = 1 or v_nguoi = 2 and x.nguoi > 1)),
+             dau as (select t.n, t.id, min(t.l) l from t where t.kq = 1 group by 1, 2),
+             d as (select dau.n, avg(dau.l) lan, count(*) qua from dau group by 1),
+             m as (select t.n, mode() within group (order by t.dot) dot from t where t.kq = 0 group by 1)
+        select jsonb_agg(jsonb_build_object('n', g.n, 'tran', g.tran, 'nguoi', g.nguoi, 'thang', g.thang, 'thua', g.thua, 'bo', g.bo, 'mang', g.mang, 'tong', g.tong, 'lan', round(d.lan, 1), 'qua', coalesce(d.qua, 0), 'dot', m.dot, 'xa', g.xa) order by g.n)
+        from (select t.n, count(*) tran, count(distinct t.id) nguoi, count(*) filter (where t.kq = 1) thang, count(*) filter (where t.kq = 0) thua, count(*) filter (where t.kq = 2) bo, round(avg(t.mang) filter (where t.kq = 1), 1) mang, max(t.tong) tong, max(t.dot) xa from t group by 1) g left join d using (n) left join m using (n)), '[]'));
+  end if;
+  if viec = 'chi' then
+    return (with t as (select x.*, row_number() over (partition by x.id order by x.luc, x.so) l from rieng.tran x where x.w = v_w and x.n = v_n and x.luc >= tu and x.ban >= v_ban and (v_nguoi = 0 or v_nguoi = 1 and x.nguoi = 1 or v_nguoi = 2 and x.nguoi > 1))
+      select jsonb_build_object('ok', true,
+        'unit', coalesce((select jsonb_agg(jsonb_build_object('id', u.i, 'tran', u.tran, 'thang', u.thang, 'nguoi', u.nguoi) order by u.tran desc, u.i) from (select i, count(*) tran, count(*) filter (where t.kq = 1) thang, count(distinct t.id) nguoi from t, unnest(t.dung) i group by 1) u), '[]'),
+        'thua', coalesce((select jsonb_agg(jsonb_build_array(z.dot, z.c) order by z.dot) from (select t.dot, count(*) c from t where t.kq = 0 group by 1) z), '[]'),
+        'gan', coalesce((select jsonb_agg(jsonb_build_object('id', y.id, 'luc', rieng.ms(y.luc), 'kq', y.kq, 'mang', y.mang, 'dot', y.dot, 'tong', y.tong, 'doi', y.doi, 'sao', y.sao, 'dung', y.dung, 'ban', y.ban, 'nguoi', y.nguoi, 'l', y.l) order by y.luc desc, y.so desc) from (select * from t order by t.luc desc, t.so desc limit 60) y), '[]')));
+  end if;
+  return '{"loi":"viec-la"}';
+end $$;
+
 revoke all on all tables in schema rieng from public, anon, authenticated;
 revoke all on all functions in schema rieng from public, anon, authenticated;
-revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb), public.tin(), public.quan_tri_tin(jsonb), public.phong(jsonb), public.avatar(jsonb) from public, anon, authenticated;
-grant execute on function public.tai_khoan(jsonb), public.cau_hinh(), public.tin(), public.phong(jsonb), public.avatar(jsonb) to anon, authenticated;
-grant execute on function public.quan_tri(jsonb), public.quan_tri_chinh(jsonb), public.quan_tri_tin(jsonb) to authenticated;
+revoke all on function public.tai_khoan(jsonb), public.quan_tri(jsonb), public.cau_hinh(), public.quan_tri_chinh(jsonb), public.tin(), public.quan_tri_tin(jsonb), public.phong(jsonb), public.avatar(jsonb), public.tran(jsonb), public.quan_tri_so(jsonb) from public, anon, authenticated;
+grant execute on function public.tai_khoan(jsonb), public.cau_hinh(), public.tin(), public.phong(jsonb), public.avatar(jsonb), public.tran(jsonb) to anon, authenticated;
+grant execute on function public.quan_tri(jsonb), public.quan_tri_chinh(jsonb), public.quan_tri_tin(jsonb), public.quan_tri_so(jsonb) to authenticated;
 
 -- Người chơi quên mã số: chép riêng dòng dưới ra một ô mới, bỏ hai gạch đầu dòng, thay ID và mã mới (6 tới 12 số) rồi chạy.
 -- update rieng.tai_khoan set ma = extensions.crypt('123456', extensions.gen_salt('bf', 10)), the = '', so_lan_sai = 0, khoa_toi = null where id = 'id_nguoi_choi';

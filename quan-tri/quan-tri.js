@@ -4,6 +4,7 @@ import { MAY_CHU } from '../js/cau-hinh.js';
 import { WORLDS } from '../js/worlds.js';
 import * as CG from './chinh-game.js';
 import * as TB from './thong-bao.js';
+import * as SO from './thong-ke.js';
 const $ = s => document.querySelector(s), app = $('#app'), hop = $('#hop'), KHOA = 'tl-quan-tri', IM = 30 * 60e3;      // IM: để yên bấy lâu thì tự thoát
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), so = n => (+n || 0).toLocaleString('vi-VN'), gio = t => t ? new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 const cach = t => { const p = (Date.now() - t) / 6e4; return p < 2 ? 'Vừa xong' : p < 60 ? `${Math.floor(p)} phút trước` : p < 1440 ? `${Math.floor(p / 60)} giờ trước` : p < 43200 ? `${Math.floor(p / 1440)} ngày trước` : gio(t); };
@@ -37,13 +38,13 @@ const xetIm = () => { if (toi && Date.now() - dongCuoi >= IM) thoat('Đã tự t
 function veVao(nhan = '') {
   app.innerHTML = `<div class="vao"><h1>Quản trị Tinh Linh Thủ Thành</h1><p class="nho">Dành cho người vận hành game</p><form id="fvao"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Mật khẩu<input type="password" name="mk" autocomplete="current-password" required></label><p class="loi" role="alert">${esc(nhan)}</p><button class="chinh">Đăng nhập</button></form></div>`;
 }
-const TAB = { nguoi: 'Người chơi', gui: 'Gửi quà', thu: 'Thư đã gửi', chinh: 'Chỉnh game', tin: 'Thông báo', nhat: 'Nhật ký' }, VT = { chu: 'Chủ', van_hanh: 'Vận hành', ho_tro: 'Hỗ trợ' }, lamDuoc = () => toi.vai_tro !== 'ho_tro';
+const TAB = { nguoi: 'Người chơi', so: 'Thống kê', gui: 'Gửi quà', thu: 'Thư đã gửi', chinh: 'Chỉnh game', tin: 'Thông báo', nhat: 'Nhật ký' }, VT = { chu: 'Chủ', van_hanh: 'Vận hành', ho_tro: 'Hỗ trợ' }, lamDuoc = () => toi.vai_tro !== 'ho_tro';
 function khung() {
   app.innerHTML = `<header class="dau"><h1>Quản trị</h1><nav aria-label="Mục">${Object.entries(TAB).filter(([k]) => !['gui', 'chinh', 'tin'].includes(k) || lamDuoc()).map(([k, t]) => `<button data-tab="${k}" aria-current="${k === tab ? 'page' : 'false'}">${t}</button>`).join('')}</nav><div class="toi"><span>${esc(toi.email)}, ${VT[toi.vai_tro]}</span><button data-thoat>Thoát</button></div></header><main id="noi"><p class="cho">Đang tải...</p></main>`; ve();
 }
-async function ve() { const l = ++luotVe, h = await (xemId ? hoSo() : { nguoi, gui: guiQua, thu: thuDaGui, chinh: CG.ve, tin: TB.ve, nhat: nhatKy }[tab]()); if (l === luotVe && toi && $('#noi')) $('#noi').innerHTML = h; }
+async function ve() { const l = ++luotVe, h = await (xemId ? hoSo() : { nguoi, gui: guiQua, thu: thuDaGui, chinh: CG.ve, tin: TB.ve, so: SO.ve, nhat: nhatKy }[tab]()); if (l === luotVe && toi && $('#noi')) $('#noi').innerHTML = h; }
 const hong = r => `<div class="muc"><p class="loi">${esc(loiChu(r))}</p><button data-lai>Thử lại</button></div>`;
-const sang = (t, id = '') => { if (t !== 'chinh') CG.dungLai(); tab = t; xemId = id; trangKhac = 0; scrollTo(0, 0); khung(); };
+const sang = (t, id = '') => { if (t !== 'chinh') CG.dungLai(); if (t !== 'nguoi') SO.dong(); tab = t; xemId = id; trangKhac = 0; scrollTo(0, 0); khung(); };
 const lat = (n, cu, moi) => cu || moi ? `<div class="trang"><button data-lat="-1" ${cu ? '' : 'disabled'}>Trước</button><span>Trang ${n + 1}</span><button data-lat="1" ${moi ? '' : 'disabled'}>Sau</button></div>` : '';
 
 /* ---------- người chơi ---------- */
@@ -120,9 +121,9 @@ document.addEventListener('submit', async e => {
   else if (f.id === 'fhoi') { if (!lamGi || n.disabled) return; n.disabled = true; const loi = await lamGi(Object.fromEntries(new FormData(f))); if (loi) { f.querySelector('.loi').textContent = loi; n.disabled = false; } else if (loi === undefined) hop.close(); }
 });
 document.addEventListener('input', e => { CG.sua(e); }); document.addEventListener('paste', e => CG.dan(e));
-document.addEventListener('change', e => { TB.doi(e); if (e.target.closest('#floc') && e.target.type !== 'search') e.target.form.requestSubmit(); if (e.target.name === 'toi') { const t = e.target.value === 'tat'; $('#oid').hidden = t; $('#tran').textContent = `tối đa ${so(t ? toi.tran_tat : toi.tran_mot)}`; } });
+document.addEventListener('change', e => { TB.doi(e); SO.doi(e); if (e.target.closest('#floc') && e.target.type !== 'search') e.target.form.requestSubmit(); if (e.target.name === 'toi') { const t = e.target.value === 'tat'; $('#oid').hidden = t; $('#tran').textContent = `tối đa ${so(t ? toi.tran_tat : toi.tran_mot)}`; } });
 document.addEventListener('click', e => {
-  const b = e.target.closest('button,tr[data-xem]'), D = b?.dataset; if (!b || b.disabled) return; if (tab === 'chinh' && !xemId && b.closest('#noi') && CG.bam(D)) return; if (tab === 'tin' && !xemId && b.closest('#noi') && TB.bam(D)) return;
+  const b = e.target.closest('button,tr[data-xem],tr[data-tkn]'), D = b?.dataset; if (!b || b.disabled) return; if (tab === 'chinh' && !xemId && b.closest('#noi') && CG.bam(D)) return; if (tab === 'tin' && !xemId && b.closest('#noi') && TB.bam(D)) return; if (tab === 'so' && !xemId && b.closest('#noi') && SO.bam(D)) return;
   if (D.tab) sang(D.tab); else if ('thoat' in D) thoat(); else if (D.xem) sang('nguoi', D.xem); else if ('ve' in D) sang('nguoi'); else if ('lai' in D) ve(); else if (D.lat) { if (tab === 'nguoi') loc.trang += +D.lat; else trangKhac += +D.lat; scrollTo(0, 0); ve(); }
   else if (D.lam) LAM[D.lam](xemId); else if (D.guicho) { goiY = D.guicho; sang('gui'); } else if ('themqua' in D) $('#dsqua').insertAdjacentHTML('beforeend', dongQua()); else if ('boqua' in D) b.closest('.qua').remove(); else if ('dong' in D) hop.close(); else if ('saoluu' in D) saoLuu(b);
   else if (D.khoiphuc) { const id = xemId; hoi(`<h2>Khôi phục bản lưu này cho ${id}?</h2><p>Tiến trình hiện tại được cất thành một bản cũ, nên có thể khôi phục ngược lại. Người chơi bị thoát ra và phải đăng nhập lại.</p>${oLyDo()}`, 'Khôi phục', async d => { const r = await goi('khoi_phuc', { id, so: +D.khoiphuc, ...d }); if (!r.ok) return loiChu(r); bao('Đã khôi phục'); ve(); }, 1); }
@@ -130,5 +131,5 @@ document.addEventListener('click', e => {
 });
 // có bản trang quản trị mới hơn thì tự mở lại một lần, khỏi phải xóa bộ nhớ trình duyệt
 { const ban = t => t.match(/quan-tri\.js\?v=(\d+)/)?.[1], nay = ban(import.meta.url); if (nay) fetch(`./?kt=${Date.now()}`, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = ban(t); if (m && +m > +nay && new URLSearchParams(location.search).get('v') !== m) location.replace(`./?v=${m}`); }).catch(() => {}); }
-{ const h = { esc, gio, goi, hong, hoi: (...a) => hoi(...a), bao, loiChu, ve, vaiTro: () => toi?.vai_tro }; CG.noi(h); TB.noi(h); }
+{ const h = { esc, gio, goi, hong, hoi: (...a) => hoi(...a), bao, loiChu, ve, vaiTro: () => toi?.vai_tro }; CG.noi(h); TB.noi(h); SO.noi(h); }
 if (!phien) veVao(); else goi('toi').then(r => { if (r.ok) { toi = r; khung(); } else if (phien) thoat(r.loi === 'mang' ? LOI.mang : 'Hãy đăng nhập lại'); });
