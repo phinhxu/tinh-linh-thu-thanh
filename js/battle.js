@@ -89,7 +89,7 @@ export class View {
     this.hooks = hooks; this.sim = sim; this.st = this.sim.stage;
     this.speed = 1; this.acc = 0; this.placing = null; this.selected = null;
     this.uv = new Map(); this.ev = new Map(); this.pops = []; this.time = 0; this.shake = 0;
-    this.canvas = canvas; this.overlay = overlay; this.ctx = overlay.getContext('2d'); this.map = hooks.map; this.keys = new Set(); this.stick = { x: 0, y: 0 };
+    this.canvas = canvas; this.overlay = overlay; this.ctx = overlay.getContext('2d'); this.keys = new Set(); this.stick = { x: 0, y: 0 };
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
     r.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches ? 1.5 : 2, devicePixelRatio)); r.shadowMap.enabled = true;
     this.scene = new THREE.Scene(); this.vfx = new Vfx(this.scene); this.lop = new THREE.Group(); this.scene.add(this.lop); this.matOng = new MatOng(this.lop); this.bang = new BangCham(this.lop); this.nhip = new NhipNhanh(this.lop); this.hoaChuc = new HoaChuc(this.lop); this.congHuong = new CongHuong(this.lop); this.songSinh = new SongSinh(this.lop); this.nhatNguyet = new NhatNguyetDoi(this.lop); this.dauTrang = new DauTrang(this.lop); this.dauCho = new DauCho(this.lop); this.dauNang = new DauNang(this.lop); this.rung = new QuaiRung(this.vfx); this.vfx.cao = (x, z) => this.sim.cao?.(x, z) || 0; this.vfx.may = () => this.cam.quaternion; this.vfx.eyeN = () => this.cam.position; this.vfx.cam = this.cam; this.vfx.camN = () => this.cam; this.vfx.noi = uid => this.uv?.get(uid)?.J; this.vfx.quai = uid => this.ev?.get(uid); this.vfx.ds = () => this.sim.enemies.filter(e => !e.dead).slice(0, 24).map(e => ({ uid: e.uid, x: e.x, z: e.z, fly: e.k.fly })); this.vfx.nguoi = pid => pid === this.sim.me ? this.player?.pos : this.friends?.get(pid)?.p.pos; this.vfx.quake = t => { this.shake = Math.max(this.shake, t); }; this.cam = new THREE.PerspectiveCamera(58, 1, .3, 900);
@@ -378,7 +378,7 @@ export class Battle extends View {
     this.events(); this.walk(dt); for (const o of this.friends.values()) o.p.follow(dt); this.camera(dt); this.world.update(this.time, dt, this.focus);
     this.actors(gdt, dt);
     this.markers(); this.nheHinh();
-    this.r.render(this.scene, this.cam); this.draw(dt); this.minimap();
+    this.r.render(this.scene, this.cam); this.draw(dt);
   }
   lamNong() {                      // dựng sẵn đội hình và quái của màn lúc rảnh, để lần đặt đầu tiên và lần quái đầu tiên không khựng
     const V = [...(this.hooks.team || []).map(id => () => makeFigure(id).root), ...Object.values(this.sim.stage.foes || {}).filter(k => laQuaiRung(k.art)).map(k => () => quaiRung(k.art, k.elite).root)], lam = () => { if (!this.alive || !V.length) return; try { const g = V.shift()(); const b = nhe(g); chon(b, 40); this.r.compileAsync(g, this.cam, this.scene).catch(() => 0); } catch (e) { console.warn(e); } setTimeout(lam, 140); }; setTimeout(lam, 500);
@@ -392,14 +392,6 @@ export class Battle extends View {
     const bucOn = this.placing && byId[this.placing].dung !== 'dat'; this.buc.visible = !!bucOn; if (bucOn) this.buc.material.opacity = .46 + .16 * Math.sin(performance.now() / 230);
     this.ghost.visible = !!hover; this.rangeDisc.visible = this.rangeRing.visible = r > 0;
     if (r) { this.rangeDisc.position.set(x, .2, z); this.rangeRing.position.set(x, .22, z); this.rangeDisc.scale.setScalar(r); this.rangeRing.scale.setScalar(r); this.rangeDisc.material.color.set(col); this.rangeRing.material.color.set(col); }
-  }
-  minimap() {
-    const m = this.map, c = m.getContext('2d'), W = m.width, k = W / (HALF_W * 2 + 12), X = x => (x + HALF_W + 6) * k, Y = z => (z + HALF_H + 6) * k, st = this.st; m.height !== Math.round((HALF_H * 2 + 12) * k) && (m.height = Math.round((HALF_H * 2 + 12) * k));
-    c.fillStyle = st.ground; c.fillRect(0, 0, W, m.height); c.strokeStyle = st.path; c.lineWidth = PATH_W * k * 1.2; for (const L of [st.pts, st.pts2]) if (L) { c.beginPath(); L.forEach(([x, z], i) => c[i ? 'lineTo' : 'moveTo'](X(x), Y(z))); c.stroke(); }
-    const dot = (x, z, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(X(x), Y(z), r, 0, 7); c.fill(); };
-    for (const u of this.sim.units) dot(u.x, u.z, 5, u.d.color); for (const e of this.sim.enemies) dot(e.x, e.z, e.k.boss ? 9 : 4, '#e2264d'); const b = this.sim.path.at(1e9); dot(b.x, b.z, 7, '#5fe0d0');
-    for (const f of this.friends.values()) dot(f.p.pos.x, f.p.pos.z, 7, f.color); const p = this.player.pos, a = this.yaw + Math.PI; c.save(); c.translate(clamp(X(p.x), 8, W - 8), clamp(Y(p.z), 8, m.height - 8)); c.rotate(-a); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-22, 40); c.lineTo(22, 40); c.fill(); c.restore();
-    dot(clamp(p.x, -HALF_W - 4, HALF_W + 4), clamp(p.z, -HALF_H - 4, HALF_H + 4), 8, '#221c3a'); dot(clamp(p.x, -HALF_W - 4, HALF_W + 4), clamp(p.z, -HALF_H - 4, HALF_H + 4), 6, '#fff');
   }
 }
 export const short = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n));
