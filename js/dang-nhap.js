@@ -6,7 +6,7 @@ const CAI = i('<path fill-rule="evenodd" d="m10 2-.6 2.7-1.8.8-2.4-1.5-2 2.900L5
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const san = ruot => `<div class="dnsan"><h1><img src="assets/dang-nhap/logo.webp" alt="Tinh Linh Thủ Thành" draggable="false"></h1>${ruot}</div>`;
 export const dangTaiHtml = () => san('<p class="dangtai" role="status">Đang tải tiến trình...</p>');
-const GOC = `<div class="goc"><span>v1.0.0</span><button type="button" data-caicua aria-label="Âm thanh và màn hình">${CAI}</button></div>`;
+const GOC = `<div class="goc"><span>Beta 1.0</span><button type="button" data-caicua aria-label="Âm thanh và màn hình">${CAI}</button></div>`;
 export function cuaHtml(moi, nhan, id = '') {
   const so = 'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" required', o = (icon, ma, ten, them, sau = '', day = ten) => `<label class="odn">${icon}<input id="${ma}" placeholder="${ten}" aria-label="${day}" ${them}>${sau}</label>`;
   const hien = `<button type="button" class="hienma" data-hienma aria-label="Hiện mật khẩu" aria-pressed="false">${MAT}</button>`;
@@ -14,9 +14,8 @@ export function cuaHtml(moi, nhan, id = '') {
     ${o(NGUOI, 'tkid', 'Tên tài khoản', `value="${esc(id)}" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required`)}
     ${o(KHOA, 'tkma', 'Mật khẩu', `${so} autocomplete="${moi ? 'new-password' : 'current-password'}"`, hien)}
     ${moi ? o(KHOA, 'tkma2', 'Nhập lại', `${so} autocomplete="new-password"`, '', 'Nhập lại mật khẩu') + '<p class="tip">Tên: 3 tới 16 chữ không dấu hoặc số. Mật khẩu: 6 tới 12 chữ số, đừng dùng mã PIN ngân hàng.</p>'
-      : '<div class="hangnho"><label><input type="checkbox" id="tknho" checked><span>Ghi nhớ đăng nhập</span></label><button type="button" data-quenma>Quên mật khẩu?</button></div>'}
+      : '<div class="hangnho"><label><input type="checkbox" id="tknho" checked><span>Ghi nhớ đăng nhập</span></label></div>'}
     <button class="cta nutvang"><span>${moi ? 'Tạo tài khoản' : 'Đăng nhập'}</span></button><button type="button" class="nutphu" data-cua="${moi ? 'vao' : 'tao'}">${moi ? 'Đã có tài khoản? <b>Đăng nhập</b>' : 'Tạo tài khoản'}</button></form>`) + GOC;
 }
 // bấm con mắt: hiện hoặc giấu số vừa gõ, giữ nguyên chỗ con trỏ
 export function hienMa(b) { const an = b.getAttribute('aria-pressed') === 'true'; for (const e of b.form.querySelectorAll('#tkma,#tkma2')) e.type = an ? 'password' : 'text'; b.setAttribute('aria-pressed', !an); b.setAttribute('aria-label', an ? 'Hiện mật khẩu' : 'Giấu mật khẩu'); }
-export const QUEN = 'Quên mật khẩu thì nhắn người làm game đặt lại giúp, nhớ gửi kèm tên tài khoản của bạn';
