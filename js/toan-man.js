@@ -1,5 +1,5 @@
 // Chơi toàn màn hình trên điện thoại: iPhone không cho trang web tự ẩn thanh Safari, phải thêm game ra màn hình chính. Bảng hướng dẫn có hình, tự hiện một lần trên mỗi máy, xem lại trong Cài đặt.
-import { DT, IOS, daCai } from './xoay.js';
+import { DT, IOS, daCai, khoaNgang } from './xoay.js';
 const NHO = 'tinh-linh-thu-thanh-toan-man'; let caiAndroid = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); caiAndroid = e; });
 export const canCai = () => DT && !daCai();
@@ -13,4 +13,14 @@ export function bangHuongDan(ghi) {
 }
 export async function caiNgay() { const e = caiAndroid; caiAndroid = null; document.querySelector('#dialog').close(); if (e) { e.prompt(); await e.userChoice.catch(() => 0); } }
 // tự hiện một lần, đợi lúc sảnh rảnh để không chen vào thông báo hay màn dựng avatar
-export function tuHien(ranh, ghi) { if (!canCai() || daXem()) return; const t = setInterval(() => { if (daXem()) return clearInterval(t); if (matchMedia('(orientation:landscape)').matches && ranh() && !document.querySelector('dialog[open]')) { clearInterval(t); bangHuongDan(ghi()); } }, 1500); }
+export function tuHien(ranh, ghi) { if (!IOS || !canCai() || daXem()) return; const t = setInterval(() => { if (daXem()) return clearInterval(t); if (matchMedia('(orientation:landscape)').matches && ranh() && !document.querySelector('dialog[open]')) { clearInterval(t); bangHuongDan(ghi()); } }, 1500); }
+// Nút phóng to ở trang chủ: Android, máy tính, máy tính bảng thì phóng to ngay. iPhone không cho nên mở bảng hướng dẫn
+const goc = document.documentElement, dangTo = () => document.fullscreenElement || document.webkitFullscreenElement;
+export function ganNut() {
+  const n = document.querySelector('[data-phongto]'), duoc = !IOS && (goc.requestFullscreen || goc.webkitRequestFullscreen); if (!n || daCai() || !IOS && !duoc) return; n.hidden = false;
+  const xet = () => { const t = !!dangTo(), c = t ? 'Thu nhỏ lại' : 'Phóng to toàn màn hình'; n.classList.toggle('to', t); n.setAttribute('aria-label', c); n.title = c; }; for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, xet);
+}
+export async function phongTo(ghi) {
+  if (IOS) return bangHuongDan(ghi);
+  try { if (dangTo()) return await (document.exitFullscreen || document.webkitExitFullscreen).call(document); await (goc.requestFullscreen || goc.webkitRequestFullscreen).call(goc, { navigationUI: 'hide' }); await khoaNgang(); } catch { if (canCai()) bangHuongDan(ghi); }
+}
