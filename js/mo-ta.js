@@ -4,7 +4,7 @@ import { ULT, ghiChieu } from './ult.js';
 const so = v => String(Math.round(v * 100) / 100).replace('.', ','), U = byId;
 const pt = v => String(Math.round(v * 1000) / 10).replace('.', ',') + '%';
 export const MO_TA = {
-  1: ['Lưỡi gió', 'Chém xuyên cả hàng quái.', 'Bánh xe gió lăn dọc đường, chém 4 nhát rồi nổ {600}% sát thương.'],
+  1: ['Phong Nhận Xuyên Kích', 'Đánh xuyên cả hàng quái.', 'Vòng xoáy gió nằm ngang, 8 đợt, tổng {480}% sát thương.', 'Bão gió 8 đợt mỗi đợt {65}%, rồi sóng xung kích nổ {500}% sát thương.'],
   2: ['Bóng Kiếm', `Đánh 1 mục tiêu, ${pt(U[2].crit)} chí mạng gấp đôi.`, 'Chém con quái nhiều máu nhất 10 nhát, tổng {1400}% sát thương.'],
   3: ['Thủy Lưu', `Nổ lan, quái xung quanh chịu ${pt(U[3].lan)} sát thương.`, 'Cầu nước gây {390}% sát thương, đẩy lùi và làm chậm 50% trong 4 giây.'],
   4: ['Mây Mưa', 'Trút mưa lên cả nhóm quái.', 'Thả giọt mưa khổng lồ vào chỗ đông quái, gây {600}% sát thương.'],
@@ -35,12 +35,12 @@ export const MO_TA = {
   29: ['Mộng Ảnh', `Nổ vùng nhỏ, ${pt(U[29].stun)} gây choáng ${so(U[29].stunT)} giây.`, 'Trói quái cả vùng 4 giây rồi nổ {600}% sát thương.'],
   30: ['Sa Tiễn', `Nổ lan, quái xung quanh chịu ${pt(U[30].lan)} sát thương.`, 'Bão cát 4 đợt trong tầm, tổng {300}% sát thương.'],
   31: ['Nguyệt Nhận', 'Chém 1 mục tiêu, gây chảy máu, dồn tối đa 3 tầng.', 'Quái trong vùng quay đầu đánh lẫn nhau 5 giây, mỗi nhát {80}% sát thương, tỉnh lại bị choáng. Trùm chịu sát thương thay thế.', 'Vùng rộng hơn, 7,5 giây, hết đêm nổ ít nhất {400}% sát thương.'],
-  32: ['Thiên Quang', `Đánh 1 mục tiêu, thiêu đốt ${so(U[32].dotT)} giây và để lại Nhật Ấn.`, 'Mặt trời nổ {700}% sát thương quanh mình, thiêu đốt 4 giây.', '{1400}% sát thương, thiêu đốt 6 giây, choáng 1,5 giây.'],
+  32: ['Thiên Quang', `Đánh 1 mục tiêu, thiêu đốt ${so(U[32].chayT)} giây và để lại Nhật Ấn.`, 'Mặt trời nổ {700}% sát thương quanh mình, thiêu đốt <t4> giây.', '{1400}% sát thương, thiêu đốt <t6> giây, choáng 1,5 giây.'],
   33: ['Song Kiếm', 'Đánh rất nhanh 1 mục tiêu.', 'Cuốn quái vào giữa, chém 12 nhát rồi nổ {1000}% sát thương.'],
   34: ['Địa Chấn', `Nổ lan rộng, quái xung quanh chịu ${pt(U[34].lan)} sát thương.`, 'Nổ cả bản đồ, gây {600}% sát thương và choáng 2 giây mọi quái đất.'],
   35: ['Khuyết Điểm', 'Đánh 1 con rồi nứt sang 2 con gần nhất, 70% và 50%.', 'Hư vô gây {600}% sát thương chỗ đông quái nhất, làm chậm 30%.', '{1400}% sát thương, xóa quái thường dưới 20% máu.'],
   36: ['Tâm Quang', 'Đánh 1 mục tiêu.', 'Trả 10 giây hồi chiêu cho đồng đội đang chờ lâu nhất.', 'Trả 25 giây cho 3 đồng đội.'],
-  37: ['Hỏa Diệm Xuyên Kích', 'Đánh 1 mục tiêu.', 'Mưa lông vũ lửa 5 đợt, tổng {450}% sát thương, thiêu đốt 4 giây.', 'Phượng hoàng lửa lao xuống nổ {900}% sát thương, thiêu đốt 5 giây.'],
+  37: ['Hỏa Diệm Xuyên Kích', 'Đánh 1 mục tiêu.', 'Mưa lông vũ lửa 5 đợt, tổng {450}% sát thương, thiêu đốt <t4> giây.', 'Phượng hoàng lửa lao xuống nổ {900}% sát thương, thiêu đốt <t5> giây.'],
 };
 export const NOI_TAI = {
   31: 'Sau khi Thái Dương tung tuyệt chiêu, tuyệt chiêu kế tiếp của Dạ Nguyệt gây thêm {150}% sát thương.',
@@ -49,8 +49,8 @@ export const NOI_TAI = {
   36: 'Đứng gần nhau: tuyệt chiêu của Hi Vọng trả thêm cho Hư Không 10 giây hồi chiêu.',
 };
 // hiệu ứng được gắn thêm từ trang quản trị cho nhân vật vốn không có: viết nối vào câu đòn thường
-const CO_SAN = { 2: 'crit', 10: 'dot', 12: 'dot', 26: 'slow', 29: 'stun', 31: 'dot', 32: 'dot' };
-for (const id in MO_TA) { const u = U[id], c = k => u[k] && CO_SAN[id] !== k, T = [c('crit') && `${pt(u.crit)} chí mạng gấp đôi`, c('slow') && `làm chậm ${pt(u.slow)} trong ${so(u.slowT)} giây`, c('stun') && `${pt(u.stun)} gây choáng ${so(u.stunT)} giây`, c('dot') && `gây chảy máu ${so(u.dotT)} giây`].filter(Boolean).join(', '); if (u.dmg && T) MO_TA[id][1] += ` ${T[0].toUpperCase() + T.slice(1)}.`; }
+const CO_SAN = { 2: 'crit', 10: 'dot', 12: 'dot', 26: 'slow', 29: 'stun', 31: 'dot', 32: 'chay' };
+for (const id in MO_TA) { const u = U[id], c = k => u[k] && CO_SAN[id] !== k, T = [c('crit') && `${pt(u.crit)} chí mạng gấp đôi`, c('slow') && `làm chậm ${pt(u.slow)} trong ${so(u.slowT)} giây`, c('stun') && `${pt(u.stun)} gây choáng ${so(u.stunT)} giây`, c('dot') && `gây chảy máu ${so(u.dotT)} giây`, c('chay') && `gây cháy ${so(u.chayT)} giây`].filter(Boolean).join(', '); if (u.dmg && T) MO_TA[id][1] += ` ${T[0].toUpperCase() + T.slice(1)}.`; }
 for (const id in MO_TA) for (const i of [2, 3]) if (MO_TA[id][i]) MO_TA[id][i] = ghiChieu(id, MO_TA[id][i]);
 for (const id in NOI_TAI) NOI_TAI[id] = ghiChieu(id, NOI_TAI[id]);
 ULT[10].desc = ULT[10].desc.replace('Ăn Mòn 4 giây', `Ăn Mòn ${so(U[10].dotT)} giây`);

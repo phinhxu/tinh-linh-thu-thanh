@@ -16,7 +16,7 @@ export const DOI = [
 ];
 const hat = s => { s = (s * 48271 + 11) % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; };
 const lan = d => d.kind === 'splash' ? 1 + 1.3 * (d.lan || 1) * Math.min(1.4, (d.r || 3) / 4) : d.phan ? 1 + d.phan * 1.4 : d.khuyet ? 2 : d.kind === 'chain' ? 1 + .55 * (d.n - 1) : d.xuyen ? 1.5 : d.kind === 'line' ? 1.9 : 1;
-const suc = d => (d.dmg * (1 + (d.crit || 0)) / d.cd * lan(d) + (d.dot || 0) * .7) * (d.air ? 1 : .8) * (d.slow ? 1.12 : 1) * (d.stun ? 1.1 : 1);
+const suc = d => (d.dmg * (1 + (d.crit || 0)) / d.cd * lan(d) + ((d.dot || 0) + (d.chay || 0)) * .7) * (d.air ? 1 : .8) * (d.slow ? 1.12 : 1) * (d.stun ? 1.1 : 1);
 const NHO = new Map();
 function cho(s, d) {   // mọi chỗ đặt được của một loại nhân vật, xếp theo độ phủ đường
   const key = s.stage.w + '-' + s.stage.n + '-' + d.range + d.dung; if (NHO.has(key)) return NHO.get(key);

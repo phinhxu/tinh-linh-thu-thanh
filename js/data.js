@@ -19,7 +19,7 @@ export const RANGE_SCALE = 2.3, SPEED_SCALE = 1.9;
 const U = (id, name, rarity, kind, color, cost, dmg, cd, range, x, desc) =>
   ({ id, name, rarity, kind, color, cost, dmg, cd, range, air: true, ...x, desc });
 export const UNITS = [
-  U(1,'Phong Linh','SR','line','#7cc8f4',160,20,1.1,6.2,{wind:.22},'Tinh linh bão bằng mây khói bạc, vung tay phóng lưỡi gió hình lưỡi liềm xuyên cả hàng quái.'),
+  U(1,'Phong Thần','SSR','line','#f0d58c',270,44,1.2,8,{wind:.34},'Phong Nhận Xuyên Kích: ngưng gió trong lòng bàn tay thành lưỡi gió bán nguyệt rồi phóng thẳng, xuyên qua mọi quái trên đường bay, trúng cả quái bay.'),
   U(2,'Thần Ảnh','SSR','single','#8a5cff',260,70,1.5,6,{crit:.3},'Đòn đơn cực mạnh, 30% chí mạng gấp đôi.'),
   U(3,'Thủy Triều','SSR','splash','#5cc8ff',270,58,1.4,11,{r:1.5,lan:.5,wind:.6,huyDon:true},'Thủy Lưu: xoắn nước thành mũi nhọn phóng thẳng, chạm mục tiêu thì vỡ thành đợt sóng tròn gây 50% sát thương cho quái quanh đó, trúng cả quái bay.'),
   U(4,'Vũ Thuật','R','splash','#7fb4ff',120,11,1.2,5.6,{r:1.7,wind:.55,don:true},'Gọi đám mây nhỏ bay tới trút mưa lên nhóm quái.'),
@@ -50,7 +50,7 @@ export const UNITS = [
   U(29,'Mộng Yểm','SSR','splash','#8b4dff',280,40,1.8,6,{r:2,stun:.4,stunT:1.4,wind:.8,don:true},'Mộng Ảnh: ném cầu ác mộng nổ thành hoa tím, trúng cả quái bay, có thể gây choáng.'),
   U(30,'Sa Thần','SR','splash','#e8bd62',170,34,1.6,10,{r:1.5,lan:.5,wind:.6},'Sa Tiễn: kết cát thành mũi lao vàng phóng vào 1 mục tiêu, chạm đích thì bùng thành bão cát nhỏ gây 50% sát thương cho quái quanh đó, trúng cả quái bay.'),
   U(31,'Dạ Nguyệt','UR','single','#a48bff',450,130,1.4,7,{wind:.5,dot:18,dotT:4,nguyet:3},'Nguyệt Nhận: phóng lưỡi trăng khuyết chém 1 mục tiêu, trúng cả quái bay, để lại vết cắt ánh trăng gây chảy máu, cộng dồn tối đa 3 tầng. Nội tại Nhật Nguyệt Luân Phiên khi cùng Thái Dương đạt cấp 4.'),
-  U(32,'Thái Dương','UR','single','#ffd75e',460,115,1.1,7,{wind:.5,dot:30,dotT:4,thieu:true,an:8},'Thiên Quang: gọi một tia nắng từ trời chiếu thẳng xuống 1 mục tiêu, trúng cả quái bay, gây thiêu đốt và để lại Nhật Ấn. Nội tại Nhật Nguyệt Luân Phiên khi cùng Dạ Nguyệt đạt cấp 4.'),
+  U(32,'Thái Dương','UR','single','#ffd75e',460,115,1.1,7,{wind:.5,chay:30,chayT:4,thieu:true,an:8},'Thiên Quang: gọi một tia nắng từ trời chiếu thẳng xuống 1 mục tiêu, trúng cả quái bay, gây thiêu đốt và để lại Nhật Ấn. Nội tại Nhật Nguyệt Luân Phiên khi cùng Dạ Nguyệt đạt cấp 4.'),
   U(33,'Song Xà','SSR','single','#4fd08a',250,30,.55,6,{},'Bạch xà và thanh xà thay nhau vung kiếm.'),
   U(34,'Trấn Nguyên','SSR','splash','#7ea84a',280,72,1.8,5.6,{r:2.8,lan:.75,air:false},'Động đất diện rộng, quái quanh mục tiêu chịu 75% sát thương, không trúng quái bay.'),
   U(35,'Hư Không','UR','chain','#b4bbd6',470,110,1.8,6.5,{n:3,wind:.4,khuyet:[.7,.5],kieu:'Khuyết không gian, tối đa 3 mục tiêu'},'Khuyết Điểm: xóa một mảnh không gian ngay trên thân mục tiêu chính (100% sát thương), vết nứt lan sang hai con gần nhất (70% và 50%), trúng cả quái bay. Nội tại Song Sinh Nguyên Thủy khi cùng Hi Vọng đạt cấp 4 và đứng gần nhau.'),
@@ -61,7 +61,7 @@ export const UNITS = [
 import { CH } from './chinh-xa.js';
 import { datSo, HIEU_UNG } from './chinh.js';
 datSo(CH, 'u', { UNITS });
-for (const u of UNITS) { for (const k of ['dot', 'slow', 'stun']) if (u[k]) u[k + 'T'] ??= HIEU_UNG[k + 'T']; u.tamO = u.range; if (u.r) u.rO = u.r; u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
+for (const u of UNITS) { for (const k of ['dot', 'chay', 'slow', 'stun']) if (u[k]) u[k + 'T'] ??= HIEU_UNG[k + 'T']; u.tamO = u.range; if (u.r) u.rO = u.r; u.range = +(u.range * RANGE_SCALE).toFixed(1); if (u.r) u.r *= RANGE_SCALE; if (u.push) u.push *= RANGE_SCALE; }
 export const byId = Object.fromEntries(UNITS.map(u => [u.id, u]));
 export const STARTERS = [17, 24, 4];
 import { TEN, CHI_BAY } from './tuy-chinh.js';

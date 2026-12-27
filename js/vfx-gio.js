@@ -1,4 +1,4 @@
-// Chiêu của Phong Linh (id 1), chỉ có gió. phongNhan: đánh thường, mốc giây ở NHAN. phongLuan: tuyệt chiêu Phong Luân, mốc giây ở NHIP1 trong js/ult.js.
+// Chiêu của Phong Thần (id 1), chỉ có gió. phongNhan: đánh thường, mốc giây ở NHAN. phongLuan: tuyệt chiêu Phong Luân, mốc giây ở NHIP1 trong js/ult.js.
 // dang1, ult1: động tác tay.
 import * as THREE from 'three';
 import { NHIP1 } from './ult.js';

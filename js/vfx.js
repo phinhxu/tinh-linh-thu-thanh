@@ -26,7 +26,8 @@ import { khucNhac } from './vfx-huyen-am.js';
 import { thuyLuu, haiUyen, songThan } from './vfx-thuy-trieu.js';
 import { hacQuang, vanThu } from './vfx-lang-thinh.js';
 import { denPhuQuy, niuChan, gomVang } from './vfx-den.js';
-import { phongNhan, phongLuan } from './vfx-gio.js';
+import { phongLuan } from './vfx-gio.js';
+import { phongNhanXK, phongLuanTK, voCuc } from './vfx-phong-luan.js';
 import { muaRoi, daiVuChau } from './vfx-mua.js';
 import { vungTa, nenTa } from './vfx-luc-si.js';
 import { loiKich, bachLoi } from './vfx-loi-quyen.js';
@@ -162,7 +163,7 @@ export class Vfx {
 }
 
 const CAST = {
-  1: (F, a, b, c, r, to, u) => phongNhan(F, a, b, u),
+  1: (F, a, b, c, r, to, u) => phongNhanXK(F, a, b, u),
   2: (F, a, b) => chemThanAnh(F, a, b),
   3: (F, a, b, c, r, to, u) => thuyLuu(F, a, b, u, to),
   4: (F, a, b, c, r, to, u) => muaRoi(F, a, b, r, u),
@@ -221,7 +222,7 @@ const ULTFX = {
   33: (F, o) => ultSongXa(F, o),
   34: (F, o) => o.u.level >= 5 ? ultDiaTich(F, o) : ultDiaChan(F, o),
   35: (F, o) => quyKhong(F, o),
-  1: () => {}, // vẽ trong phongLuan, gọi khi biết đoạn đường bánh xe gió lăn qua
+  1: (F, o) => (o.u.level >= 5 ? voCuc : phongLuanTK)(F, o),
   4: (F, o) => daiVuChau(F, o),
   5: (F, o) => vanMoc(F, o),
   9: (F, o) => nenTa(F, o),

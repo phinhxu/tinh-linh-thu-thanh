@@ -110,7 +110,7 @@ export class Sim {
     this.emit('nguyetCan', { uid: e.uid, toi: m.uid, lv: g.lv, nh: g.nh }); this.hit(m, g.D * N.can, g.u); if (N.phu && !m.dead) this.hit(m, g.D * N.phu, g.u);
   }
   // Thiêu Đốt của Thái Dương: mỗi con một ngọn, mỗi giây một nhịp; trúng nữa thì làm mới thời gian, lấy mức cao hơn, không cộng dồn
-  thieuDot(e, dps, t, u) { const o = e.dots.get('nang'); if (!o) { e.dots.set('nang', { dps, t, u }); return; } if (dps >= o.dps) { o.dps = dps; o.u = u; } const le = o.t - Math.ceil(o.t) + 1; o.t = Math.max(o.t, t - 1 + le); }
+  thieuDot(e, dps, t, u, nang) { const o = e.dots.get('nang') || e.dots.get('chay'); if (!o) { e.dots.set(nang ? 'nang' : 'chay', { dps, t, u }); return; } if (dps >= o.dps) { o.dps = dps; o.u = u; } const le = o.t - Math.ceil(o.t) + 1; o.t = Math.max(o.t, t - 1 + le); }
   // vết cắt ánh trăng: mỗi nhát thêm một tầng (tối đa toi), mỗi tầng gây dps mỗi giây, trúng nữa thì làm mới thời gian
   vetTrang(e, dps, t, u, toi) { const o = e.dots.get('nguyet'); if (!o) { e.dots.set('nguyet', { dps, t, u, n: 1 }); return; } if (dps >= o.dps) { o.dps = dps; o.u = u; } o.n = Math.min(toi, o.n + 1); const le = o.t - Math.ceil(o.t) + 1; o.t = Math.max(o.t, t - 1 + le); }
   // máy khách chỉ đoán trước chuyển động, mọi con số do chủ phòng quyết định
@@ -162,7 +162,7 @@ export class Sim {
   stats(u, level = u.level) {
     const d = u.d, up = UP_DMG[level - 1], star = 1 + (d.dmg ? TRUNG.moiSao.danh : TRUNG.moiSao.hoTro) * (this.P[u.o]?.stars[u.id] || 0), supp = 1 + .3 * (level - 1);
     return {
-      dmg: d.dmg * up * star, dot: (d.dot || 0) * up * star, cd: d.cd, range: d.range * (1 + .06 * (level - 1)) * (d.dmg && this.cao(u.x, u.z) ? TAM_BUC : 1) * (u.tamT > 0 ? 1 - u.tamM : 1),
+      dmg: d.dmg * up * star, dot: (d.dot || 0) * up * star, chay: (d.chay || 0) * up * star, cd: d.cd, range: d.range * (1 + .06 * (level - 1)) * (d.dmg && this.cao(u.x, u.z) ? TAM_BUC : 1) * (u.tamT > 0 ? 1 - u.tamM : 1),
       buff: (d.buff || 0) * (d.even ? level : supp) * star,   // even: mỗi cấp cộng đều một nấc
        haste: (d.haste || 0) * supp * star,
       gold: Math.round((d.gold || 0) * level * star),
@@ -241,7 +241,8 @@ export class Sim {
     if (d.slow) cham(e, d.slow, d.slowT);
     if (d.stun && this.rng() < d.stun * (e.k.boss ? .3 : 1) && !(e.immune > 0)) stun(e, d.stunT);
     if (d.push && !(e.pushCd > 0) && !this.mien(e)) { e.d = Math.max(0, e.d - d.push); e.pushCd = 3; }
-    if (d.anMon) this.anMon(e, u.s.dot * this.boost(u), d.dotT, u, true); else if (d.thieu) { this.thieuDot(e, u.s.dot * this.boost(u), d.dotT, u); e.an = d.an; } else if (d.nguyet) this.vetTrang(e, u.s.dot * this.boost(u), d.dotT, u, d.nguyet); else if (d.riMau) this.riMau(e, u.s.dot * this.boost(u), d.dotT, u); else if (d.dot) this.riMau(e, u.s.dot * this.boost(u), d.dotT, u, 'mau');
+    if (d.anMon) this.anMon(e, u.s.dot * this.boost(u), d.dotT, u, true); else if (d.nguyet) this.vetTrang(e, u.s.dot * this.boost(u), d.dotT, u, d.nguyet); else if (d.riMau) this.riMau(e, u.s.dot * this.boost(u), d.dotT, u); else if (d.dot) this.riMau(e, u.s.dot * this.boost(u), d.dotT, u, 'mau');
+    if (d.chay) { this.thieuDot(e, u.s.chay * this.boost(u), d.chayT, u, d.thieu); if (d.thieu) e.an = d.an; }      // cháy và chảy máu là hai trạng thái riêng, có thể cùng lúc
     this.hit(e, dmg, u);
     if (d.exec && !e.dead && !e.k.boss && !e.k.elite && e.hp < e.max * d.exec) { this.emit('exec', { e }); u.dealt += e.hp; this.kill(e); }
   }
@@ -329,7 +330,7 @@ export class Sim {
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.pushCd = (e.pushCd || 0) - dt; e.immune = (e.immune || 0) - dt;
-      for (const [k, o] of e.dots) { if (k === 'anMon' || k === 'riMau' || k === 'mau' || k === 'nguyet' || k === 'nang') { const cu = Math.ceil(o.t - 1e-6); o.t -= dt; if (Math.ceil(o.t - 1e-6) < cu) { const q = o.dps * (o.n || 1); this.emit(k, { e, dmg: q }); this.hit(e, q, o.u, true); } if (o.t <= 1e-6) e.dots.delete(k); if (e.dead) break; continue; } this.hit(e, o.dps * dt, o.u, true); if ((o.t -= dt) <= 0) e.dots.delete(k); }
+      for (const [k, o] of e.dots) { if (k === 'anMon' || k === 'riMau' || k === 'mau' || k === 'nguyet' || k === 'nang' || k === 'chay') { const cu = Math.ceil(o.t - 1e-6); o.t -= dt; if (Math.ceil(o.t - 1e-6) < cu) { const q = o.dps * (o.n || 1); this.emit(k, { e, dmg: q }); this.hit(e, q, o.u, true); } if (o.t <= 1e-6) e.dots.delete(k); if (e.dead) break; continue; } this.hit(e, o.dps * dt, o.u, true); if ((o.t -= dt) <= 0) e.dots.delete(k); }
       if (e.dead) continue;
       if (e.an > 0) e.an -= dt; if (e.choi > 0) e.choi -= dt; if (e.k.heal && e.stunT <= 0 && !(e.choi > 0) && (e.healT -= dt) <= 0) { e.healT = e.k.healMoi || 1.2; this.emit('heal', { e }); for (const o of this.enemies) if (!o.dead && o !== e && !(this.stage.goc && o.k.boss) && Math.hypot(o.x - e.x, o.z - e.z) < (e.k.healR || 8)) o.hp = Math.min(o.max, o.hp + o.max * e.k.heal * (o.k.boss ? .15 : 1)); }
       if ((e.slowT -= dt) <= 0) e.slow = 0;
