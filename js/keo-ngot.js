@@ -1,54 +1,45 @@
+// Model Kẹo Ngọt (id 21): cô bé kẹo bông, tóc hồng bồng bềnh như mây, váy ghép từ những cụm bông vàng, tay cầm gậy bông vàng. Nhỏ như con nít.
+// Khớp: "spoon" cây gậy bông, "bl" "br" hai mảng tóc xoăn bên tai (đung đưa nhẹ).
 import * as THREE from 'three';
-// Model Tiểu Flan (id 21): cô bé pudding caramel. Váy là chiếc pudding úp trên đĩa sứ, tóc phủ caramel chảy, tay cầm muỗng bạc to.
-// Thấp hơn chuẩn Cung Thủ một chút (f.scale = .92). Khớp "bl", "br" là hai bím tóc dài chạm đất.
-export const PIVOT21 = { body: [0, 0, 0], head: [0, 2.32, 0], la: [-.6, 2.06, 0], ra: [.6, 2.06, 0], ll: [-.26, .86, 0], rl: [.26, .86, 0], spoon: [0, -.84, .2, 'ra'], bl: [-.5, .34, -.14, 'head'], br: [.5, .34, -.14, 'head'] };
-const EGG = '#ffd766', EGG2 = '#f6c148', PALE = '#ffeaa6', CARA = '#a4521c', CARA2 = '#7d3a12', SHINE = '#e39a4c', CREAM = '#fffaf0', CREAM2 = '#f1e4cf', MINT = '#7fd8bd', MINT2 = '#4fb899', SILVER = '#dfe8f0', SILVER2 = '#aebccb', SKIN = '#ffdfc6', PI = Math.PI;
-
-// dải kem bắt bông liền một vòng: thân xoắn như kem bóp từ túi, mép gợn sóng lên xuống
-function piping(R, r, waves, lift) {
-  const P = [], N = waves * 10, S = 12, at = (i, j) => { const a = i / N * 2 * PI, q = j / S * 2 * PI, w = Math.cos(a * waves + q), t = r * (1 + .24 * w), x = R + Math.cos(q) * t + Math.sin(a * waves) * r * .16; return [Math.sin(a) * x, Math.sin(q) * t * .92 + Math.cos(a * waves) * lift, Math.cos(a) * x]; };
-  for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) { const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1); P.push(...a, ...b, ...c, ...b, ...d, ...c); }
-  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-}
-export const CREAMS = { creamA: piping(1.03, .17, 14, .035), creamB: piping(1, .085, 14, .03) };
-
+import { NanUnit, V, PI, TAU, matMo, pha } from './nan-unit.js';
+import { ngau } from './avatar-nan.js';
+export const PIVOT21 = { body: [0, 0, 0], head: [0, 2.2, 0], la: [-.46, 1.98, 0], ra: [.46, 1.98, 0], ll: [-.19, .86, 0], rl: [.19, .86, 0], spoon: [0, -.84, .12, 'ra'], bl: [-.42, .4, -.05, 'head'], br: [.42, .4, -.05, 'head'] };
+const VANG = '#ffdc78', VANG2 = '#ffe9a6', VANG3 = '#f6c654', DA = '#fde6e2', BAC = '#cfc9d6';
 export function keoNgot(f) {
-  f.joint = PIVOT21; f.scale = .92; const around = (n, fn, o = 0) => { for (let i = 0; i < n; i++) { const a = (i + o) / n * 2 * PI; fn(Math.sin(a), Math.cos(a), a, i); } };
-  /* ---- váy pudding: thân vàng trứng có gân khuôn, caramel phủ trên vai chảy xuống ---- */
-  f.p('body', 'bell', EGG, [0, 1.42, 0], [1.96, 1.12, 1.96]); around(12, (s, c, a) => f.p('body', 'box', EGG2, [s * .745, 1.4, c * .745], [.1, 1.14, .06], [-.36 * c, 0, .39 * s]));
-  f.p('body', 'cyl', CARA, [0, 2.03, 0], [1.14, .2, 1.06]).p('body', 'ball2', CARA, [0, 2.1, 0], [1.1, .3, 1]).p('body', 'ball2', SHINE, [-.24, 2.12, .38], [.3, .1, .14], [.5, 0, .1]);
-  around(11, (s, c, a, i) => { const L = [.34, .16, .5, .24, .4, .14][i % 6], y = 1.98 - L / 2, r = .57 + L * .2; f.p('body', 'cyl', CARA, [s * r, y, c * r * .93], [.19, L, .17], [-.36 * c, 0, .39 * s]).p('body', 'ball2', CARA, [s * (r + L * .19), 1.98 - L, c * (r + L * .19) * .93], [.23, .26, .2]); }, .5);
-  // đĩa sứ và vòng kem quanh gấu váy
-  f.p('body', 'cyl', '#ffffff', [0, .8, 0], [2.5, .08, 2.5]).p('body', 'cyl', MINT, [0, .845, 0], [2.32, .03, 2.32]).p('body', 'cyl', '#ffffff', [0, .855, 0], [2.18, .03, 2.18]); f.p('body', 'creamA', CREAM, [0, .98, 0], 1).p('body', 'creamB', '#ffffff', [0, 1.13, 0], 1);
-  // khăn bạc hà ở cổ và chiếc lá nhỏ
-  f.p('body', 'cyl', MINT, [0, 2.24, 0], [.66, .16, .62]); for (const k of [-1, 1]) f.p('body', 'ball2', k < 0 ? MINT : MINT2, [k * .19, 2.17, .36], [.34, .18, .1], [0, 0, k * .5]); f.p('body', 'ball2', CREAM, [0, 2.18, .42], [.13, .13, .1]);
+  f.joint = PIVOT21; f.scale = .7; const n = new NanUnit(), r = ngau(21), bong = (j, x, y, z, k, c = VANG, dz = 1) => n.cau(j, c, [x, y, z], k, dz), mauV = i => [VANG, VANG2, VANG, VANG3][i % 4];
+  /* ---- thân thắt eo, cổ áo là chuỗi bông tròn ---- */
+  n.bo('body', 1.26, 2.02, y => [.24 + .12 * Math.abs(y - 1.6) / .4, .19 + .06 * Math.abs(y - 1.6) / .4], VANG, .06, { n: 3.4 }); n.bo('body', 1.94, 2.26, y => [y < 2.06 ? .34 : .15, y < 2.06 ? .22 : .14], DA, .06, { n: 3 });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; bong('body', Math.sin(a) * .42, 2.0 - .05 * Math.cos(a), Math.cos(a) * .3, i % 2 ? .125 : .14, i % 3 ? VANG : VANG2); }
+  /* ---- váy ba tầng mây ---- */
+  for (const [y, R, k, so, p] of [[1.3, .34, .23, 8, 0], [1.1, .58, .29, 10, .3], [.9, .62, .25, 11, 0]]) for (let i = 0; i < so; i++) { const a = (i + p) / so * TAU, q = k * (.86 + r() * .3); bong('body', Math.sin(a) * R, y + (r() - .5) * .07, Math.cos(a) * R * .92, q, i % 3 ? VANG : '#ffe390'); } bong('body', 0, 1.04, 0, .6, VANG, .95);
   f.both((k, a, l) => {
-    f.p(a, 'ball2', CREAM, [0, -.12, 0], [.52, .48, .54]).p(a, 'cyl', CARA, [0, -.32, 0], [.36, .08, .38]).p(a, 'box', SKIN, [0, -.56, 0], [.27, .46, .3]).p(a, 'cyl', MINT, [0, -.7, 0], [.36, .08, .38]).p(a, 'box', SKIN, [0, -.84, 0], [.27, .24, .3]);
-    f.p(l, 'cyl', CREAM, [0, -.24, 0], [.34, .5, .36]).p(l, 'cyl', EGG, [0, -.36, 0], [.36, .08, .38]).p(l, 'cyl', EGG, [0, -.2, 0], [.36, .08, .38]).p(l, 'ball2', CARA, [0, -.68, .08], [.44, .36, .62]).p(l, 'ball2', SHINE, [-.08, -.58, .24], [.12, .07, .14]).p(l, 'cyl', CREAM, [0, -.5, 0], [.42, .1, .44]);
+    /* tay áo phồng, cổ tay bông */
+    n.tien(a, [[-.52, .1, .11, VANG3], [-.48, .17, .18, VANG], [-.34, .26, .26, VANG], [-.16, .25, .25, VANG2], [.0, .19, .2, VANG], [.1, .1, .1, VANG]], { n: 2.2, seg: 40, xep: [9, .06, .3] }); for (let i = 0; i < 6; i++) { const q = i / 6 * TAU; bong(a, Math.sin(q) * .13, -.55, Math.cos(q) * .13, .078, i % 2 ? VANG : VANG2); } n.bo(a, -.74, -.5, () => [.1, .11], DA, .03, { n: 4 }); n.bo(a, -.93, -.7, () => [.115, .13], '#ffffff', .05, { n: 4 });
+    /* chân, vòng bông ở cổ chân, giày trắng */
+    n.bo(l, -.72, .08, y => [.145, .155], DA, .04, { n: 4 }); n.bo(l, -.86, -.62, () => [.16, .23, 0, .06], '#fdf8fb', .07, { n: 4 }); for (let i = 0; i < 8; i++) { const q = i / 8 * TAU; bong(l, Math.sin(q) * .17, -.55, Math.cos(q) * .18, .088, i % 2 ? VANG : VANG2); }
   });
-  /* ---- muỗng bạc múc kem và viên kẹo ---- */
-  f.p('spoon', 'cyl', SILVER, [0, 0.47, 0.0], [.1, 2.3, .1]).p('spoon', 'ball2', SILVER2, [0, -0.72, 0.0], [.24, .2, .12]).p('spoon', 'cyl', MINT, [0, 0.0, 0.0], [.14, .16, .14]).p('spoon', 'ball2', SILVER, [0, 1.92, 0.0], [.66, .86, .2]).p('spoon', 'ball2', SILVER2, [0, 1.95, 0.07], [.5, .68, .12]).p('spoon', 'ball2', CREAM, [0, 1.84, 0.16], [.46, .4, .3]).p('spoon', 'ball2', CREAM2, [.06, 2.06, 0.18], [.32, .28, .24]).p('spoon', 'ball2', '#ff8fb0', [-.06, 2.12, 0.26], [.2, .2, .18]);
-
-  /* ---- mặt ---- */
-  f.p('head', 'box', SKIN, [0, .42, 0], [.82, .8, .78]);
-  for (const k of [-1, 1]) f.p('head', 'box', '#ffffff', [k * .2, .37, .395], [.21, .25, .02]).p('head', 'box', '#b0632a', [k * .19, .36, .405], [.16, .21, .02]).p('head', 'box', '#4e260f', [k * .19, .36, .415], [.09, .14, .02]).p('head', 'box', '#ffffff', [k * .19 + .04, .43, .425], [.06, .06, .02]).p('head', 'box', '#f2b04e', [k * .19 - .03, .29, .418], [.05, .035, .02]).p('head', 'box', '#6a3314', [k * .2, .505, .405], [.23, .04, .03]).p('head', 'box', '#6a3314', [k * .325, .53, .4], [.06, .035, .03], [0, 0, k * .6]).p('head', 'box', '#ffa595', [k * .31, .19, .395], [.15, .09, .02]);
-  f.p('head', 'box', '#c4504a', [0, .15, .395], [.15, .035, .02]); for (const k of [-1, 1]) f.p('head', 'box', '#c4504a', [k * .09, .175, .395], [.045, .045, .02]);
-  /* ---- tóc bob vàng trứng, caramel phủ đỉnh chảy thành mái ---- */
-  f.p('head', 'box', EGG, [0, .42, -.3], [1.02, .92, .36]).p('head', 'box', EGG2, [0, .02, -.3], [1.04, .12, .38]); for (const k of [-1, 1]) f.p('head', 'box', EGG, [k * .46, .4, .06], [.14, .84, .68]).p('head', 'ball2', EGG2, [k * .47, .02, .2], [.26, .26, .44]).p('head', 'box', PALE, [k * .535, .46, .16], [.02, .5, .1]);
-  f.p('head', 'box', CARA, [0, .88, -.04], [1.06, .24, .96]).p('head', 'ball2', CARA, [0, .98, -.04], [1.06, .34, .96]).p('head', 'ball2', SHINE, [-.28, 1.08, .24], [.34, .1, .22], [.3, 0, .2]);
-  [[-.43, .34], [-.29, .2], [-.14, .3], [.02, .15], [.17, .27], [.31, .17], [.44, .38]].forEach(([x, L], i) => f.p('head', 'box', i % 2 ? CARA : '#b05c22', [x, .82 - L / 2, .44], [.155, L, .1]).p('head', 'ball2', i % 2 ? CARA : '#b05c22', [x, .82 - L, .44], [.16, .17, .12]));
-  for (const k of [-1, 1]) [[.24, .3], [-.02, .46], [-.3, .26]].forEach(([z, L]) => f.p('head', 'box', CARA, [k * .535, .82 - L / 2, z], [.06, L, .18]).p('head', 'ball2', CARA, [k * .535, .82 - L, z], [.09, .2, .19])); [[-.36, .3], [-.12, .5], [.14, .28], [.36, .44]].forEach(([x, L]) => f.p('head', 'box', CARA, [x, .82 - L / 2, -.5], [.19, L, .06]).p('head', 'ball2', CARA, [x, .82 - L, -.5], [.2, .2, .09]));
-  // vương miện nữ hoàng: nhung đỏ, năm chóp nhọn viền vàng gắn tim, đội trên vòng kem tươi
-  const RED = '#d8263c', RED2 = '#a8142c', GOLD = '#ffcf4d', GOLD2 = '#d99a26'; around(9, (s, c) => f.p('head', 'ball2', CREAM, [s * .36, 1.13, c * .36 - .02], [.3, .22, .3]));
-  f.p('head', 'cyl', RED, [0, 1.3, -.02], [.7, .3, .7]).p('head', 'ball2', RED2, [0, 1.44, -.02], [.6, .2, .6]).p('head', 'cyl', GOLD, [0, 1.19, -.02], [.78, .1, .78]).p('head', 'cyl', GOLD2, [0, 1.25, -.02], [.74, .03, .74]);
-  around(5, (s, c, a) => { f.p('head', 'cone', RED, [s * .33, 1.55, c * .33 - .02], [.32, .44, .16], [c * .2, a, -s * .2]).p('head', 'cone', GOLD, [s * .345, 1.52, c * .345 - .02], [.4, .42, .07], [c * .2, a, -s * .2]).p('head', 'ball2', GOLD, [s * .375, 1.79, c * .375 - .02], [.13, .13, .13]); f.g('head', 'octa', '#ff9db4', [s * .43, 1.45, c * .43 - .02], [.13, .19, .1], [0, a, 0]); });
-  around(10, (s, c, a, i) => f.p('head', 'ball2', i % 2 ? MINT : '#ffffff', [s * .39, 1.19, c * .39 - .02], [.075, .075, .075]), .5);
-
-  /* ---- hai bím tóc tết dài chạm đất, đuôi nhúng caramel ---- */
-  for (const k of [-1, 1]) {
-    const j = k < 0 ? 'bl' : 'br', c = new THREE.CatmullRomCurve3([[0, 0, 0], [.34, -.12, -.12], [.72, -.72, -.22], [.86, -1.45, -.2], [.9, -2.1, -.1], [1.02, -2.52, .1], [1.34, -2.57, .3]].map(([x, y, z]) => new THREE.Vector3(k * x, y, z))), N = 17;
-    f.p(j, 'ball2', MINT, [k * .06, 0, 0], [.2, .3, .3]).p(j, 'ball2', CREAM, [k * .15, .02, .06], [.16, .16, .16]);
-    for (let i = 0; i < N; i++) { const t = (i + 1.2) / (N + 1.2), p = c.getPoint(t), d = c.getTangent(t), rz = Math.atan2(-d.x, d.y), w = t < .8 ? .3 - t * .05 : .26 * (1 - (t - .8) / .2 * .72), tip = i >= N - 4, tie = i === N - 5; if (tie) { f.p(j, 'ball2', MINT, p.toArray(), [.3, .17, .3], [0, 0, rz]); for (const e of [-1, 1]) f.p(j, 'ball2', MINT2, [p.x + e * .16, p.y, p.z + .1], [.22, .15, .08], [0, 0, e * .5]); continue; }
-      for (const e of [-1, 1]) f.p(j, 'ball2', tip ? (e > 0 ? CARA : '#b05c22') : (i + (e > 0)) % 2 ? EGG : EGG2, [p.x + Math.cos(rz) * e * w * .3, p.y + Math.sin(rz) * e * w * .3 + e * .025, p.z + (i % 2 ? e : -e) * .05], [w * .78, w * 1.02, w * .86], [0, 0, rz + e * .5]); }
-  }
+  /* ---- gậy bông ---- */
+  n.bo('spoon', -.28, 1.1, () => [.035, .035], BAC, .02, { n: 2, seg: 12 }); n.cau('spoon', '#e9e5ee', [0, -.28, 0], .055); [[0, 0, 0, .17], [.14, .04, .02, .13], [-.14, .02, .04, .13], [.03, .15, .03, .13], [-.03, -.1, .06, .12], [.02, .03, .14, .13], [0, .03, -.14, .13], [.1, -.08, .06, .1], [-.09, .11, -.05, .11]].forEach(([x, y, z, k], i) => bong('spoon', x, 1.26 + y, z, k, mauV(i)));
+  /* ---- mặt tròn mắt hồng, cười tươi ---- */
+  n.hop('head', DA, [0, .4, 0], [.82, .78, .76], 0, .13, 4.4); matMo(f, 'head', { x: .195, y: .37, z: .375, k: 1, mau: ['#d9486f', '#ff86a4', '#ffd0da'], mi: '#8a3350' });
+  for (const k of [-1, 1]) f.p('head', 'box', '#ffa9b8', [k * .3, .2, .365], [.15, .08, .02]).p('head', 'box', '#e58aa2', [k * .2, .575, .37], [.13, .028, .02], [0, 0, -k * .2]); f.p('head', 'box', '#c9445f', [0, .14, .38], [.13, .045, .02]); for (const k of [-1, 1]) f.p('head', 'box', '#c9445f', [k * .08, .165, .38], [.05, .035, .02], [0, 0, k * .6]);
+  /* ---- tóc kẹo bông: những cụm mây tròn mịn, trên nhạt dưới đậm dần ---- */
+  const T = [0, .56, -.16], mau = (y, i) => pha(pha('#ff8fae', '#ffc4d4', Math.max(0, Math.min(1, (y + .1) / 1.35))), '#ffffff', i % 3 ? 0 : .1), cum = (j, x, y, z, k, i) => { const g = j === 'head' ? [0, 0, 0] : PIVOT21[j]; n.cau(j, mau(y, i), [x - g[0], y - g[1], z - g[2]], k); };
+  n.cau('head', '#f58aa8', [0, .56, -.3], .62); n.cau('head', '#fb9db6', [0, .86, -.1], .46);
+  const so = 30; for (let i = 0; i < so; i++) { const h = 1 - (i + .5) / so * 1.66, a = i * 2.39996 + 1.2, q = Math.sqrt(1 - h * h), x = Math.sin(a) * q, z = Math.cos(a) * q; if (z > .22 && h < .62) continue; cum(Math.abs(x) > .7 && h < .4 ? x < 0 ? 'bl' : 'br' : 'head', x * .62 + T[0], h * .56 + T[1], z * .54 + T[2], .27 + r() * .06, i); }
+  // vành mây ôm khuôn mặt
+  for (const e of [-1, 1]) [[.13, .93, .34, .16], [.35, .87, .31, .175], [.52, .68, .23, .19], [.58, .44, .19, .19], [.56, .2, .17, .175], [.5, .02, .17, .14]].forEach(([x, y, z, k], i) => cum('head', e * x, y, z, k, i + (e > 0)));
+  // lọn xoăn ngẫu nhiên: mỗi lọn một cỡ, một hướng, một độ cuộn; mập ở giữa, thon hai đầu, chìm một phần vào nền mây
+  const lon = (D, w, c) => { const cv = new THREE.CatmullRomCurve3(D), S = 20, K = 8, P = [], N = [], C = [], I = [], m = new THREE.Color(), a0 = new THREE.Color(pha(c, '#e8668c', .5)), a1 = new THREE.Color(c), a2 = new THREE.Color(pha(c, '#ffffff', .4)), G = V(...T); for (let i = 0; i <= S; i++) { const s = i / S, p = cv.getPoint(s), t = cv.getTangent(s), z = p.clone().sub(G); z.addScaledVector(t, -z.dot(t)).normalize(); const x = V(0, 0, 0).crossVectors(t, z), W = w * (s < .3 ? .3 + .7 * Math.sin(s / .3 * PI / 2) : 1 - .5 * (s - .3) / .7) * (s > .9 ? Math.sqrt(Math.max(0, 1 - ((s - .9) / .1) ** 2)) : 1); for (let k = 0; k <= K; k++) { const q = k / K * TAU, co = Math.cos(q), si = Math.sin(q), d = V(0, 0, 0).addScaledVector(x, co).addScaledVector(z, si); P.push(p.x + d.x * W, p.y + d.y * W, p.z + d.z * W); N.push(d.x, d.y, d.z); m.copy(a0).lerp(a1, Math.max(0, Math.min(1, .35 + si))).lerp(a2, Math.max(0, si - .5) * .7); C.push(m.r, m.g, m.b); if (i < S && k < K) { const f = i * (K + 1) + k; I.push(f, f + K + 1, f + 1, f + 1, f + K + 1, f + K + 2); } } } n.them('head', P, N, C, I); };
+  const sl = 36, B = (lo, hi) => lo + r() * (hi - lo); for (let i = 0; i < sl; i++) {
+    const h = 1 - (i + B(.1, .9)) / sl * 1.62, a = i * 2.39996 + B(-.45, .45), q = Math.sqrt(Math.max(0, 1 - h * h)), d = V(Math.sin(a) * q, h, Math.cos(a) * q), mat = d.z > .2; if (mat && h < .52 && Math.abs(d.x) < .8) continue;
+    const to = r() < .4 ? B(.38, .46) : B(.26, .35), u = V(0, 1, 0).cross(d).normalize(), v = V(0, 0, 0).crossVectors(d, u), g0 = -PI / 2 + B(-.95, .95), e = r() < .5 ? 1 : -1, vong = B(.75, 1.15) * TAU, dai = B(.85, 1.35), D = [];
+    // thân lượn chữ S rồi cuộn vào ngọn
+    let x = 0, y = 0, hg = g0; const L = []; for (let k = 0; k <= 16; k++) { const s = k / 16; L.push([x, y]); hg += e * (s < .42 ? -.12 : vong / 11 * (.55 + 1.1 * s)); const b = to * dai * (s < .42 ? .27 : .25 - .15 * s); x += Math.cos(hg) * b; y += Math.sin(hg) * b; }
+    const cx = L.reduce((s, p) => s + p[0], 0) / 17, cy = L.reduce((s, p) => s + p[1], 0) / 17; L.forEach(([x, y], k) => { const s = k / 16, o = d.clone().addScaledVector(u, x - cx).addScaledVector(v, y - cy).normalize(), ho = .1 * Math.sin(s * PI) + .08 * s - .03; D.push(V(o.x * (.8 + ho) + T[0], o.y * (.75 + ho) + T[1], o.z * (.74 + ho) + T[2])); });
+    if (D.some(p => p.z > .2 && Math.abs(p.x) < .44 && p.y < .84)) continue; lon(D, Math.min(.17, to * B(.36, .42)), pha(mau(d.y * .56 + .56, 1), r() < .5 ? '#ff9ab8' : '#ffd2de', B(.1, .5))); }
+  // lọn quanh mặt đặt tay, hai bên cố ý lệch nhau
+  for (const [D, w] of [[[[-.02, .98, .42], [.14, 1.0, .5], [.3, .92, .54], [.38, .78, .54], [.28, .72, .56], [.23, .8, .58]], .105], [[[-.05, 1.0, .4], [-.2, .95, .5], [-.36, .84, .5], [-.5, .7, .46], [-.6, .74, .42], [-.56, .84, .44]], .12], [[[.5, .7, .34], [.6, .52, .42], [.53, .34, .44], [.6, .2, .42], [.72, .26, .36], [.68, .36, .38]], .115], [[[-.5, .56, .34], [-.56, .36, .42], [-.66, .2, .4], [-.62, .05, .42], [-.5, .08, .44], [-.52, .18, .46]], .11], [[[.52, .2, .28], [.56, .06, .37], [.48, -.06, .41], [.38, -.01, .45], [.43, .07, .46]], .095], [[[-.6, .08, .2], [-.68, -.1, .28], [-.6, -.24, .32], [-.48, -.2, .34], [-.5, -.1, .36]], .09]]) lon(D.map(p => V(...p)), w, mau(D[2][1], 1));
+  for (const [x, y, z, k] of [[0, .78, .5, .09], [-.1, .77, .47, .07], [.1, .77, .47, .07], [.03, .85, .47, .065]]) bong('head', x, y, z, k, VANG);
+  f.mem = n.xong();
 }

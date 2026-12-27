@@ -1,4 +1,4 @@
-// Tiệc Ngọt Sức Mạnh của Tiểu Flan (id 21): chỉ tăng sức đồng đội, không đánh quái. tiecNgot: lúc tung (đầu mỗi đợt quái).
+// Tiệc Ngọt Sức Mạnh của Kẹo Ngọt (id 21): chỉ tăng sức đồng đội, không đánh quái. tiecNgot: lúc tung (đầu mỗi đợt quái).
 // MatOng: ánh mật ong và hạt caramel lơ lửng quanh đồng đội trong lúc còn buff. vetMat: vệt sáng nhẹ khi đồng đội ra đòn. tiec21: động tác cổ vũ.
 import { DUOI } from './duoi.js';
 import * as THREE from 'three';

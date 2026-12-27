@@ -129,9 +129,9 @@ export class View {
   }
   burst(x, y, z, color, n, pow) { this.vfx.burst(new THREE.Vector3(x, y, z), color, n, pow); }
   caoCua(u) { const o = this.uv.get(u.uid); if (!o.cao) { o.J.head.updateWorldMatrix(true, true); o.cao = Math.min(6.5, new THREE.Box3().setFromObject(o.J.head, true).max.y - (u.y0 || 0)); } return o.cao; }
-  // đồng đội biết đánh trong tầm Tiểu Flan, kèm cô có cấp cao nhất phủ tới (f) và chiều cao để đặt hiệu ứng trên đầu
+  // đồng đội biết đánh trong tầm Kẹo Ngọt, kèm cô có cấp cao nhất phủ tới (f) và chiều cao để đặt hiệu ứng trên đầu
   dongDoi() { const L = this.sim.units.filter(u => u.d.tiec && u.s).sort((a, b) => b.level - a.level); return this.sim.units.filter(u => u.d.dmg && this.uv.has(u.uid)).map(u => { const f = L.find(q => Math.hypot(q.x - u.x, q.z - u.z) <= q.s.range); if (!f) return null; const o = this.uv.get(u.uid);  return { uid: u.uid, x: u.x, z: u.z, y: u.y0 || 0, h: this.caoCua(u), f }; }).filter(Boolean); }
-  moTiec() { if (this.tat) return;                       // Tiệc Ngọt Sức Mạnh: mỗi Tiểu Flan cổ vũ và buff trong tầm của mình
+  moTiec() { if (this.tat) return;                       // Tiệc Ngọt Sức Mạnh: mỗi Kẹo Ngọt cổ vũ và buff trong tầm của mình
     const all = this.dongDoi(); for (const u of this.sim.units.filter(u => u.d.tiec && this.uv.has(u.uid))) { const q = this.uv.get(u.uid), ban = all.filter(b => b.f === u); q.tn = 0; q.atk = 9; tiecNgot(this.vfx, u, ban);
     const say = `+${Math.round((u.s?.buff || 0) * 100)}% ST`; for (const b of ban) { const t = TIEC.song + Math.hypot(b.x - u.x, b.z - u.z) / TIEC.lan + .6; this.uv.get(b.uid).mat = this.time + t; this.vfx.wait(t, () => this.pop(b.x, b.h + 1.6 + b.y, b.z, say, '#ffd75e', 1)); } }
   }
@@ -227,7 +227,7 @@ export class View {
     if (!this.tat) this.bang.update(gdt, this.time); GIO.value = this.time; if (this.rung.moi) this.rung.update(this.ev, this.uv, this.time, gdt, this.cam, u => this.caoCua(u)); if (!this.tat) this.dauNang.update(this.ev, this.time, this.cam.position, gdt); if (!this.tat) this.dauTrang.update(this.ev, this.vfx.dem, this.time, this.cam.position, gdt);
     for (const [id, o] of this.ev) if (!live.has(id)) { this.scene.remove(o.g); this.ev.delete(id); }
     if (this.tat) { for (const o of this.uv.values()) if (o.u.id === 7) { o.hv = null; o.J.hv = null; } this.hoaBan = []; this.vfx.update(gdt); return; }
-    // Tiểu Flan: ánh mật ong trên đồng đội trong tầm trong lúc có quái, khung xem chiêu thì mở tiệc lại mỗi 6 giây
+    // Kẹo Ngọt: ánh mật ong trên đồng đội trong tầm trong lúc có quái, khung xem chiêu thì mở tiệc lại mỗi 6 giây
     const flan = this.sim.units.some(u => u.d.tiec), an = flan && (this.sim.active || this.demo); if (flan && this.demo && (this.keTiec = (this.keTiec ?? .4) - gdt) <= 0) { this.keTiec = 6; this.moTiec(); } if (!flan) this.keTiec = undefined;
     this.matOng.update(an ? this.dongDoi().filter(b => (this.uv.get(b.uid).mat ?? 0) <= this.time) : [], this.cam.position, gdt);
     // Huyền Âm Nhạc Sư: mọi hiệu ứng quanh đồng đội trong tầm, dải sáng nối về cô có cấp cao nhất phủ tới
