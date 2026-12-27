@@ -1,31 +1,29 @@
 // Model Lưu Ly (id 18): tinh linh gương pha lê. Tóc bạc hà rẽ ngôi dài gợn sóng tới chân, ngọc thoi xanh giữa trán, áo trắng tay rộng kiểu kimono, gương tròn viền bạc trước ngực,
-// nơ dải bạc hà, thân dưới là mũi pha lê xoắn, sau lưng bốn đôi cánh gương. Thiết kế riêng theo bảng màu của chủ game.
-// Khớp riêng: "guong" gương trước ngực, "toc" tóc dài, "cl" "cr" cánh, "vay" mũi pha lê, "no" dải nơ. Không có bàn tay, hai tay là ống tay áo kimono. Hiệu ứng quanh người ở js/vfx-luu-ly.js.
+// váy trắng dài mở vạt trước, váy trong bạc hà xếp ly, sau lưng bốn đôi cánh gương. Thiết kế riêng theo bảng màu của chủ game.
+// Khớp riêng: "guong" gương trước ngực, "toc" tóc dài, "cl" "cr" cánh, "vay" chân váy. Không có bàn tay, hai tay là ống tay áo kimono. Hiệu ứng quanh người ở js/vfx-luu-ly.js.
 import { NHIP18 } from './ult.js';
 import * as THREE from 'three';
 import { NanUnit, V, PI, TAU, em, mix, dau, matKhep, pha } from './nan-unit.js';
-export const PIVOT18 = { body: [0, 0, 0], head: [0, 2.5, 0], la: [-.27, 2.24, 0], ra: [.27, 2.24, 0], lb: [0, -.5, 0, 'la'], rb: [0, -.5, 0, 'ra'], ll: [0, 1, 0], rl: [0, 1, 0], guong: [0, 2.02, .27], toc: [0, 0, 0, 'head'], cl: [-.1, 2.12, -.24], cr: [.1, 2.12, -.24], vay: [0, 1.72, 0], no: [0, 1.74, .27] };
+export const PIVOT18 = { body: [0, 0, 0], head: [0, 2.5, 0], la: [-.27, 2.24, 0], ra: [.27, 2.24, 0], lb: [0, -.5, 0, 'la'], rb: [0, -.5, 0, 'ra'], ll: [0, 1, 0], rl: [0, 1, 0], guong: [0, 2.02, .27], toc: [0, 0, 0, 'head'], cl: [-.1, 2.12, -.24], cr: [.1, 2.12, -.24], vay: [0, 1.72, 0] };
 export const RG = .255;      // bán kính mặt gương trước ngực
-const DA = '#fdeee9', TR = '#fbfdff', TR2 = '#c9d8ea', TOC = ['#42ad89', '#87e2bd', '#d0fae6'], NO = '#7fd2a8', NO2 = '#c4f2dc', BAC = '#b9cbd6', BAC2 = '#6f8c9c', KL = '#37b3c0', KL2 = '#a8eef0', KL3 = '#effffe';
-// mặt ngoài mũi pha lê: ba gờ xoắn từ hông xuống đầu nhọn. u: từ trên xuống, q: góc
-export const MUI = (u, q, o = 0) => { const g = q + u * 2.1, s = Math.sin(g * 1.5), r = (.235 + .13 * Math.sin(Math.min(1, u / .52) * PI / 2)) * (u < .3 ? 1 : Math.cos((u - .3) / .7 * PI / 2) ** .82) * (1 + .1 * (Math.abs(s) - .5)) + o * (1 - u * .8); return V(Math.sin(q) * r, .04 - 1.62 * u, Math.cos(q) * r * .84); };
+const DA = '#fdeee9', TR = '#fbfdff', TR2 = '#c9d8ea', TOC = ['#42ad89', '#87e2bd', '#d0fae6'], NO = '#7fdcac', BAC = '#b9cbd6', BAC2 = '#6f8c9c';
 export function luuLy(f) {
   f.joint = PIVOT18; const n = new NanUnit(), S = dau([.41, .39, .02, .8]);
-  /* ---- thân áo trắng ôm, cổ chéo, đai bạc hà ---- */
-  n.bo('body', 1.66, 2.36, y => { const k = (y - 1.66) / .7; return [.225 + .1 * Math.sin(k * PI * .62), .17 + .06 * Math.sin(k * PI * .6)]; }, TR, .06, { n: 2.8, seg: 32 }); n.bo('body', 2.28, 2.56, () => [.13, .125], DA, .02, { n: 3 }); n.bo('body', 1.66, 1.8, () => [.25, .195], NO, .03, { n: 2.6, seg: 28 });
-  for (const e of [1, -1]) n.phien('body', [[e * .15, 2.44, .07], [e * .1, 2.36, .2], [e * -.02, 2.22, .252], [e * -.12, 2.06, .25]], .13, [TR, TR, TR2], { ra: V(e * .1, .1, 1), nhon: 3, goc: .8, n: 10, vong: .1 });
+  /* ---- thân áo trắng ôm eo, cổ chéo viền bạc hà ---- */
+  n.bo('body', 1.64, 2.36, y => { const k = (y - 1.64) / .72; return [.215 + .11 * Math.sin(k * PI * .62), .165 + .065 * Math.sin(k * PI * .6)]; }, TR, .05, { n: 2.8, seg: 36 }); n.bo('body', 2.28, 2.56, () => [.13, .125], DA, .02, { n: 3 });
+  for (const e of [1, -1]) { const D = [[e * .15, 2.45, .05], [e * .115, 2.37, .19], [e * -.015, 2.2, .25], [e * -.13, 2.02, .25]], z = e < 0 ? .012 : 0; n.phien('body', D.map(([x, y, w]) => [x, y, w + z]), .13, [TR, TR, TR2], { ra: V(e * .1, .1, 1), nhon: 3, goc: .85, n: 12, vong: .1 }); n.phien('body', D.map(([x, y, w], k) => [x - e * .05, y + .035, w + z + .008]), .034, [NO, NO], { ra: V(e * .1, .1, 1), nhon: 6, goc: 1, n: 14, vong: .3, day: .03 }); }
+  n.mat('body', 4, 30, (u, v) => { const q = mix(.75, TAU - .75, v), R = .165 + .015 * u; return [V(Math.sin(q) * R, 2.5 - .12 * u, Math.cos(q) * R * .95), u < .3 ? NO : TR]; });
+  /* ---- váy trong bạc hà xếp ly, dài chấm đất ---- */
+  n.mat('vay', 26, 168, (u, v) => { const q = v * TAU, k = Math.cos(q * 14), r = mix(.19, .52, u ** .9) * (1 + .055 * k * Math.min(1, u * 2)); return [V(Math.sin(q) * r, .02 - 1.68 * u, Math.cos(q) * r * .84), pha(pha('#5fcf98', '#a9f3c8', .5 + .5 * k), '#8be6b2', .25 + .2 * u)]; }, 1);
+  /* ---- áo ngoài trắng: tà dài xòe, vạt trước mở cong từ eo ra hai bên, phía sau dài hơn ---- */
+  for (const tr of [0, 1]) n.mat('vay', 34, 110, (u, v0) => { const v = tr ? 1 - v0 : v0, m = Math.abs(v * 2 - 1), ho = 1.12 * Math.max(0, (u - .05) / .95) ** 1.35, q = mix(ho, TAU - ho, v), L = 1.52 * (1 - .15 * m ** 9) + .06 * (1 - m), r = mix(.232, .665, u ** 1.08) - tr * .014 + .02 * Math.cos(q * 5) * u * u; return [V(Math.sin(q) * r, .05 - L * u, Math.cos(q) * r * .84 + .0), tr ? TR2 : pha(TR, TR2, .12 + .28 * u * (.5 - .5 * Math.cos(q * 5)) + (m > .985 ? .5 : 0))]; });
   /* ---- gương tròn viền bạc, hai chốt bên ---- */
   n.mat('guong', 14, 48, (u, v) => { const q = v * TAU, t = u * TAU; return [V(Math.sin(q) * (RG + .012 + .04 * Math.cos(t)), Math.cos(q) * (RG + .012 + .04 * Math.cos(t)), .02 + .045 * Math.sin(t)), pha(BAC2, '#eef6fa', .5 + .5 * Math.sin(t - .5) * .9 + .12 * Math.cos(q * 2))]; }, 1);
   n.mat('guong', 10, 40, (u, v) => { const q = v * TAU, r = RG * Math.sin(u * PI / 2); return [V(Math.sin(q) * -r, Math.cos(q) * r, .02 + .075 * Math.cos(u * PI / 2)), pha('#8fdcf2', '#4fb4dc', u ** 2)]; }, 1);
   for (const e of [-1, 1]) { n.cau('guong', BAC, [e * (RG + .045), 0, .03], .06, .9); n.cau('guong', '#eef6fa', [e * (RG + .06), .012, .065], .03, .8); }
-  /* ---- nơ: nút, hai cánh ngắn, hai dải dài lượn sóng ---- */
-  n.cau('no', NO2, [0, -.02, .03], .07, .8); for (const e of [-1, 1]) { n.phien('no', [[e * .02, 0, .03], [e * .13, -.1, .07], [e * .2, -.3, .06], [e * .23, -.46, .03]], .21, [NO, NO2, '#dffaee'], { ra: V(e * .3, .1, 1), nhon: 2.6, goc: .3, vong: .3, n: 12 });
-    const D = []; for (let i = 0; i <= 9; i++) { const s = i / 9; D.push([e * (.04 + .13 * s + .055 * Math.sin(s * 9.5) * s), -.03 - 1.02 * s, .05 + .06 * Math.sin(s * PI) + .03 * Math.sin(s * 8) * s]); } n.phien('no', D, .11, [NO, NO2, '#dffaee'], { ra: V(e * .15, 0, 1), nhon: 2.4, goc: .8, vong: .25, n: 34, dinh: .3 }); }
-  /* ---- mũi pha lê xoắn ---- */
-  n.mat('vay', 44, 96, (u, v) => { const q = v * TAU, g = (q + u * 2.1) * 1.5, k = Math.abs(Math.sin(g)), c = pha(pha(KL, KL2, k ** 1.5), '#5fd0d8', u * .4); return [MUI(u, q), pha(c, KL3, Math.max(0, (k - .86) / .14) * .8 + Math.max(0, u - .85) * 3)]; }, 1);
   /* ---- tay áo kimono: ống tay trơn, cẳng tay nằm ngang, vạt tay áo rộng buông thẳng xuống. Vạt buông theo hướng -e trục x của khớp cẳng tay ---- */
   for (const [a, b, e] of [['la', 'lb', -1], ['ra', 'rb', 1]]) { n.tien(a, [[-.5, .125, .125, TR], [-.25, .125, .13, TR], [0, .12, .13, TR], [.07, .085, .095, TR], [.1, .01, .01, TR]], { n: 2.4, seg: 24 }); n.cau(b, TR, [0, 0, 0], .127, 1);
-    for (const tr of [0, 1]) n.mat(b, 22, 56, (u, v) => { const q = (tr !== (e > 0 ? 1 : 0) ? 1 - v : v) * TAU, bo = Math.sin(Math.min(1, u / .14) * PI / 2), D = mix(.46, .7, u) * mix(.35, 1, bo), c = Math.cos(q), d = -.115 + (D + .115) * (.5 - .5 * c), k = (d + .115) / (D + .115), day = (mix(.13, .04, em(k * 1.1)) - tr * .01) * mix(.25, 1, bo), z = Math.sign(Math.sin(q)) * Math.abs(Math.sin(q)) ** .6 * day, y = .09 - .59 * u + .12 * u * k ** 1.3 - .05 * k * (1 - bo); return [V(-e * (d * mix(.4, 1, bo)), y, z + .02 * k * u), tr ? TR2 : pha(TR, TR2, .5 * k * (1 - u) + .12 * k)]; }, 1); }
+    for (const tr of [0, 1]) n.mat(b, 22, 56, (u, v) => { const q = (tr !== (e > 0 ? 1 : 0) ? 1 - v : v) * TAU, bo = Math.sin(Math.min(1, u / .14) * PI / 2), D = mix(.5, .7, u) * mix(.3, 1, Math.sin(Math.min(1, u / .42 + .12) * PI / 2)) * (1 - .1 * Math.max(0, (u - .72) / .28) ** 2), c = Math.cos(q), d = -.115 + (D + .115) * (.5 - .5 * c), k = (d + .115) / (D + .115), day = (mix(.13, .04, em(k * 1.1)) - tr * .01) * mix(.25, 1, bo), z = Math.sign(Math.sin(q)) * Math.abs(Math.sin(q)) ** .6 * day, y = .09 - .59 * u + .1 * u * k ** 1.3 + .13 * u * k ** 7 - .05 * k * (1 - bo); return [V(-e * (d * mix(.4, 1, bo)), y, z + .02 * k * u), tr ? TR2 : pha(TR, TR2, .5 * k * (1 - u) + .12 * k)]; }, 1); }
   /* ---- cánh gương: mỗi bên bốn phiến dài nhọn ---- */
   for (const [j, e] of [['cl', -1], ['cr', 1]]) [[11, 1.92, .19], [25, 1.62, .18], [43, 1.24, .165], [64, .9, .15]].forEach(([g, L, w], i) => { const q = g * PI / 180, X = e * Math.sin(q), Y = Math.cos(q), at = s => [e * .12 + X * L * s + e * .07 * Math.sin(s * PI), Y * L * s - .1 * i, -.04 - .03 * i - .07 * s]; n.phien(j, [at(.05), at(.35), at(.7), at(1)], w, ['#46b8d2', '#dffaff', '#f6ffff'], { ra: V(0, .1, 1), nhon: 1.7, goc: .3, vong: .42, n: 18, dinh: .5, day: .03, be: .13 }); });
   /* ---- mặt, ngọc trán ---- */
@@ -55,7 +53,7 @@ export function luuLy(f) {
 export function dang18(J, t) {
   const n = Math.sin(t * 1.5), h = Math.sin(t * 1.5 - .8), m = Math.sin(t * .85), q = J.at ?? 9, day = q < 1 ? em(q / .14) * (1 - em((q - .38) / .4)) : 0, bat = q < 1 ? em((q - .12) / .05) * (1 - em((q - .2) / .25)) : 0; J.loa = day;
   J.body.position.set(0, .1 + n * .06 + day * .05, 0); J.body.rotation.set(-day * .06 + bat * .1, 0, m * .015); J.head.rotation.set(.02 + n * .02 - day * .05, m * .07 * (1 - day), Math.sin(t * .7 + .6) * .025); J.toc.rotation.set(-J.head.rotation.x * .9 + .02 + h * .015 + bat * .05, -J.head.rotation.y * .5, -J.head.rotation.z * .9 + m * .012);
-  J.guong.position.set(0, 2.04, .27 + day * .06 + bat * .1); J.guong.rotation.set(-.05 + day * .06, 0, 0); J.guong.scale.setScalar(1 + day * .1); canh(J, t, day); J.vay.rotation.set(h * .02 + day * .06, 0, -m * .02); J.no.rotation.set(.02 + h * .03 - day * .12, 0, m * .03); om(J, day * .5 + bat * .5, n * .012);
+  J.guong.position.set(0, 2.04, .27 + day * .06 + bat * .1); J.guong.rotation.set(-.05 + day * .06, 0, 0); J.guong.scale.setScalar(1 + day * .1); canh(J, t, day); J.vay.rotation.set(h * .02 + day * .06, 0, -m * .02); om(J, day * .5 + bat * .5, n * .012);
 }
 // hai tay áo đưa ra trước ngực ôm lấy gương. day: đẩy ra trước, nho: nhịp thở
 const DUOI = V(0, -1, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), tay = (J, e, U, L, w = 1, lan = 0) => { const A = J[e < 0 ? 'la' : 'ra'], B = J[e < 0 ? 'lb' : 'rb']; qa.setFromUnitVectors(DUOI, U.normalize()); qb.copy(qa).invert().multiply(new THREE.Quaternion().setFromAxisAngle(L.normalize(), lan * e).multiply(new THREE.Quaternion().setFromUnitVectors(DUOI, L))); if (w >= 1) { A.quaternion.copy(qa); B.quaternion.copy(qb); } else { A.quaternion.slerp(qa, w); B.quaternion.slerp(qb, w); } };
@@ -65,5 +63,5 @@ const canh = (J, t, mo) => { const c = Math.sin(t * 1.3) * .03; J.cl.rotation.se
 export function ult18(J, t) {
   const N = NHIP18; if (t > N.het) return false; const nang = em((t - .05) / .45), cao = em((t - N.tia + .2) / .3), no = em((t - N.no + .08) / .12), ve = 1 - em((t - N.tan) / (N.het - N.tan)), h = Math.sin(t * 4) * .02, k = nang * ve, c = cao * ve, x = no * ve, kk = em((t - .25) / .5) * (1 - em((t - N.tan + .1) / (N.het - N.tan))); J.loa = k;
   J.body.position.y += k * .22 + c * .1 + h; J.body.rotation.set(-.05 * k - .06 * c + .14 * x, 0, 0); J.head.rotation.set(-.06 * k - .06 * c + .1 * x, 0, 0); J.toc.rotation.set(.05 * k + .06 * c, 0, 0); J.guong.scale.setScalar(1 + .22 * k + .1 * c); J.guong.position.z = .33 + .1 * k; canh(J, t * 1.6, k * (.8 + .5 * c));
-  for (const e of [-1, 1]) tay(J, e, V(e * (.95 - x * .3), -.25 + c * .6 - x * .5, .35 + x * .4), V(e * (.75 - x * .9), .05 + c * .75 - x * .3, .5 + x * .4), kk); J.vay.rotation.x = -.04 * k; J.no.rotation.x = -.1 * k - .12 * c; return true;
+  for (const e of [-1, 1]) tay(J, e, V(e * (.95 - x * .3), -.25 + c * .6 - x * .5, .35 + x * .4), V(e * (.75 - x * .9), .05 + c * .75 - x * .3, .5 + x * .4), kk); J.vay.rotation.x = -.04 * k; return true;
 }
