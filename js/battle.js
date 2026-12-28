@@ -346,19 +346,15 @@ export class Battle extends View {
     }, o);
     cv.addEventListener('pointermove', e => {
       this.mouse = [e.clientX, e.clientY]; const q = pts.get(e.pointerId); if (!q) return;
-      const dx = e.clientX - q[0], dy = e.clientY - q[1]; q[0] = e.clientX; q[1] = e.clientY; moved += Math.hypot(dx, dy);
-      if (pts.size > 1) { const [a, b] = [...pts.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (g > 10 && gap > 10) this.zoom(gap / g); gap = g; return; }
-      if (moved < 8) return; this.yaw -= dx * .0062; this.pitch = clamp(this.pitch + dy * .005, -.12, 1.45);
+      const dx = e.clientX - q[0], dy = e.clientY - q[1]; q[0] = e.clientX; q[1] = e.clientY; moved += Math.hypot(dx, dy); if (this.khoaCam) return;
+      if (pts.size > 1) { if (this.placing) { this.yaw -= dx * .0031; this.pitch = clamp(this.pitch + dy * .0025, -.12, 1.45); } const [a, b] = [...pts.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (g > 10 && gap > 10) this.zoom(gap / g); gap = g; return; }
+      if (moved < 8 || this.placing && !(e.buttons & 2)) return; this.yaw -= dx * .0062; this.pitch = clamp(this.pitch + dy * .005, -.12, 1.45);
     }, o);
     const up = e => {
-      const had = pts.delete(e.pointerId); if (!had || pts.size || e.type === 'pointercancel' || multi || moved >= 8) return;
+      const had = pts.delete(e.pointerId); if (!had || pts.size || e.type === 'pointercancel' || multi || moved >= 8 && !(this.placing && e.button === 0)) return;
       if (e.button === 2) return this.setPlacing(null); if (e.button) return;
       const p = this.aim([e.clientX, e.clientY]);
-      if (this.placing) {
-        if (!p) return; const x = snap(p.x), z = snap(p.z), err = this.sim.placeError(this.placing, x, z);
-        if (err) { this.hooks.toast(err); sfx('no'); return; }
-        const u = this.hooks.place(this.placing, x, z); if (!e.shiftKey) { this.setPlacing(null); if (u) this.select(u); } return;
-      }
+      if (this.placing) { const u = this.datTai([e.clientX, e.clientY]); if (u !== false && !e.shiftKey) { this.setPlacing(null); if (u) this.select(u); } return; }
       const hit = ray.intersectObjects([...this.uv.values()].map(o => o.body))[0];
       this.select(hit ? hit.object.userData.u : p && this.sim.units.find(u => Math.hypot(u.x - p.x, u.z - p.z) < 1.6) || null);
     };
@@ -380,6 +376,11 @@ export class Battle extends View {
     if (document.querySelector('dialog[open]')) x = y = 0; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
     if (K.has('KeyQ')) this.yaw += dt * 2; if (K.has('KeyE')) this.yaw -= dt * 2;
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw); this.player.update(dt, x * c + y * s, -x * s + y * c, on('ShiftLeft', 'ShiftRight') || Math.hypot(this.stick.x, this.stick.y) > .92);
+  }
+  // đặt nhân vật đang chọn ở chỗ này trên màn hình. false: chỗ không đặt được
+  datTai(m) {
+    const p = m && this.aim(m); if (!p) return false; const x = snap(p.x), z = snap(p.z), err = this.sim.placeError(this.placing, x, z);
+    if (err) { this.hooks.toast(err); sfx('no'); return false; } return this.hooks.place(this.placing, x, z);
   }
   setPlacing(id) { this.placing = id; if (id && byId[id].dung === 'buc' && this.sim.hills.length) this.hooks.toast(`${byId[id].name} chỉ đánh quái bay: đặt lên bục đá đang sáng`); this.mouse = matchMedia('(hover:hover)').matches ? this.mouse : null; if (id) { this.selected = null; this.ghost.clear(); this.ghost.add(makeFigure(id, this.ghostMat).root); } this.hooks.change(); }
   select(u) { this.selected = u; this.hooks.change(); }
